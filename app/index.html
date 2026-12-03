@@ -36,10 +36,19 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 .me{display:flex;align-items:center;gap:12px;font-weight:800}
 .me img{width:44px;height:44px;border-radius:12px;box-shadow:0 0 0 2px #fff6}
 .clock{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
-.filters{display:flex;gap:8px;padding:18px max(4vw,16px) 0;overflow-x:auto;scrollbar-width:none}
-.pill{flex:none;min-height:36px;padding:0 16px;border-radius:999px;border:0;background:var(--glass);cursor:pointer;font-weight:700;font-size:14px}
-.pill[aria-pressed=true]{background:#fff;color:var(--navy)}
-.pill span{opacity:.6;margin-left:6px}
+.filters{display:flex;align-items:stretch;gap:8px;padding:16px max(4vw,16px) 6px;overflow-x:auto;scrollbar-width:none;scroll-padding-inline:max(4vw,16px)}
+.filters::-webkit-scrollbar{display:none}
+.mk{flex:none;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffffff66;padding:2px 0;margin-left:10px;border-right:2px solid #ffffff1f;padding-right:6px;align-self:center}
+.pill{flex:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 14px 6px 6px;border-radius:14px;border:0;background:linear-gradient(180deg,#ffffff1c,#ffffff0d);box-shadow:inset 0 0 0 1px #ffffff1a;cursor:pointer;text-align:left;color:#fff}
+.pill .ci{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none;background:linear-gradient(150deg,var(--c1),var(--c2));box-shadow:inset 0 -3px 0 #0003,0 4px 10px -4px #0008;transition:transform .3s var(--spring)}
+.pill .ci svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #0006)}
+.pill b{display:block;font-size:14px;font-weight:800;line-height:1.15;white-space:nowrap}
+.pill small{display:block;font-size:12px;color:var(--soft);font-weight:600;white-space:nowrap}
+.pill.zero>*{opacity:.5;transition:opacity .2s}.pill.zero:hover>*,.pill.zero:focus>*{opacity:1}
+.pill:hover{background:linear-gradient(180deg,#ffffff2a,#ffffff12)}
+.pill[aria-pressed=true]{background:#fff;color:var(--navy);box-shadow:0 0 0 3px var(--orange),0 8px 24px -8px #ff5a1f99;opacity:1}
+.pill[aria-pressed=true] small{color:#4a5a8a}
+.pill[aria-pressed=true] .ci{transform:scale(1.08) rotate(-4deg)}
 .rowwrap{position:relative;padding:26px 0 8px}
 #row{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;scroll-behavior:smooth;padding:12px max(4vw,16px) 22px;scrollbar-width:none}
 #row::-webkit-scrollbar{display:none}
@@ -207,7 +216,7 @@ a.btn{text-decoration:none;color:#fff}
 #toast{display:block!important;opacity:0;transform:translate(-50%,24px) scale(.96);transition:opacity .25s ease,transform .45s var(--spring);pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #hints{transition:opacity .3s}
-.pill[aria-pressed=true]{transition:background .3s,color .3s}
+.pill{transition:background .3s,color .3s,box-shadow .3s,opacity .3s,transform .18s var(--ease)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.pix{display:none}}
 </style>
 </head>
@@ -279,6 +288,21 @@ const ALL_SYS=[
  {id:'xbox',name:'Xbox',full:'Microsoft Xbox',ext:['iso','xiso'],c:['#43b02a','#0c3a08'],art:'Microsoft - Xbox',desk:'xemu'},
  {id:'x360',name:'Xbox 360',full:'Microsoft Xbox 360',ext:['iso','xex','zar'],c:['#9bd33a','#2b4a06'],art:'Microsoft - Xbox 360',desk:'xenia'}
 ];
+const MAKERS=['Nintendo','Sony','Sega','Microsoft','Atari'];
+const MK={"nes": ["Nintendo", "cart"], "snes": ["Nintendo", "cart"], "n64": ["Nintendo", "cart"], "nds": ["Nintendo", "dual"], "gb": ["Nintendo", "hand"], "gba": ["Nintendo", "wide"], "gc": ["Nintendo", "cube"], "wii": ["Nintendo", "wand"], "3ds": ["Nintendo", "dual"], "psx": ["Sony", "disc"], "ps2": ["Sony", "disc"], "segaMD": ["Sega", "cart"], "xbox": ["Microsoft", "disc"], "x360": ["Microsoft", "disc"], "atari2600": ["Atari", "joy"], "atari5200": ["Atari", "joy"], "atari7800": ["Atari", "joy"], "lynx": ["Atari", "wide"], "jaguar": ["Atari", "cart"]};
+ALL_SYS.forEach(s=>{const m=MK[s.id]||['Other','cart'];s.maker=m[0];s.icon=m[1]});
+const ICON={
+ cart:'<rect x="3" y="9" width="18" height="10" rx="2"/><path d="M8 9V5h8v4"/><path d="M7 14h3M8.5 12.5v3"/><circle cx="16" cy="14" r="1"/>',
+ disc:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 5.5a6.5 6.5 0 0 1 6.5 6.5"/>',
+ hand:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><rect x="8.5" y="5" width="7" height="6" rx=".8"/><path d="M9 15h3M10.5 13.5v3"/><circle cx="15" cy="15" r=".9"/>',
+ wide:'<rect x="2.5" y="6.5" width="19" height="11" rx="3.5"/><rect x="8" y="8.5" width="8" height="7" rx=".8"/><path d="M4.5 12h2M5.5 11v2"/><circle cx="18.5" cy="12" r=".9"/>',
+ dual:'<rect x="5.5" y="2.5" width="13" height="8.5" rx="1.6"/><rect x="5.5" y="13" width="13" height="8.5" rx="1.6"/><rect x="8" y="4.5" width="8" height="4.5" rx=".6"/>',
+ cube:'<path d="M12 2.8l8 4.4v9.6L12 21.2l-8-4.4V7.2z"/><path d="M12 12l8-4.8M12 12v9.2M12 12L4 7.2"/>',
+ wand:'<rect x="8.8" y="2.5" width="6.4" height="19" rx="3.2"/><circle cx="12" cy="7" r="1.4"/><path d="M10.8 12.5h2.4M10.8 15h2.4"/>',
+ joy:'<rect x="3.5" y="14.5" width="17" height="6.5" rx="2"/><path d="M12 14.5V7.5"/><circle cx="12" cy="5.3" r="2.6"/><circle cx="17" cy="17.7" r="1"/>',
+ all:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>'
+};
+const PILLS=MAKERS.flatMap(m=>ALL_SYS.filter(s=>s.maker===m));
 const SYS=ALL_SYS.filter(s=>!s.desk||DESK);
 const EMU={
  pcsx2:{name:'PCSX2',url:'https://pcsx2.net',args:p=>['-batch','-fullscreen','--',p]},
@@ -340,8 +364,11 @@ const savesOf=k=>saves.filter(s=>s.game===k&&(s.profile||1)===pid).sort((a,b)=>b
 /* ---- drawing ---- */
 function draw(anim){
  const counts={};games.forEach(g=>counts[g.sys]=(counts[g.sys]||0)+1);
- $('#filters').innerHTML=`<button class="pill" data-f="all" aria-pressed="${filter==='all'}">All games<span>${games.length}</span></button>`+
-  ALL_SYS.map(s=>`<button class="pill" style="--i:${ALL_SYS.indexOf(s)+1}" data-f="${s.id}" aria-pressed="${filter===s.id}">${s.name}<span>${counts[s.id]||0}</span></button>`).join('');
+ const cnt=n=>n===1?'1 game':n+' games';let lastMk='';
+ $('#filters').innerHTML=`<button class="pill" data-f="all" aria-pressed="${filter==='all'}" style="--c1:#ff7a3d;--c2:#1446c8"><span class="ci"><svg viewBox="0 0 24 24">${ICON.all}</svg></span><span><b>All games</b><small>${cnt(games.length)}</small></span></button>`+
+  PILLS.map((s,k)=>{const n=counts[s.id]||0,lab=s.maker!==lastMk?`<span class="mk" aria-hidden="true">${s.maker}</span>`:'';lastMk=s.maker;
+   return lab+`<button class="pill${n?'':' zero'}" style="--i:${k+1};--c1:${s.c[0]};--c2:${s.c[1]}" data-f="${s.id}" aria-pressed="${filter===s.id}" aria-label="${esc(s.full)}, ${cnt(n)}"><span class="ci"><svg viewBox="0 0 24 24">${ICON[s.icon]}</svg></span><span><b>${esc(s.name)}</b><small>${s.desk&&!DESK?'Desktop app':cnt(n)}</small></span></button>`}).join('');
+ const fp=$('#filters .pill[aria-pressed=true]');if(fp&&anim!=='keep')fp.scrollIntoView({block:'nearest',inline:'nearest'});
  const list=shown();sel=Math.min(sel,list.length);
  if(anim){replay($('#row'),'stag');clearTimeout(draw.t);draw.t=setTimeout(()=>$('#row').classList.remove('stag'),1400)}
  $('#row').innerHTML=`<button class="tile add${sel===0?' sel':''}" data-i="0" role="option" aria-selected="${sel===0}" aria-label="Add games"><div class="art"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><b>Add games</b></div></button>`+
@@ -702,7 +729,7 @@ function back(){
  if(started&&!$('#home').hidden){showHome(false);return}
  focusEl($('#row .tile.sel'));
 }
-function bumper(d){snd('filter');const ids=['all',...ALL_SYS.map(s=>s.id)];filter=ids[(ids.indexOf(filter)+d+ids.length)%ids.length];sel=shown().length?1:0;draw(true);place();focusEl($('#row .tile.sel'))}
+function bumper(d){snd('filter');const ids=['all',...PILLS.map(s=>s.id)];filter=ids[(ids.indexOf(filter)+d+ids.length)%ids.length];sel=shown().length?1:0;draw(true);place();focusEl($('#row .tile.sel'))}
 const openHome=()=>$('#homeBtn').click();
 const homeUp=()=>!$('#home').hidden||whoUp()||askUp();
 document.addEventListener('keydown',e=>{
