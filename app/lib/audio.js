@@ -1,4 +1,4 @@
-/* SuperHeat audio: home-menu music (five original 80s-90s style tracks, synthesized live)
+/* SuperHeat audio: home-menu music (Neon Drive, an original 80s synthwave theme, synthesized live)
    and interface sound effects. Everything is generated with the Web Audio API: no audio files. */
 (function () {
   const N = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -100,7 +100,7 @@
   const on = (pat, i) => pat[i % pat.length] === 'x';
   const mel = (list, s, len) => list.filter((n) => n[0] === s % len);
 
-  /* ---------- the five tracks (original compositions) ---------- */
+  /* ---------- the menu theme (original composition) ---------- */
   const TRACKS = [
     {
       name: 'Neon Drive', genre: 'Synthwave', era: '1980s',
@@ -117,73 +117,6 @@
         tone(t, CH[i % 3] + 24, sd * 0.8, { type: 'square', gain: 0.022, cut: 3200, rel: 0.05, echo: 0.45 });
         mel([[64, 76, 6], [70, 74, 2], [72, 72, 4], [76, 69, 4], [80, 72, 4], [84, 74, 4], [88, 76, 6], [94, 77, 2], [96, 79, 8], [104, 76, 4], [108, 72, 4], [112, 74, 6], [118, 71, 2], [120, 74, 4], [124, 79, 4]], s, L)
           .forEach((n) => tone(t, n[1], sd * n[2] * 0.95, { type: 'sawtooth', voices: 2, detune: 9, gain: 0.07, cut: 2600, vib: 14, a: 0.02, rel: 0.25, echo: 0.35, verb: 0.3 }));
-      }
-    },
-    {
-      name: 'Pixel Quest', genre: 'Chiptune', era: '8-bit, late 1980s',
-      desc: 'Cartridge-era adventure theme: pulse-wave melody, triangle bass and crunchy noise drums.',
-      bpm: 150,
-      tick(s, t, sd) {
-        const L = 128, i = s % 16, bar = Math.floor(s / 16) % 8;
-        const CH = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]][bar % 4], R = [48, 45, 41, 43][bar % 4];
-        if (i === 0 || i === 8 || i === 10) kick(t, 0.6, { square: true, f0: 220, f1: 55, sweep: 0.06, dec: 0.12 });
-        if (i === 4 || i === 12) noiseHit(t, { f: 2500, gain: 0.18, dec: 0.12 });
-        if (i % 2 === 1) noiseHit(t, { f: 9000, gain: 0.04, dec: 0.02 });
-        if (i % 2 === 0) tone(t, R - 12 + (i % 4 === 2 ? 12 : 0), sd * 1.8, { type: 'triangle', gain: 0.2, cut: 6000, rel: 0.02 });
-        tone(t, CH[i % 3] + 12, sd * 0.7, { type: 'pulse12', gain: 0.03, cut: 7000, rel: 0.02 });
-        mel([[0, 72, 2], [2, 76, 2], [4, 79, 4], [8, 76, 2], [10, 77, 2], [12, 79, 4], [16, 81, 4], [20, 79, 2], [22, 76, 2], [24, 72, 4], [28, 74, 4], [32, 77, 2], [34, 76, 2], [36, 74, 2], [38, 72, 2], [40, 69, 4], [44, 72, 4], [48, 74, 6], [54, 71, 2], [56, 67, 4], [60, 71, 4], [64, 72, 2], [66, 76, 2], [68, 79, 2], [70, 84, 2], [72, 83, 4], [76, 79, 4], [80, 81, 2], [82, 84, 2], [84, 81, 4], [88, 76, 4], [92, 72, 4], [96, 77, 4], [100, 81, 4], [104, 79, 2], [106, 77, 2], [108, 76, 4], [112, 74, 4], [116, 79, 4], [120, 83, 8]], s, L)
-          .forEach((n) => tone(t, n[1], sd * n[2] * 0.85, { type: 'pulse25', gain: 0.08, cut: 8000, rel: 0.03, vib: n[2] > 4 ? 10 : 0, echo: 0.15 }));
-      }
-    },
-    {
-      name: 'Midnight Boulevard', genre: 'City Pop', era: '1980s Japan',
-      desc: 'Smooth late-night funk: jazzy seventh chords on electric piano, slap-style bass and a silky lead.',
-      bpm: 108,
-      tick(s, t, sd) {
-        const L = 128, i = s % 16, bar = Math.floor(s / 16) % 8;
-        const CH = [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [55, 60, 62, 65]][bar % 4], R = [29, 28, 26, 31][bar % 4];
-        if (on('x.....x...x.....', i)) kick(t, 0.8, { dec: 0.25 });
-        if (i === 4 || i === 12) snare(t, 0.26, { verb: 0.35, dec: 0.14 });
-        hat(t, i % 4 === 2 ? 0.045 : 0.018);
-        if (on('x..x..x.x.x..x..', i)) tone(t, R + 12 + ((i === 3 || i === 13) ? 12 : 0), sd * 0.9, { type: 'sawtooth', gain: 0.17, cut: 900, cutEnv: 4, rel: 0.04 });
-        if (on('x.....x...x.....', i)) chord(t, CH.map((n) => n + 12), i === 0 ? sd * 5 : sd * 2, { type: 'sine', gain: 0.07, a: 0.004, rel: 0.6, echo: 0.2, verb: 0.25 });
-        if (on('x.....x...x.....', i)) chord(t, CH.map((n) => n + 24), sd, { type: 'triangle', gain: 0.018, rel: 0.4 });
-        mel([[64, 76, 3], [67, 77, 1], [68, 79, 6], [74, 76, 2], [80, 74, 4], [84, 76, 2], [86, 71, 6], [92, 74, 4], [96, 72, 4], [100, 74, 2], [102, 76, 4], [106, 81, 4], [110, 79, 2], [112, 77, 6], [118, 76, 2], [120, 74, 8]], s, L)
-          .forEach((n) => tone(t, n[1], sd * n[2] * 0.95, { type: 'sawtooth', gain: 0.06, cut: 1700, vib: 18, a: 0.05, rel: 0.3, echo: 0.3, verb: 0.35 }));
-      }
-    },
-    {
-      name: 'Fresh Kicks', genre: 'New Jack Swing', era: 'late 1980s to early 1990s',
-      desc: 'Swung drum-machine groove with hard claps, punchy synth-brass stabs and a whistle-synth hook.',
-      bpm: 102, swing: 0.32,
-      tick(s, t, sd) {
-        const L = 128, i = s % 16, bar = Math.floor(s / 16) % 8;
-        const CH = [[50, 53, 57, 60, 64], [55, 59, 62, 65, 69], [58, 62, 65, 69], [57, 61, 64, 67]][bar % 4], R = [38, 43, 46, 45][bar % 4];
-        if (on('x..x..x...x.x...', i)) kick(t, 1, { f0: 170, dec: 0.28 });
-        if (i === 4 || i === 12) { clap(t, 0.32, 0.2); snare(t, 0.22, { dec: 0.12, verb: 0.15 }); }
-        if (i === 15) snare(t, 0.08, { dec: 0.06 });
-        hat(t, i % 2 ? 0.02 : 0.05);
-        if (on('x..x..x...x.x..x', i)) tone(t, R, sd * 1.4, { type: 'square', gain: 0.15, cut: 500, cutEnv: 2.5, rel: 0.05 });
-        if (on('..x..x....x..x..', i)) chord(t, CH.map((n) => n + 12), sd * 1.2, { type: 'sawtooth', voices: 2, detune: 10, gain: 0.05, cut: 2400, cutEnv: 1.8, rel: 0.08, verb: 0.15 });
-        mel([[64, 74, 2], [66, 77, 2], [68, 74, 2], [70, 72, 2], [72, 69, 4], [78, 72, 2], [80, 74, 6], [88, 77, 2], [90, 79, 2], [92, 81, 4], [96, 79, 2], [98, 77, 2], [100, 74, 4], [104, 72, 2], [106, 74, 2], [108, 69, 4], [112, 74, 8], [120, 72, 4], [124, 69, 4]], s, L)
-          .forEach((n) => tone(t, n[1] + 12, sd * n[2] * 0.9, { type: 'sine', gain: 0.07, vib: 22, a: 0.02, rel: 0.15, echo: 0.3 }));
-      }
-    },
-    {
-      name: 'Starlight Rave', genre: 'Eurodance', era: '1990s',
-      desc: 'Four-on-the-floor club energy: off-beat bass, supersaw stabs, a bright piano riff and a build-up sweep.',
-      bpm: 134,
-      tick(s, t, sd) {
-        const L = 128, i = s % 16, bar = Math.floor(s / 16) % 8;
-        const CH = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]][bar % 4], R = [45, 41, 48, 43][bar % 4];
-        if (i % 4 === 0) kick(t, 1, { f0: 160, dec: 0.3 });
-        if (i === 4 || i === 12) clap(t, 0.26, 0.3);
-        if (i % 4 === 2) hat(t, 0.07, true); else hat(t, 0.018);
-        if (i % 4 === 2) tone(t, R - 12, sd * 1.6, { type: 'sawtooth', gain: 0.17, cut: 800, cutEnv: 2, rel: 0.04 });
-        if (on('x..x..x...x..x..', i)) chord(t, CH.map((n) => n + 12), sd * 1.3, { type: 'sawtooth', voices: 4, detune: 16, gain: 0.07, cut: 3200, rel: 0.12, echo: 0.25, verb: 0.2 });
-        mel([[64, 81, 3], [67, 79, 3], [70, 76, 2], [72, 79, 4], [76, 77, 4], [80, 77, 3], [83, 76, 3], [86, 72, 2], [88, 76, 4], [92, 74, 4], [96, 76, 3], [99, 72, 3], [102, 67, 2], [104, 72, 4], [108, 76, 4], [112, 74, 3], [115, 71, 3], [118, 67, 2], [120, 74, 4], [124, 71, 4]], s, L)
-          .forEach((n) => { tone(t, n[1], sd * n[2] * 0.8, { type: 'triangle', gain: 0.09, rel: 0.35, verb: 0.2 }); tone(t, n[1] + 12, sd * n[2] * 0.5, { type: 'square', gain: 0.025, cut: 5000, rel: 0.25 }); });
-        if (bar === 7 && i === 0) noiseHit(t, { ft: 'bandpass', f: 3000, q: 2, gain: 0.05, hold: sd * 15, dec: 0.1, verb: 0.3 });
       }
     }
   ];

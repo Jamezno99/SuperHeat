@@ -820,8 +820,7 @@ function settingsPanel(p){
  const vol=(k,v,label)=>`<div class="vol"><span>${label}</span><button class="btn sm" data-vol="${k}" data-d="-1" aria-label="${label} down">−</button><b>${v}</b><button class="btn sm" data-vol="${k}" data-d="1" aria-label="${label} up">+</button></div>`;
  p.innerHTML=`<h2>Settings <button class="btn sm" data-close>Close</button></h2>
  <h3 class="sh">Sound</h3>
- ${tg('music',cfg.music,'Home menu music')}
- <div class="tracks">${A.tracks.map((t,i)=>`<button class="trk" data-trk="${i}" aria-pressed="${cfg.track===i}"><b>${esc(t.name)}</b><small>${esc(t.genre)} · ${esc(t.era)}</small></button>`).join('')}</div>
+ ${tg('music',cfg.music,'Home menu music','Neon Drive · 80s synthwave')}
  ${vol('mvol',cfg.mvol,'Music volume')}
  ${tg('sfx',cfg.sfx,'Menu sound effects')}
  ${vol('svol',cfg.svol,'Effects volume')}
@@ -912,7 +911,7 @@ setInterval(musicTick,400);
 const tick=()=>$('#clock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});tick();setInterval(tick,15000);
 (async()=>{
  const dc=await M.get('desk');if(dc&&dc.emu)deskCfg=dc;
- const st=await M.get('settings');if(st)cfg=Object.assign(cfg,st);applyAudio();
+ const st=await M.get('settings');if(st)cfg=Object.assign(cfg,st);cfg.track=0;applyAudio();
  if(DESK&&window.superheat.getSettings){try{sys2=await window.superheat.getSettings()||sys2}catch(e){}}
  const ps=await M.get('profiles');if(Array.isArray(ps)&&ps.length===4)profiles=ps;
  let sp=null;try{sp=+sessionStorage.getItem('sh-profile')||null}catch(e){}
