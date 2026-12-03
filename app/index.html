@@ -386,7 +386,7 @@ body.phmode .ejs_virtualGamepad_parent,body.phmode .ejs_virtualGamepad_open{disp
  box-shadow:inset 0 2px 0 #ffffff40,inset 0 -6px 0 #00000055,inset 0 0 0 2px #ffffff14,0 12px 40px #000a;animation:phIn .5s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes phIn{from{transform:translateY(30px) scale(.96);opacity:0}}
 .ph .scr{grid-area:scr;background:linear-gradient(#0b1230,#05091c);border-radius:18px 18px 18px 40px;padding:10px 10px 26px;position:relative;box-shadow:inset 0 2px 6px #000c,0 1px 0 #ffffff25}
-.ph .scr #screen{width:100%;height:auto;aspect-ratio:4/3;border-radius:6px;background:#000;max-height:100%}
+.ph .scr #screen{width:100%;height:auto;aspect-ratio:var(--ar,4/3);border-radius:6px;background:#000;max-height:100%}
 .ph .scr .brand{position:absolute;left:14px;bottom:6px;font:900 11px Archivo,sans-serif;letter-spacing:.18em;color:#ffffffb0}
 .ph .scr .brand b{color:var(--a)}
 .ph .scr .led{position:absolute;right:16px;bottom:9px;width:8px;height:8px;border-radius:50%;background:#ff3b1f;box-shadow:0 0 8px #ff5a1f,0 0 2px #fff inset;animation:led 2.4s ease-in-out infinite}
@@ -411,15 +411,15 @@ body.phmode .ejs_virtualGamepad_parent,body.phmode .ejs_virtualGamepad_open{disp
 .ph .pst i{position:absolute;left:25%;top:25%;width:50%;height:50%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#4a5170,#22273a 60%,#151a2b);box-shadow:0 6px 12px #000a,inset 0 2px 0 #ffffff30;transition:transform .05s}
 /* face buttons */
 .ph .fbox{position:absolute;--s:min(42vw,178px);width:var(--s);height:var(--s);left:50%;top:50%;translate:-50% -50%}
-.ph .fb{--z:min(15vw,62px);width:var(--z);height:var(--z);left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);translate:-50% -50%;border-radius:50%;
+.ph .fb{--z:calc(var(--s) * .34);width:var(--z);height:var(--z);left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);translate:-50% -50%;border-radius:50%;
  background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--bc,#ff5a1f) 70%,#fff),var(--bc,#ff5a1f) 45%,color-mix(in srgb,var(--bc,#ff5a1f) 60%,#000));
  box-shadow:0 4px 0 color-mix(in srgb,var(--bc,#ff5a1f) 40%,#000),0 8px 14px #0008,inset 0 2px 0 #ffffff55;text-shadow:0 1px 2px #0008}
-.ph .fb.sm{--z:min(11vw,44px);font-size:13px}.ph .fb.lg{--z:min(17vw,70px);font-size:22px}
+.ph .fb.sm{--z:calc(var(--s) * .25);font-size:13px}.ph .fb.lg{--z:calc(var(--s) * .4);font-size:22px}
 .ph .fb.dark{--bc:#262b3f;color:var(--gc,#fff);font-size:24px}
 /* shoulders and small buttons */
 .ph .shb,.ph .mb{position:relative;min-width:64px;height:30px;padding:0 14px;border-radius:15px;font-size:13px;letter-spacing:.06em;
  background:linear-gradient(#323853,#191d2e);box-shadow:inset 0 1px 0 #ffffff30,0 3px 0 #000a}
-.ph .shb{min-width:76px;height:34px;border-radius:12px 12px 8px 8px}
+.ph .shb{min-width:min(76px,18vw);padding:0 8px;height:34px;border-radius:12px 12px 8px 8px}
 .ph .mb{min-width:58px;height:24px;font-size:11px;color:#ffffffd0;border-radius:12px}
 .ph .mb.ff{background:linear-gradient(color-mix(in srgb,var(--a) 60%,#323853),#191d2e)}
 .ph .spk{position:absolute;right:22px;bottom:18px;width:46px;height:30px;background:radial-gradient(circle,#00000080 1.6px,transparent 2px) 0 0/9px 9px;opacity:.7;pointer-events:none}
@@ -427,8 +427,8 @@ body.padon .ph .shl,body.padon .ph .shr,body.padon .ph .lp,body.padon .ph .rp,bo
 @media (orientation:landscape){
  .ph{grid-template-columns:1fr auto 1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"shl scr shr" "lp scr rp" "lp mid rp";padding:10px 16px;gap:6px 14px;border-radius:26px}
  .ph .scr{height:calc(100dvh - 150px);aspect-ratio:auto;display:flex;justify-content:center;padding:8px 8px 22px}
- .ph .scr #screen{height:100%;width:auto;aspect-ratio:4/3}
- .ph .lp,.ph .rp{min-height:0}.ph .pdp,.ph .pst{--s:min(30vh,150px)}.ph .fbox{--s:min(36vh,170px)}.ph .fb{--z:min(13vh,58px)}.ph .fb.sm{--z:min(10vh,42px)}
+ .ph .scr #screen{height:100%;width:auto;aspect-ratio:var(--ar,4/3)}
+ .ph .lp,.ph .rp{min-height:0}.ph .pdp,.ph .pst{--s:min(30vh,150px)}.ph .fbox{--s:min(36vh,170px)}
  .ph .spk{display:none}
 }
 /* phones held upright: game on top, touch controls in their own area underneath */
@@ -1161,13 +1161,14 @@ var PAD_LAYOUTS={
  atari2600:{left:'dpad',face:[['FIRE',0,56,50,'#e03131','lg']],mid:[['SELECT',2],['RESET',3]]},
  atari5200:{left:'dpad',face:[['B',8,28,64,'#e03131'],['A',0,74,38,'#e03131']],mid:[['SELECT',2],['START',3]]},
  atari7800:{left:'dpad',face:[['1',0,28,64,'#e03131'],['2',8,74,38,'#e03131']],mid:[['SELECT',2],['PAUSE',3],['RESET',9]]},
+ gba:{left:'dpad',ar:'3/2',face:[['B',0,28,64,'#6c5ce7'],['A',8,74,38,'#6c5ce7']],sl:[['L',10]],sr:[['R',11]],mid:[['SELECT',2],['START',3]]},
  jaguar:{left:'dpad',face:[['A',8,16,70,'#c92a2a'],['B',0,50,52,'#c92a2a'],['C',1,84,34,'#c92a2a']],mid:[['PAUSE',2],['OPTION',3]]}
 };
 var useTouchPad=sys=>!!PAD_LAYOUTS[sys]&&window.matchMedia('(pointer:coarse)').matches;
 function buildPocket(sys){
  if($('.ph'))return;
  const L=PAD_LAYOUTS[sys],s=sysOf(sys),sh=document.createElement('div');sh.className='ph';
- sh.style.setProperty('--a',s.c[0]);sh.style.setProperty('--b',s.c[1]);
+ sh.style.setProperty('--a',s.c[0]);sh.style.setProperty('--b',s.c[1]);if(L.ar)sh.style.setProperty('--ar',L.ar);
  const fb=([t,v,x,y,c,size,gc])=>{if(L.dark){gc=c||size;c=null;size=null}
   return `<span class="k fb ${L.dark?'dark':''} ${size||''}" data-v="${v}" style="--x:${x};--y:${y};${c?`--bc:${c};`:L.faceColor?`--bc:${L.faceColor};`:''}${gc?`--gc:${gc};`:''}">${t}</span>`};
  const pill=(cls)=>([t,v])=>`<span class="k ${cls}" data-v="${v}">${t}</span>`;
@@ -1265,8 +1266,8 @@ async function startGame(key,slot){
   EJS_onLoadState:()=>{const l=savesOf(current)[0];if(l)loadSlot(l.id);else toast('No saves yet for this game')}
  });
  if(g.sys==='psx'&&bios)window.EJS_biosUrl=new File([bios],'scph5501.bin');
- if(SHELL_KIND[g.sys]&&SHELL_KIND[g.sys]!=='ds')buildHandheld(SHELL_KIND[g.sys]);
- else if(useTouchPad(g.sys))buildPocket(g.sys);
+ if(useTouchPad(g.sys))buildPocket(g.sys);
+ else if(SHELL_KIND[g.sys]&&SHELL_KIND[g.sys]!=='ds')buildHandheld(SHELL_KIND[g.sys]);
  if(g.sys==='nds'){buildDS();window.EJS_defaultOptions={melonds_screen_layout:'Top/Bottom',melonds_screen_gap:String(DS_GAP)}}
  const s=document.createElement('script');s.src='data/loader.js';document.body.appendChild(s);
 }
