@@ -70,7 +70,8 @@
       "category": "public.app-category.games",
       "icon": "build/icon.png",
       "identity": null,
-      "artifactName": "SuperHeat-${version}-mac.${ext}"
+      "artifactName": "SuperHeat-${version}-mac.${ext}",
+      "x64ArchFiles": "**/node_modules/7zip-bin/**"
     },
     "linux": {
       "target": [
