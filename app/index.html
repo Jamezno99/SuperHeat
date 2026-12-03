@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SuperHeat</title>
+<link rel="icon" href="logo-64.png">
+<link href="fonts/archivo.css" rel="stylesheet">
+<style>
+/* VOICE: a game console's home screen: calm, glowing, big tiles, lean on the couch.
+   IDEA: console home menu: function bar on top, one row of game tiles, selected tile grows, details below.
+   PICTURE: deep blue field with slow light waves (blue + SuperHeat orange); tiles are generated cover art.
+   COLOUR and TYPE: navy #061545 to royal blue #1446c8 ground, white text, orange #ff5a1f focus; Archivo.
+   LAYOUT: full-screen home; playing swaps to a full-screen player with a slim top bar and a Home button. */
+:root{color-scheme:dark;--blue:#1446c8;--navy:#061545;--orange:#ff5a1f;--orange2:#e04508;--ink:#fff;--soft:#b9c7f2;--glass:#ffffff14;--glass2:#ffffff24}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.bg{position:fixed;inset:0;z-index:0;background:radial-gradient(120% 80% at 70% 20%,#2459e0 0,#1446c8 22%,#0b2a86 50%,#061545 80%)}
+.bg canvas{position:absolute;inset:0;width:100%;height:100%}
+
+/* home */
+#home{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+#home>*{flex:none}
+#home.over{background:#061545f0;backdrop-filter:blur(18px)}
+.top{display:flex;align-items:center;gap:10px;padding:18px max(4vw,16px) 0}
+.fn{display:flex;gap:10px;flex-wrap:wrap}
+.ico{width:48px;height:48px;border-radius:50%;border:0;background:var(--glass);display:grid;place-items:center;cursor:pointer;position:relative;transition:background .15s}
+.ico:hover,.ico:focus-visible{background:var(--glass2)}
+.ico svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ico .tip{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:#000c;border-radius:8px;padding:3px 10px;font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:3}
+.ico:hover .tip,.ico:focus-visible .tip{opacity:1}
+.top .sp{flex:1}
+.me{display:flex;align-items:center;gap:12px;font-weight:800}
+.me img{width:44px;height:44px;border-radius:12px;box-shadow:0 0 0 2px #fff6}
+.clock{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
+.filters{display:flex;gap:8px;padding:18px max(4vw,16px) 0;overflow-x:auto;scrollbar-width:none}
+.pill{flex:none;min-height:36px;padding:0 16px;border-radius:999px;border:0;background:var(--glass);cursor:pointer;font-weight:700;font-size:14px}
+.pill[aria-pressed=true]{background:#fff;color:var(--navy)}
+.pill span{opacity:.6;margin-left:6px}
+.rowwrap{position:relative;padding:26px 0 8px}
+#row{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;scroll-behavior:smooth;padding:12px max(4vw,16px) 22px;scrollbar-width:none}
+#row::-webkit-scrollbar{display:none}
+.tile{flex:none;width:clamp(110px,11vw,150px);aspect-ratio:1;border-radius:6px;border:0;padding:0;cursor:pointer;position:relative;overflow:hidden;
+ box-shadow:0 10px 24px -10px #000a;transition:width .22s ease,box-shadow .22s;background:var(--glass)}
+.tile.sel{width:clamp(170px,17vw,230px);box-shadow:0 0 0 4px #fff,0 0 0 8px var(--orange),0 0 40px 6px #ff5a1f66}
+.tile .art{position:absolute;inset:0;background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:space-between;padding:10px;text-align:left}
+.tile .art b{font-size:clamp(13px,1.3vw,18px);font-weight:900;line-height:1.1;text-shadow:0 2px 8px #0008;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.tile .art i{font-style:normal;font-size:12px;font-weight:900;background:#0007;border-radius:6px;padding:2px 8px;align-self:flex-start}
+.tile.add .art{background:linear-gradient(145deg,#ffffff22,#ffffff08);align-items:center;justify-content:center;gap:6px;text-align:center}
+.tile.add svg{width:42%;height:auto;stroke:#fff;stroke-width:2;fill:none}
+.tile.add b{font-size:14px;text-shadow:none}
+.cap{position:absolute;left:calc(max(4vw,16px) + 2px);top:0;font-size:20px;font-weight:800;text-shadow:0 2px 8px #0008;pointer-events:none;transition:transform .22s}
+.info{padding:6px max(4vw,16px) 40px;display:grid;gap:14px;max-width:1400px}
+.info h1{font-size:clamp(28px,3.6vw,46px);line-height:1.05;margin:0;font-weight:900;text-wrap:balance}
+.meta{color:var(--soft);font-size:15px;display:flex;gap:6px 16px;flex-wrap:wrap}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 24px;border-radius:999px;border:0;font-weight:800;cursor:pointer;background:var(--glass2);white-space:nowrap}
+.btn.go{background:var(--orange);box-shadow:0 3px 0 var(--orange2)}
+.btn:hover{filter:brightness(1.12)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.warn{background:#ff5a1f33}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.sub{font-size:14px;font-weight:800;color:var(--soft);margin:10px 0 0}
+.slots{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.slot{flex:none;width:200px;background:var(--glass);border-radius:10px;overflow:hidden;border:0;padding:0;text-align:left;cursor:pointer;position:relative}
+.slot:hover{background:var(--glass2)}
+.slot .sh{aspect-ratio:4/3;background:#071a55 center/cover;display:grid;place-items:center;color:#8fa6ee;font-weight:900;font-size:13px}
+.slot .tx{padding:8px 10px}
+.slot .tx b{display:block;font-size:14px}.slot .tx small{color:var(--soft);font-size:13px}
+.slot .rm{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;background:#000a;border:0;cursor:pointer;font-size:16px;line-height:1}
+.slot .rm.sure{width:auto;border-radius:999px;padding:0 10px;background:var(--orange);font-size:12px;font-weight:800}
+.hint{color:var(--soft);font-size:13px;margin:0}
+.hint kbd{font:800 12px Archivo,sans-serif;background:#fff2;border-radius:5px;padding:1px 7px}
+/* player */
+#player{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;background:#020a24}
+.pbar{display:flex;align-items:center;gap:12px;padding:8px max(2vw,12px);background:#061545;border-bottom:3px solid var(--orange)}
+.pbar img{width:34px;height:34px;border-radius:9px}
+.pbar .t{font-weight:800;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stagep{flex:1;display:grid;place-items:center;padding:10px;min-height:0}
+#screen{width:min(100%,calc((100vh - 90px)*4/3));aspect-ratio:4/3;background:#000;border-radius:10px;overflow:hidden}
+#game{width:100%;height:100%}
+/* panel */
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);z-index:20;background:#0a1f5cf2;backdrop-filter:blur(16px);padding:24px;overflow-y:auto;box-shadow:-20px 0 40px #0008;transform:translateX(105%);transition:transform .25s ease}
+#panel.open{transform:none}
+#panel h2{margin:0 0 12px;font-size:24px;font-weight:900;display:flex;justify-content:space-between;align-items:center}
+#panel p{color:var(--soft);font-size:15px}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.keys li{display:flex;justify-content:space-between;background:var(--glass);border-radius:8px;padding:8px 12px;font-size:14px}
+.keys kbd{font:800 13px Archivo,sans-serif;background:var(--blue);border-radius:6px;padding:1px 8px}
+#panel a{color:var(--orange)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:var(--navy);font-weight:800;padding:10px 20px;border-radius:999px;display:none;z-index:99;max-width:90vw;text-align:center;box-shadow:0 10px 30px #0008}
+#hints{position:fixed;right:max(2vw,12px);bottom:14px;z-index:30;display:flex;gap:16px;flex-wrap:wrap;justify-content:flex-end;font-size:13px;font-weight:700;color:#dbe4ff;pointer-events:none;text-shadow:0 1px 4px #000a}
+#hints span{display:flex;align-items:center;gap:6px}
+#hints kbd{font:900 12px Archivo,sans-serif;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#fff;color:#061545;display:inline-grid;place-items:center}
+body.ingame #hints{opacity:0!important}
+body.nav #home :focus{outline:3px solid #fff;outline-offset:4px}
+body.nav #home .tile:focus{outline:none}
+body.nav #home .btn:focus{outline-color:var(--orange)}
+body.nav #panel :focus{outline:3px solid var(--orange);outline-offset:3px}
+#info{padding-bottom:70px}
+.chipme{display:flex;align-items:center;gap:10px;border:0;background:var(--glass);border-radius:999px;padding:4px 16px 4px 4px;cursor:pointer;font-weight:800}
+.chipme:hover{background:var(--glass2)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px;color:#fff;flex:none;box-shadow:inset 0 -4px 0 #0003,0 0 0 2px #fff8}
+#who{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,4vh,40px);padding:24px;background:#061545d9;backdrop-filter:blur(18px);overflow-y:auto}
+#who h1{margin:0;font-size:clamp(30px,4.6vw,54px);font-weight:900;line-height:1.05;text-align:center}
+#who h1 img{width:clamp(56px,7vw,84px);display:block;margin:0 auto 14px;border-radius:18px}
+.profs{display:grid;grid-template-columns:repeat(4,minmax(0,190px));gap:clamp(12px,2.4vw,32px)}
+.prof{display:flex;flex-direction:column;align-items:center;gap:10px}
+.pcard{border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px;border-radius:24px;width:100%}
+.pcard .av{width:clamp(96px,12vw,150px);height:clamp(96px,12vw,150px);font-size:clamp(40px,5vw,64px);transition:transform .2s,box-shadow .2s}
+.pcard:hover .av,.pcard:focus .av{transform:scale(1.06);box-shadow:inset 0 -6px 0 #0003,0 0 0 5px #fff,0 0 0 10px var(--orange),0 0 40px #ff5a1f88}
+.pcard:focus{outline:none!important}
+.pcard b{font-size:18px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard small{color:var(--soft);font-size:13px;margin-top:-8px}
+.ren{min-height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--glass);cursor:pointer;font-size:13px;font-weight:700}
+.ren:hover{background:var(--glass2)}
+.prof input{width:100%;min-height:40px;border-radius:12px;border:2px solid var(--orange);background:#0008;padding:0 12px;font-size:16px;text-align:center}
+@media(max-width:700px){.profs{grid-template-columns:repeat(2,minmax(0,170px))}}
+#drop{position:fixed;inset:0;z-index:50;background:#ff5a1fcc;display:none;place-items:center;font-size:clamp(28px,5vw,56px);font-weight:900;pointer-events:none}
+@media(max-width:600px){.me span,.clock{display:none}.ico{width:44px;height:44px}.cap{font-size:16px}.slot{width:160px}}
+#ask{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:#020a24b3;backdrop-filter:blur(10px);padding:20px;animation:fadeIn .25s ease both}
+#ask .box{background:#0f2370;border-radius:22px;padding:28px;width:min(440px,100%);box-shadow:0 30px 60px #000a,inset 0 0 0 2px #ffffff1f;animation:popIn .45s var(--spring) both}
+#ask h2{margin:0 0 6px;font-size:26px;font-weight:900;line-height:1.15;text-wrap:balance}
+#ask p{margin:0 0 20px;color:var(--soft)}
+.pbar .btn.ghost{background:transparent;box-shadow:inset 0 0 0 2px #ffffff40}
+/* ---- CRT boot screen ---- */
+.dk{background:var(--glass);border-radius:14px;padding:14px;margin:12px 0}
+.dk h3{margin:0 0 6px;font-size:18px;font-weight:900}.dk h3 small{display:block;font-size:13px;font-weight:600;color:var(--soft)}
+.path{font-size:13px;color:var(--soft);word-break:break-all;margin:0 0 8px}.path.ok{color:#9ff0c5}
+#panel .small{font-size:13px;color:var(--soft)}
+a.btn{text-decoration:none;color:#fff}
+#boot{position:fixed;inset:0;z-index:80;background:#000;container-type:size;cursor:pointer;overflow:hidden}
+#boot .tube{position:absolute;inset:0;background:radial-gradient(70% 80% at 50% 45%,#1446c8 0,#0b2a86 45%,#030b2c 100%);transform:scale(0,.004);opacity:0;animation:crt 1s cubic-bezier(.7,0,.3,1) .35s both}
+#boot .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0004 0 2px,transparent 2px 4px);opacity:0;animation:fadeIn .3s 1.1s both;pointer-events:none}
+#boot .vig{position:absolute;inset:0;box-shadow:inset 0 0 18vmin 4vmin #000;pointer-events:none}
+#boot .blogo{position:absolute;left:50%;top:42%;width:min(24cqw,38cqh);aspect-ratio:1;translate:-50% -50%;opacity:0;animation:flicker 1s steps(1) 1.4s both}
+#boot .blogo img{width:100%;height:100%;display:block}
+#boot .bword{position:absolute;left:0;right:0;top:calc(42% + min(12cqw,19cqh) + 4cqh);text-align:center;font-weight:900;font-size:min(7.2cqw,11cqh);letter-spacing:.02em;line-height:1;white-space:nowrap;opacity:0;text-shadow:-1.2cqw 0 #ff2a5f,1.2cqw 0 #2ad5ff;animation:rgb .9s var(--ease) 2.2s both}
+#boot .bword b{color:var(--orange);text-shadow:none}
+#boot .bpress{position:absolute;left:0;right:0;bottom:8%;text-align:center;font-weight:700;font-size:max(13px,1.7cqw);letter-spacing:.22em;color:#cfdaff;opacity:0;animation:fadeIn .6s ease 3.3s both,blink 1.6s ease-in-out 3.9s infinite}
+#boot.off{animation:crtOff .55s cubic-bezier(.7,0,.3,1) both;pointer-events:none}
+#boot.skip *{animation-delay:0s!important;animation-duration:.01ms!important}
+@keyframes crt{0%{opacity:1;transform:scale(0,.004)}40%{opacity:1;transform:scale(1,.004);filter:brightness(4)}100%{opacity:1;transform:none;filter:none}}
+@keyframes flicker{0%{opacity:0}5%{opacity:.8}10%{opacity:0}20%{opacity:1}30%{opacity:.2}45%{opacity:1}55%{opacity:.6}70%,100%{opacity:1}}
+@keyframes rgb{0%{opacity:0;transform:skewX(-20deg) scaleX(1.3)}30%{opacity:1}60%{text-shadow:.6cqw 0 #ff2a5f,-.6cqw 0 #2ad5ff}100%{opacity:1;transform:none;text-shadow:0 0 #ff2a5f00,0 0 #2ad5ff00}}
+@keyframes blink{50%{opacity:.35}}
+@keyframes crtOff{0%{opacity:1;transform:none;filter:none}50%{transform:scale(1,.006);filter:brightness(3)}100%{opacity:0;transform:scale(0,.006)}}
+/* ---- motion ---- */
+:root{--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes tileIn{from{opacity:0;transform:translateX(40px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.6) translateY(20px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes overIn{from{opacity:0;backdrop-filter:blur(0)}to{opacity:1}}
+@keyframes overOut{to{opacity:0;transform:scale(1.02)}}
+@keyframes zoomIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 4px #fff,0 0 0 8px var(--orange),0 0 30px 4px #ff5a1f55}50%{box-shadow:0 0 0 4px #fff,0 0 0 8px var(--orange),0 0 54px 12px #ff5a1f88}}
+@keyframes chosen{40%{transform:scale(1.18)}100%{transform:scale(1.5);opacity:0}}
+@keyframes rise{from{transform:translateY(0) rotate(0);opacity:0}10%{opacity:var(--o)}90%{opacity:var(--o)}to{transform:translateY(-110vh) rotate(90deg);opacity:0}}
+.pix{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pix i{position:absolute;bottom:-20px;background:#4d8bff;opacity:0;animation:rise linear infinite}
+.pix i:nth-child(3n){background:var(--orange)}
+#home.enter .top{animation:fadeDown .6s var(--ease) both}
+#home.enter .filters .pill{animation:fadeDown .5s var(--ease) both;animation-delay:calc(120ms + var(--i,0)*35ms)}
+#row.stag .tile{animation:tileIn .55s var(--ease) both;animation-delay:calc(var(--i,0)*45ms)}
+.tile{transition:width .35s var(--ease),box-shadow .35s var(--ease),transform .25s var(--ease)}
+.tile:not(.sel):hover{transform:translateY(-4px)}
+.tile .art{transition:transform .6s var(--ease)}
+.tile.sel .art{transform:scale(1.05)}
+.tile.sel{animation:glow 2.8s ease-in-out infinite}
+#row.stag .tile.sel{animation:tileIn .55s var(--ease) both,glow 2.8s ease-in-out .6s infinite;animation-delay:calc(var(--i,0)*45ms),.6s}
+.info.swap>*{animation:fadeUp .45s var(--ease) both}
+.info.swap>*:nth-child(2){animation-delay:50ms}.info.swap>*:nth-child(3){animation-delay:90ms}.info.swap>*:nth-child(4){animation-delay:130ms}.info.swap>*:nth-child(5){animation-delay:170ms}
+.slot{animation:fadeUp .45s var(--ease) both;animation-delay:calc(150ms + var(--i,0)*50ms);transition:transform .2s var(--ease),background .2s}
+.slot:hover,.slot:focus{transform:translateY(-4px)}
+.btn,.pill,.ico,.chipme,.ren{transition:transform .18s var(--ease),background .25s,filter .2s,box-shadow .2s}
+.btn:hover,.chipme:hover{transform:translateY(-2px)}
+.btn:active,.pill:active,.ico:active,.chipme:active,.tile:active{transform:scale(.95)}
+.ico:hover{transform:scale(1.08)}
+#home.over{animation:overIn .35s var(--ease) both}
+#home.leaving{animation:overOut .25s ease both;pointer-events:none}
+#player:not([hidden]){animation:zoomIn .5s var(--ease) both}
+#who:not([hidden]){animation:fadeIn .35s ease both}
+#who:not([hidden]) h1{animation:fadeDown .55s var(--ease) both}
+#who:not([hidden]) .prof{animation:popIn .55s var(--spring) both;animation-delay:calc(120ms + var(--i,0)*70ms)}
+#who.leaving{animation:fadeOut .35s ease .15s both;pointer-events:none}
+#who .pcard.go .av{animation:chosen .5s var(--ease) both}
+#panel.open>*{animation:fadeUp .4s var(--ease) both;animation-delay:calc(80ms + var(--i,0)*40ms)}
+#toast{display:block!important;opacity:0;transform:translate(-50%,24px) scale(.96);transition:opacity .25s ease,transform .45s var(--spring);pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#hints{transition:opacity .3s}
+.pill[aria-pressed=true]{transition:background .3s,color .3s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.pix{display:none}}
+</style>
+</head>
+<body>
+<div id="boot" hidden aria-label="SuperHeat is starting. Press any button to continue." role="button" tabindex="0"><div class="tube"></div><div class="blogo"><img src="logo-384.png" alt=""></div><div class="bword">SUPER<b>HEAT</b></div><div class="scan"></div><div class="vig"></div><div class="bpress">PRESS ANY BUTTON</div></div>
+<div class="bg"><canvas id="waves" aria-hidden="true"></canvas><div class="pix" id="pix"></div></div>
+
+<div id="player" hidden>
+ <div class="pbar">
+  <button class="btn sm" id="homeBtn"><img src="logo-64.png" alt="" style="width:22px;height:22px;border-radius:6px">Home <span style="opacity:.6;font-weight:600">(Esc)</span></button>
+  <span class="t" id="ptitle"></span>
+  <button class="btn sm go" id="saveNow" disabled>Save progress</button>
+  <button class="btn sm ghost" id="closeBtn">Close game</button>
+ </div>
+ <div class="stagep"><div id="screen"><div id="game"></div></div></div>
+</div>
+
+<div id="home">
+ <div class="top">
+  <div class="fn">
+   <button class="ico" id="fAdd" aria-label="Add games"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tip">Add games</span></button>
+   <button class="ico" id="fPlay" aria-label="Play a file"><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg><span class="tip">Play a file</span></button>
+   <button class="ico" id="fBios" aria-label="PlayStation BIOS"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/></svg><span class="tip">PS1 BIOS</span></button>
+   <button class="ico" id="fDesk" aria-label="Desktop consoles"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span class="tip">Desktop consoles</span></button>
+   <button class="ico" id="fHelp" aria-label="Controls and help"><svg viewBox="0 0 24 24"><path d="M6 9h12a4 4 0 0 1 0 8c-2 0-3-2-6-2s-4 2-6 2a4 4 0 0 1 0-8z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="16" cy="12" r=".6"/><circle cx="17.5" cy="13.6" r=".6"/></svg><span class="tip">Controls</span></button>
+  </div>
+  <div class="sp"></div>
+  <div class="me"><span class="clock" id="clock"></span><button class="chipme" id="meBtn" aria-label="Switch profile"><span class="av" id="meAv"></span><span id="meName"></span></button><img src="logo-192.png" alt=""></div>
+ </div>
+ <div class="filters" id="filters" role="toolbar" aria-label="Filter by console"></div>
+ <div class="rowwrap"><div class="cap" id="cap"></div><div id="row" role="listbox" aria-label="Games"></div></div>
+ <section class="info" id="info"></section>
+</div>
+
+<aside id="panel" aria-hidden="true"></aside>
+<div id="who" hidden><h1><img src="logo-192.png" alt="">Who's playing?</h1><div class="profs" id="profs"></div><p class="hint">Everyone shares the game library. Saves and progress are kept separate for each profile.</p></div>
+<div id="ask" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="askT"><h2 id="askT"></h2><p>Your progress is saved first, then the game shuts down completely.</p><div class="acts"><button class="btn" data-no>Cancel</button><button class="btn go" data-yes>Close game</button></div></div></div>
+<div id="drop">Drop games to add them</div>
+<div id="hints" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+<input type="file" id="file" hidden><input type="file" id="many" multiple hidden><input type="file" id="bios" hidden><input type="file" id="cover" accept="image/*" hidden>
+
+<script>
+{
+const DESK=!!(window.superheat&&window.superheat.launch);
+const GITHUB_REPO='';/* set to "owner/SuperHeat" once the repo exists */
+const RELEASES=GITHUB_REPO?'https://github.com/'+GITHUB_REPO+'/releases':'#';
+const ALL_SYS=[
+ {id:'nes',name:'NES',full:'Nintendo Entertainment System',ext:['nes','fds','unf','unif'],c:['#ff5a1f','#a3200a'],art:'Nintendo - Nintendo Entertainment System'},
+ {id:'snes',name:'SNES',full:'Super Nintendo',ext:['sfc','smc','fig','swc'],c:['#7b5cff','#2a1a8a'],art:'Nintendo - Super Nintendo Entertainment System'},
+ {id:'n64',name:'N64',full:'Nintendo 64',ext:['n64','z64','v64'],c:['#19a974','#0b4f5c'],art:'Nintendo - Nintendo 64'},
+ {id:'nds',name:'DS',full:'Nintendo DS',ext:['nds'],c:['#d9dde8','#5b6378'],art:'Nintendo - Nintendo DS'},
+ {id:'psx',name:'PS1',full:'PlayStation',ext:['chd','pbp','cue','m3u','ccd','bin','iso'],c:['#8a96b8','#2b3552'],art:'Sony - PlayStation'},
+ {id:'gb',name:'Game Boy',full:'Game Boy / Color',ext:['gb','gbc'],c:['#9bbc0f','#306230'],art:'Nintendo - Game Boy'},
+ {id:'gba',name:'GBA',full:'Game Boy Advance',ext:['gba'],c:['#5b6cff','#1b1f7a'],art:'Nintendo - Game Boy Advance'},
+ {id:'segaMD',name:'Genesis',full:'Sega Genesis / Mega Drive',ext:['md','gen','smd','bin'],c:['#2f7bff','#0a1f5c'],art:'Sega - Mega Drive - Genesis'},
+ {id:'atari2600',name:'2600',full:'Atari 2600',ext:['a26'],c:['#c8743a','#4a2511'],art:'Atari - 2600'},
+ {id:'atari5200',name:'5200',full:'Atari 5200',ext:['a52'],c:['#b0b6c4','#3a3f4c'],art:'Atari - 5200'},
+ {id:'atari7800',name:'7800',full:'Atari 7800',ext:['a78'],c:['#e0483a','#5a120c'],art:'Atari - 7800'},
+ {id:'lynx',name:'Lynx',full:'Atari Lynx',ext:['lnx'],c:['#f2b233','#6b4300'],art:'Atari - Lynx'},
+ {id:'jaguar',name:'Jaguar',full:'Atari Jaguar',ext:['j64','jag'],c:['#d4202a','#2a0507'],art:'Atari - Jaguar'},
+ {id:'ps2',name:'PS2',full:'PlayStation 2',ext:['iso','chd','cso','gz','elf'],c:['#3a4fd6','#0d1240'],art:'Sony - PlayStation 2',desk:'pcsx2'},
+ {id:'gc',name:'GameCube',full:'Nintendo GameCube',ext:['iso','gcm','rvz','gcz','ciso'],c:['#7a5cd6','#231552'],art:'Nintendo - GameCube',desk:'dolphin'},
+ {id:'wii',name:'Wii',full:'Nintendo Wii',ext:['wbfs','rvz','iso','wia','wad','ciso'],c:['#e9eef7','#7b8aa6'],art:'Nintendo - Wii',desk:'dolphin'},
+ {id:'3ds',name:'3DS',full:'Nintendo 3DS',ext:['3ds','cci','cia','cxi','3dsx'],c:['#e2343d','#4d0a0e'],art:'Nintendo - Nintendo 3DS',desk:'azahar'},
+ {id:'xbox',name:'Xbox',full:'Microsoft Xbox',ext:['iso','xiso'],c:['#43b02a','#0c3a08'],art:'Microsoft - Xbox',desk:'xemu'},
+ {id:'x360',name:'Xbox 360',full:'Microsoft Xbox 360',ext:['iso','xex','zar'],c:['#9bd33a','#2b4a06'],art:'Microsoft - Xbox 360',desk:'xenia'}
+];
+const SYS=ALL_SYS.filter(s=>!s.desk||DESK);
+const EMU={
+ pcsx2:{name:'PCSX2',url:'https://pcsx2.net',args:p=>['-batch','-fullscreen','--',p]},
+ dolphin:{name:'Dolphin',url:'https://dolphin-emu.org',args:p=>['-b','-e',p]},
+ azahar:{name:'Azahar',url:'https://azahar-emu.org',args:p=>[p]},
+ xemu:{name:'xemu',url:'https://xemu.app',args:p=>['-dvd_path',p]},
+ xenia:{name:'Xenia Canary',url:'https://xenia.jp',args:p=>[p,'--fullscreen=true'],win:true}
+};
+const gsize=g=>g.blob?g.blob.size:(g.size||0);
+let deskCfg={emu:{},dir:{}},deskRun=null;
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sysOf=id=>SYS.find(s=>s.id===id)||{name:id,full:id,c:['#1446c8','#061545']};
+const title=n=>n.replace(/\.[^.]+$/,'').replace(/_+/g,' ');
+const sz=b=>b>1e6?(b/1e6).toFixed(1)+' MB':Math.ceil(b/1e3)+' KB';
+const when=t=>{if(!t)return'Not played yet';const d=new Date(t),n=new Date(),tm=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return d.toDateString()===n.toDateString()?'Today '+tm:d.toLocaleDateString([],{month:'short',day:'numeric'})+', '+tm};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3200)};
+const replay=(el,c)=>{if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
+let games=[],saves=[],filter='all',sel=0,current=null,started=false,bios=null,pendingSlot=null,slotUrls=[];
+const covers=new Map();
+const coverUrl=g=>{if(!g.cover)return null;const k=g.key+':'+g.cover.size;if(!covers.has(k))covers.set(k,URL.createObjectURL(g.cover));return covers.get(k)};
+
+/* ---- storage ---- */
+let dbp=null;
+function db(){if(!dbp)dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('superheat',2);
+ r.onupgradeneeded=e=>{const d=r.result;if(e.oldVersion<1){d.createObjectStore('games',{keyPath:'key'});d.createObjectStore('saves',{keyPath:'id',autoIncrement:true}).createIndex('game','game')}
+  if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'key'})};
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return dbp}
+async function tx(store,mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction(store,mode);const r=fn(t.objectStore(store));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
+const G={all:()=>tx('games','readonly',s=>s.getAll()).catch(()=>[]),get:k=>tx('games','readonly',s=>s.get(k)).catch(()=>null),put:g=>tx('games','readwrite',s=>s.put(g)),del:k=>tx('games','readwrite',s=>s.delete(k)).catch(()=>{})};
+const M={get:k=>tx('meta','readonly',s=>s.get(k)).then(r=>r&&r.value).catch(()=>null),put:(k,v)=>tx('meta','readwrite',s=>s.put({key:k,value:v})).catch(()=>{})};
+const PCOL=[['#ff7a3d','#d63c05'],['#3d8bff','#1446c8'],['#2bd18f','#0b7a5c'],['#b07bff','#5a2fc9']];
+let profiles=[1,2,3,4].map(i=>({id:i,name:'Player '+i})),pid=0;
+const av=p=>`background:linear-gradient(150deg,${PCOL[p.id-1][0]},${PCOL[p.id-1][1]})`;
+const initial=p=>esc((p.name.trim()[0]||'?').toUpperCase());
+const prof=()=>profiles.find(p=>p.id===pid)||profiles[0];
+const lastOf=g=>(g.lastBy&&g.lastBy[pid])||(pid===1?g.last||0:0);
+const S={all:()=>tx('saves','readonly',s=>s.getAll()).catch(()=>[]),get:id=>tx('saves','readonly',s=>s.get(id)).catch(()=>null),put:v=>tx('saves','readwrite',s=>s.put(v)),del:id=>tx('saves','readwrite',s=>s.delete(id)).catch(()=>{})};
+
+function detect(f){
+ const ext=(f.name.split('.').pop()||'').toLowerCase();
+ if(ext==='bin')return f.size>16e6?'psx':'segaMD';
+ if(filter!=='all'&&sysOf(filter).ext.includes(ext))return filter;
+ if(ext==='iso'){if(f.size<800e6)return 'psx';if(DESK){toast(f.name+' added as PS2. To add it as another console, pick that console first.');return 'ps2'}toast(f.name+' looks like a PS2 disc. PS2 needs the SuperHeat desktop app.');return null}
+ if(!DESK){const d=ALL_SYS.find(s=>s.desk&&s.ext.includes(ext));if(d){toast(d.full+' games need the SuperHeat desktop app');return null}}
+ const m=SYS.find(s=>s.ext.includes(ext));if(m)return m.id;
+ if(filter!=='all')return filter;
+ toast('Pick a console filter first, then add '+f.name);return null;
+}
+async function refresh(){
+ games=(await G.all()).filter(g=>g.sys!=='bios');saves=await S.all();
+ const b=await G.get('__bios');bios=b?b.blob:null;
+ draw();
+}
+const shown=()=>games.filter(g=>filter==='all'||g.sys===filter).sort((a,b)=>(b.key===current)-(a.key===current)||lastOf(b)-lastOf(a)||(b.added||0)-(a.added||0));
+const savesOf=k=>saves.filter(s=>s.game===k&&(s.profile||1)===pid).sort((a,b)=>b.time-a.time);
+
+/* ---- drawing ---- */
+function draw(anim){
+ const counts={};games.forEach(g=>counts[g.sys]=(counts[g.sys]||0)+1);
+ $('#filters').innerHTML=`<button class="pill" data-f="all" aria-pressed="${filter==='all'}">All games<span>${games.length}</span></button>`+
+  SYS.map(s=>`<button class="pill" style="--i:${SYS.indexOf(s)+1}" data-f="${s.id}" aria-pressed="${filter===s.id}">${s.name}<span>${counts[s.id]||0}</span></button>`).join('');
+ const list=shown();sel=Math.min(sel,list.length);
+ if(anim){replay($('#row'),'stag');clearTimeout(draw.t);draw.t=setTimeout(()=>$('#row').classList.remove('stag'),1400)}
+ $('#row').innerHTML=`<button class="tile add${sel===0?' sel':''}" data-i="0" role="option" aria-selected="${sel===0}" aria-label="Add games"><div class="art"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><b>Add games</b></div></button>`+
+  list.map((g,i)=>{const s=sysOf(g.sys),u=coverUrl(g);
+   const bg=u?`background-image:url('${u}')`:`background:radial-gradient(circle at 80% 15%,#ffffff40 0,transparent 40%),linear-gradient(150deg,${s.c[0]},${s.c[1]})`;
+   return `<button class="tile${sel===i+1?' sel':''}" style="--i:${i+1}" data-i="${i+1}" role="option" aria-selected="${sel===i+1}" aria-label="${esc(title(g.name))}"><div class="art" style="${bg}"><i>${esc(s.name)}</i>${u?'':`<b>${esc(title(g.name))}</b>`}</div></button>`}).join('');
+ drawInfo();
+}
+function place(){
+ const t=$('#row .tile.sel');if(!t)return;
+ const r=$('#row');r.scrollTo({left:Math.max(0,t.offsetLeft-r.clientWidth*0.08),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+function select(i){
+ const n=shown().length;sel=Math.max(0,Math.min(n,i));
+ document.querySelectorAll('#row .tile').forEach(t=>{const on=+t.dataset.i===sel;t.classList.toggle('sel',on);t.setAttribute('aria-selected',on)});
+ drawInfo();place();hints();
+}
+function drawInfo(){
+ const list=shown(),g=sel>0?list[sel-1]:null,info=$('#info');
+ replay(info,'swap');waveKick(sel);
+ slotUrls.forEach(u=>URL.revokeObjectURL(u));slotUrls=[];
+ if(!g){
+  $('#cap').textContent=games.length?'Library':'Welcome to SuperHeat';
+  info.innerHTML=`<h1>${games.length?'Add more games':'Build your library'}</h1>
+  <div class="meta"><span>${games.length} game${games.length===1?'':'s'} across ${new Set(games.map(g=>g.sys)).size} console${new Set(games.map(g=>g.sys)).size===1?'':'s'}</span><span>${SYS.length} consoles supported</span></div>
+  <div class="acts"><button class="btn go" data-a="add">Add games</button><button class="btn" data-a="file">Play a file</button></div>
+  <p class="hint">Drag game files anywhere on this screen to add them. Use <kbd>←</kbd> <kbd>→</kbd> to browse, <kbd>Enter</kbd> to start. Controllers work here too. ${DESK?'Set up PS2, GameCube, Wii, 3DS and Xbox in <b>Desktop consoles</b> (the monitor icon above).':'PS2, GameCube, Wii, 3DS and Xbox games play in the <a href="'+RELEASES+'" style="color:var(--orange)">SuperHeat desktop app</a>.'}</p>`;
+  return;
+ }
+ const s=sysOf(g.sys),sv=savesOf(g.key),now=g.key===current;
+ if(g.path){const e=EMU[s.desk],run=deskRun&&deskRun.key===g.key,ready=!!deskCfg.emu[s.desk];$('#cap').textContent='';
+  info.innerHTML=`<h1>${esc(title(g.name))}</h1>
+  <div class="meta"><span>${esc(s.full)}</span><span>Plays in ${esc(e.name)}</span>${g.cover&&g.coverAuto==='art'?'<span>Box art found online</span>':''}<span>${run?'Running now':'Last played: '+esc(when(lastOf(g)))}</span><span>${sz(gsize(g))}</span></div>
+  <div class="acts">${run?'<button class="btn go" data-a="deskclose">Close game</button>':`<button class="btn go" data-a="start">${ready?'Start':'Set up '+esc(e.name)}</button>`}<button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
+  <p class="hint">${esc(e.name)} opens in its own window and keeps this game's saves itself, shared by every profile. Set up your controller in ${esc(e.name)} once.</p>`;return}
+ $('#cap').textContent='';
+ info.innerHTML=`<h1>${esc(title(g.name))}</h1>
+ <div class="meta"><span>${esc(s.full)}</span>${g.cover&&g.coverAuto?'<span>Cover captured from the game</span>':''}<span>${now?'Playing now':'Last played: '+esc(when(lastOf(g)))}</span><span>${sv.length} save${sv.length===1?'':'s'}</span><span>${sz(gsize(g))}</span></div>
+ <div class="acts"><button class="btn go" data-a="start">${now?'Resume':sv.length?'Start new':'Start'}</button>${now?'<button class="btn" data-a="close">Close game</button>':''}${sv.length&&!now?'<button class="btn" data-a="continue">Continue from last save</button>':''}
+ ${now?'<button class="btn" data-a="grab">Use this screen as cover</button>':''}<button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
+ ${sv.length?`<p class="sub">Saved progress</p><div class="slots">${sv.map(v=>{let st='';if(v.shot){const u=URL.createObjectURL(v.shot);slotUrls.push(u);st=`style="background-image:url('${u}')"`}
+  return `<div class="slot" style="--i:${sv.indexOf(v)}" role="button" tabindex="0" data-slot="${v.id}"><div class="sh" ${st}>${v.shot?'':'SAVE'}</div><div class="tx"><b>${v.auto?'Auto-save':'Save'}</b><small>${esc(when(v.time))}</small></div><button class="rm" data-rm="${v.id}" aria-label="Delete save">×</button></div>`}).join('')}</div>`:'<p class="hint">No saves yet. Use Save progress while playing; SuperHeat also auto-saves every two minutes.</p>'}`;
+}
+
+/* ---- events: home ---- */
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;filter=b.dataset.f;sel=shown().length?1:0;draw(true);place()});
+$('#row').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const i=+t.dataset.i;if(i===sel){activate()}else select(i)});
+function activate(){if(sel===0){$('#many').click();return}const g=shown()[sel-1];if(g)startGame(g.key,null)}
+$('#info').addEventListener('click',async e=>{
+ const a=e.target.closest('[data-a]'),rm=e.target.closest('[data-rm]'),sl=e.target.closest('[data-slot]');
+ const g=sel>0?shown()[sel-1]:null;
+ if(rm){e.stopPropagation();if(!rm.classList.contains('sure')){rm.classList.add('sure');rm.textContent='Delete';setTimeout(()=>{if(rm.isConnected){rm.classList.remove('sure');rm.textContent='×'}},3000);return}
+  await S.del(+rm.dataset.rm);await refresh();return}
+ if(sl&&g){startGame(g.key,+sl.dataset.slot);return}
+ if(!a)return;
+ const act=a.dataset.a;
+ if(act==='add')$('#many').click();
+ if(act==='file')$('#file').click();
+ if(act==='start'&&g)startGame(g.key,null);
+ if(act==='deskclose'&&deskRun){window.superheat.kill(deskRun.id)}
+ if(act==='continue'&&g){const l=savesOf(g.key)[0];startGame(g.key,l?l.id:null)}
+ if(act==='cover')$('#cover').click();
+ if(act==='close')askClose();
+ if(act==='grab'&&g){const b=await snap();if(b){g.cover=b;g.coverAuto=false;await G.put(g).catch(()=>{});await refresh();toast('Cover art updated')}else toast('Could not capture the screen')}
+ if(act==='remove'&&g){
+  if(g.key===current){toast('Switch to another game before removing this one');return}
+  if(!a.classList.contains('sure')){a.classList.add('sure');a.textContent='Tap again to remove';setTimeout(()=>{if(a.isConnected){a.classList.remove('sure');a.textContent='Remove'}},3000);return}
+  for(const v of savesOf(g.key))await S.del(v.id);await G.del(g.key);sel=Math.max(0,sel-1);await refresh();toast('Removed from library');
+ }
+});
+$('#info').addEventListener('keydown',e=>{const sl=e.target.closest('[data-slot]');if(sl&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sl.click()}});
+
+/* ---- files ---- */
+async function addFiles(files,thenPlay){
+ let added=0,last=null;
+ for(const f of files){const id=detect(f);if(!id)continue;const key=f.name+'|'+id;const old=await G.get(key);
+  if(sysOf(id).desk){const path=window.superheat.pathFor(f);if(!path){toast('Could not read the location of '+f.name);continue}
+   const k2=path+'|'+id;const o2=await G.get(k2);await G.put({key:k2,name:f.name,sys:id,path,size:f.size,cover:o2?o2.cover:null,coverAuto:o2?o2.coverAuto:null,added:Date.now(),lastBy:o2?o2.lastBy:{}});added++;last=k2;continue}
+  try{await G.put({key,name:f.name,sys:id,blob:f,cover:old?old.cover:null,coverAuto:old?old.coverAuto:null,added:Date.now(),last:old?old.last:0,lastBy:old?old.lastBy:{}});added++;last=key}catch(e){toast('Not enough storage for '+f.name)}}
+ await refresh();artQueue();
+ if(thenPlay&&last){startGame(last,null);return}
+ if(added){toast(added+(added>1?' games':' game')+' added');const i=shown().findIndex(g=>g.key===last);if(i>=0)select(i+1)}
+}
+$('#fAdd').onclick=()=>$('#many').click();
+$('#fPlay').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{if(e.target.files[0])addFiles([e.target.files[0]],true);e.target.value=''};
+$('#many').onchange=e=>{addFiles([...e.target.files],false);e.target.value=''};
+$('#cover').onchange=async e=>{const f=e.target.files[0],g=sel>0?shown()[sel-1]:null;e.target.value='';if(!f||!g)return;
+ g.cover=f;g.coverAuto=false;try{await G.put(g);toast('Cover art updated')}catch(err){toast('Could not save cover art')}refresh()};
+$('#bios').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{await G.put({key:'__bios',name:f.name,sys:'bios',blob:f,last:0});bios=f;toast('BIOS saved for PlayStation games')}catch(err){toast('Could not save the BIOS')}openPanel('bios')};
+let dragN=0;
+document.addEventListener('dragenter',e=>{e.preventDefault();if(++dragN===1&&!started)$('#drop').style.display='grid'});
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('#drop').style.display='none'}});
+document.addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#drop').style.display='none';const f=[...e.dataTransfer.files];if(f.length)addFiles(f,false)});
+
+/* ---- side panel ---- */
+async function openPanel(kind){
+ const p=$('#panel');
+ if(kind==='desk'){await deskPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
+ if(kind==='bios'){const b=await G.get('__bios');
+  p.innerHTML=`<h2>PS1 BIOS <button class="btn sm" data-close>Close</button></h2><p>Optional. Most PlayStation games run without one, but a real BIOS file (for example scph5501.bin) improves compatibility.</p>
+  <p style="color:#fff;font-weight:800">${b?'Installed: '+esc(b.name):'No BIOS installed'}</p><button class="btn go" data-bios>${b?'Replace BIOS':'Add BIOS file'}</button>`}
+ else p.innerHTML=`<h2>Controls <button class="btn sm" data-close>Close</button></h2><p>Default keyboard layout. USB and Bluetooth controllers work too; remap anything from the gamepad icon on the game's toolbar.</p>
+  <ul class="keys"><li>D-pad<kbd>Arrow keys</kbd></li><li>A / Cross<kbd>X</kbd></li><li>B / Circle<kbd>Z</kbd></li><li>X / Triangle<kbd>S</kbd></li><li>Y / Square<kbd>A</kbd></li><li>Start<kbd>Enter</kbd></li><li>Select<kbd>V</kbd></li><li>L / R<kbd>Q / E</kbd></li></ul>
+  <p><b>Home screen with a controller</b> (Xbox or PlayStation): D-pad or left stick moves, A / ✕ selects, B / ○ goes back, LB / RB or L1 / R1 switch console, X / □ adds games, Y / △ opens this help, Menu / Options starts the highlighted game.</p>
+  <p><b>Home screen with a keyboard</b>: arrow keys move, Enter selects, Esc goes back, Q / E switch console, + adds games, ? opens help.</p>
+  <p><b>Consoles</b>: ${SYS.filter(s=>!s.desk).map(s=>esc(s.full)).join(', ')} play right inside SuperHeat. ${DESK?'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 launch their desktop emulators: set them up under Desktop consoles.':'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 need the <a href="'+RELEASES+'">SuperHeat desktop app</a>.'}</p>
+  <p><b>Profiles</b>: up to four players share the library with separate saves. Pick the profile chip at the top right (or press View / Share on a controller) to switch.</p>
+  <p><b>During a game</b>: press Esc, your controller's Xbox / PS button, or Select + Start together to pause and open Home. Choose Resume (or press B / ○) to jump back in, or Close game to save and shut it down completely.</p>
+  <p>Saves made inside a game (like saving at an inn) are kept automatically. SuperHeat also auto-saves every two minutes. Everything stays in this browser on this device.</p>
+  <p>SuperHeat runs <a href="https://github.com/EmulatorJS/EmulatorJS">EmulatorJS</a> and libretro cores (GPL-3.0). Play games you own.</p>`;
+ [...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();
+}
+const closePanel=()=>{$('#panel').classList.remove('open');$('#panel').setAttribute('aria-hidden','true');hints()};
+$('#panel').addEventListener('click',e=>{deskAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
+$('#fBios').onclick=()=>openPanel('bios');$('#fDesk').onclick=()=>openPanel('desk');$('#fHelp').onclick=()=>openPanel('help');
+
+/* ---- saves ---- */
+async function snap(){try{const cv=window.EJS_emulator&&window.EJS_emulator.canvas;if(!cv||!cv.width||!cv.height)return null;const r=await Promise.race([window.EJS_emulator.takeScreenshot(null,'image/jpeg',1),new Promise(r=>setTimeout(()=>r(null),2500))]);return r&&r.blob instanceof Blob?r.blob:null}catch(e){return null}}
+async function saveSlot(state,shot,auto){
+ if(!current||!state)return;
+ try{if(auto)for(const v of savesOf(current))if(v.auto)await S.del(v.id);
+  if(shot&&!(await looksGood(shot)))shot=null;
+  await S.put({game:current,profile:pid,time:Date.now(),auto:!!auto,state:new Blob([state]),shot:shot||null});
+  saves=await S.all();if(!auto)toast('Progress saved');if(!$('#home').hidden)drawInfo();
+ }catch(e){toast('Could not save: browser storage is full')}
+}
+async function saveNow(auto){const em=window.EJS_emulator;if(!started||!em||!em.gameManager)return;
+ let st;try{st=em.gameManager.getState()}catch(e){if(!auto)toast('This game could not be saved right now');return}
+ await saveSlot(st,await snap(),auto)}
+async function loadSlot(id){const v=await S.get(id),em=window.EJS_emulator;if(!v||!em||!em.gameManager)return;
+ try{em.gameManager.loadState(new Uint8Array(await v.state.arrayBuffer()));toast('Save loaded')}catch(e){toast('That save could not be loaded')}}
+$('#saveNow').onclick=()=>saveNow(false);
+
+/* ---- automatic cover art: capture the game's title screen ---- */
+async function looksGood(blob){try{const bm=await createImageBitmap(blob);const c=document.createElement('canvas');c.width=32;c.height=24;const x=c.getContext('2d');x.drawImage(bm,0,0,32,24);
+ const d=x.getImageData(0,0,32,24).data;let sum=0,sq=0,n=d.length/4;for(let i=0;i<d.length;i+=4){const l=.3*d[i]+.59*d[i+1]+.11*d[i+2];sum+=l;sq+=l*l}
+ const m=sum/n,sd=Math.sqrt(Math.max(0,sq/n-m*m));return m>28&&sd>18}catch(e){return false}}
+const COVER_TRIES=[12000,25000,45000,80000];
+function autoCover(key,n){if(n>=COVER_TRIES.length)return;setTimeout(async()=>{
+ const em=window.EJS_emulator;if(current!==key)return;
+ if(!em||em.paused||!$('#home').hidden){autoCover(key,n);return}
+ const b=await snap();const g=await G.get(key);if(!g||(g.cover&&!g.coverAuto))return;
+ if(b&&await looksGood(b)){g.cover=b;g.coverAuto=true;await G.put(g).catch(()=>{});games=(await G.all()).filter(x=>x.sys!=='bios');
+  if(n>=1)return; autoCover(key,n+1);}else autoCover(key,n+1);
+},COVER_TRIES[n]-(n?COVER_TRIES[n-1]:0))}
+
+/* ---- close game ---- */
+const askUp=()=>!$('#ask').hidden;
+let askFrom=null;
+function askClose(){
+ if(!started)return;const g=games.find(x=>x.key===current);
+ $('#askT').textContent='Close '+(g?title(g.name):'this game')+'?';
+ askFrom=document.activeElement;const em=window.EJS_emulator;try{em&&em.started&&em.pause()}catch(e){}
+ $('#ask').hidden=false;hints();setTimeout(()=>focusEl($('#ask [data-yes]')),30);
+}
+function cancelClose(){
+ $('#ask').hidden=true;
+ if($('#home').hidden){try{window.EJS_emulator.play()}catch(e){}}
+ hints();if(askFrom&&askFrom.isConnected)askFrom.focus({preventScroll:true});
+}
+async function closeGame(){
+ $('#ask [data-yes]').disabled=true;$('#ask [data-yes]').textContent='Saving…';
+ flush();await saveNow(true);
+ try{sessionStorage.setItem('sh-closed','1')}catch(e){}
+ document.body.style.transition='opacity .35s';document.body.style.opacity='0';
+ setTimeout(()=>location.reload(),450);
+}
+$('#ask').addEventListener('click',e=>{if(e.target.closest('[data-yes]'))closeGame();else if(e.target.closest('[data-no]')||e.target===$('#ask'))cancelClose()});
+$('#closeBtn').onclick=()=>askClose();
+
+/* ---- desktop consoles (SuperHeat desktop app only) ---- */
+async function launchDesk(g){
+ const s=sysOf(g.sys),e=EMU[s.desk],exe=deskCfg.emu[s.desk];
+ if(!DESK){toast(s.full+' games need the SuperHeat desktop app');return}
+ if(!exe){toast('Set up '+e.name+' first');openPanel('desk');return}
+ if(deskRun){toast('Close the game that is running first');return}
+ try{const id=await window.superheat.launch(exe,e.args(g.path));deskRun={id,key:g.key};
+  g.lastBy=Object.assign({},g.lastBy,{[pid]:Date.now()});await G.put(g).catch(()=>{});
+  toast('Starting '+title(g.name)+' in '+e.name);await refresh();
+ }catch(err){toast('Could not start '+e.name+': '+String(err.message||err).slice(0,80))}
+}
+if(DESK)window.superheat.onExit(id=>{if(deskRun&&deskRun.id===id){deskRun=null;toast('Game closed');refresh()}});
+async function deskPanel(p){
+ if(!DESK){p.innerHTML=`<h2>Desktop consoles <button class="btn sm" data-close>Close</button></h2>
+  <p>PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 are too demanding for a web browser. The SuperHeat desktop app launches the dedicated emulators for them (PCSX2, Dolphin, Azahar, xemu and Xenia) straight from this home screen.</p>
+  ${GITHUB_REPO?`<p><a class="btn go" href="${RELEASES}" target="_blank" rel="noopener">Download SuperHeat</a></p>`:''}`;return}
+ const os=window.superheat.platform;
+ p.innerHTML=`<h2>Desktop consoles <button class="btn sm" data-close>Close</button></h2>
+ <p>Install each free emulator, point SuperHeat at it, then choose the folder where you keep that console's games. Scanning adds them to your library and looks up their box art.</p>`+
+ Object.entries(EMU).map(([k,e])=>{const cons=ALL_SYS.filter(s=>s.desk===k),exe=deskCfg.emu[k];
+  if(e.win&&os!=='win32')return `<div class="dk"><h3>${esc(e.name)} <small>${cons.map(c=>esc(c.full)).join(', ')}</small></h3><p class="small">Only available on Windows.</p></div>`;
+  return `<div class="dk"><h3>${esc(e.name)} <small>${cons.map(c=>esc(c.full)).join(', ')}</small></h3>
+  <p class="path ${exe?'ok':''}">${exe?esc(exe):'Not set up yet'}</p>
+  <div class="acts"><button class="btn sm" data-find="${k}">Find it</button><button class="btn sm" data-browse="${k}">Browse…</button><a class="btn sm" href="${e.url}" target="_blank" rel="noopener">Get ${esc(e.name)}</a></div>
+  ${cons.map(c=>`<p class="small" style="margin:12px 0 4px"><b>${esc(c.full)} games folder</b><br><span class="path">${deskCfg.dir[c.id]?esc(deskCfg.dir[c.id]):'No folder chosen'}</span></p>
+  <div class="acts"><button class="btn sm" data-dir="${c.id}">Choose folder</button>${deskCfg.dir[c.id]?`<button class="btn sm go" data-scan="${c.id}">Scan for games</button>`:''}</div>`).join('')}</div>`}).join('');
+}
+const saveDesk=()=>M.put('desk',deskCfg);
+async function deskAction(e){
+ if(!DESK)return;
+ const f=e.target.closest('[data-find]'),b=e.target.closest('[data-browse]'),d=e.target.closest('[data-dir]'),sc=e.target.closest('[data-scan]');
+ if(f){const k=f.dataset.find,r=await window.superheat.findEmulator(k);if(r){deskCfg.emu[k]=r;await saveDesk();toast(EMU[k].name+' found')}else toast(EMU[k].name+' was not found. Use Browse to pick it.');openPanel('desk')}
+ if(b){const k=b.dataset.browse,r=await window.superheat.pickEmulator();if(r){deskCfg.emu[k]=r;await saveDesk();openPanel('desk')}}
+ if(d){const k=d.dataset.dir,r=await window.superheat.pickFolder();if(r){deskCfg.dir[k]=r;await saveDesk();openPanel('desk')}}
+ if(sc){const id=sc.dataset.scan,s=sysOf(id);sc.disabled=true;sc.textContent='Scanning…';
+  try{const list=await window.superheat.scan(deskCfg.dir[id],s.ext);let n=0;
+   for(const it of list){const key=it.path+'|'+id;if(await G.get(key))continue;await G.put({key,name:it.name,sys:id,path:it.path,size:it.size,cover:null,added:Date.now(),lastBy:{}});n++}
+   await refresh();artQueue();toast(n?n+' '+s.full+' game'+(n>1?'s':'')+' added':'No new '+s.full+' games found');
+  }catch(err){toast('Could not scan that folder')}
+  openPanel('desk')}
+}
+
+/* ---- box art from the internet (desktop app) ---- */
+let artBusy=false;const artMiss=new Set();
+async function artQueue(){
+ if(!DESK||artBusy||!window.superheat.fetchArt)return;artBusy=true;
+ try{const saved=await M.get('artMiss');if(Array.isArray(saved))saved.forEach(k=>artMiss.add(k));
+  for(const g of (await G.all())){
+   if(g.sys==='bios'||g.cover||artMiss.has(g.key))continue;const s=sysOf(g.sys);if(!s.art)continue;
+   const r=await window.superheat.fetchArt(s.art,g.name.replace(/\.[^.]+$/,'')).catch(()=>null);
+   if(r&&r.data){const bin=Uint8Array.from(atob(r.data),c=>c.charCodeAt(0));const cur=await G.get(g.key);if(!cur||cur.cover)continue;
+    cur.cover=new Blob([bin],{type:r.type||'image/png'});cur.coverAuto='art';await G.put(cur).catch(()=>{});
+    games=(await G.all()).filter(x=>x.sys!=='bios');if(!$('#home').hidden){const k=sel;draw();select(k)}}
+   else{artMiss.add(g.key);M.put('artMiss',[...artMiss])}
+  }
+ }finally{artBusy=false}
+}
+
+/* ---- profiles ---- */
+function drawMe(){const p=prof();$('#meAv').textContent=p.name.trim()[0]?p.name.trim()[0].toUpperCase():'?';$('#meAv').style.cssText=av(p);$('#meName').textContent=p.name}
+async function showWho(){
+ const counts={};saves.forEach(v=>{const k=v.profile||1;counts[k]=(counts[k]||0)+1});
+ $('#profs').innerHTML=profiles.map(p=>`<div class="prof" style="--i:${p.id-1}"><button class="pcard" data-p="${p.id}"><span class="av" style="${av(p)}">${initial(p)}</span><b>${esc(p.name)}</b><small>${p.id===pid?'Signed in':(counts[p.id]||0)+' save'+(counts[p.id]===1?'':'s')}</small></button><button class="ren" data-ren="${p.id}">Rename</button></div>`).join('');
+ $('#who').classList.remove('leaving');$('#who').hidden=false;hints();
+ setTimeout(()=>focusEl($(`.pcard[data-p="${pid||1}"]`)||$('.pcard')),30);
+}
+const whoUp=()=>!$('#who').hidden;
+async function choose(id){
+ if(started&&id!==pid){flush();await saveNow(true);try{sessionStorage.setItem('sh-profile',String(id))}catch(e){}M.put('lastProfile',id);setTimeout(()=>location.reload(),400);return}
+ pid=id;M.put('lastProfile',id);try{sessionStorage.setItem('sh-profile',String(id))}catch(e){}
+ const c=$(`.pcard[data-p="${id}"]`);c&&c.classList.add('go');$('#who').classList.add('leaving');
+ drawMe();sel=shown().length?1:0;
+ setTimeout(()=>{$('#who').hidden=true;$('#who').classList.remove('leaving');draw(true);replay($('#home'),'enter');place();toast('Welcome, '+prof().name);focusEl($('#row .tile.sel'))},480);
+}
+function rename(id){
+ const wrap=$(`.ren[data-ren="${id}"]`);if(!wrap)return;const p=profiles.find(x=>x.id===id);
+ const inp=document.createElement('input');inp.value=p.name;inp.maxLength=16;inp.setAttribute('aria-label','Profile name');wrap.replaceWith(inp);inp.focus();inp.select();
+ const done=async ok=>{if(ok&&inp.value.trim())p.name=inp.value.trim();await M.put('profiles',profiles);drawMe();showWho()};
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();done(true)}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false)}});
+ inp.addEventListener('blur',()=>done(true),{once:true});
+}
+$('#profs').addEventListener('click',e=>{const c=e.target.closest('[data-p]'),r=e.target.closest('[data-ren]');if(c)choose(+c.dataset.p);if(r)rename(+r.dataset.ren)});
+$('#meBtn').onclick=()=>showWho();
+
+/* ---- play ---- */
+const flush=()=>{try{window.EJS_emulator.gameManager.saveSaveFiles()}catch(e){}};
+function showHome(on){
+ const h=$('#home');clearTimeout(showHome.t);
+ document.body.classList.toggle('ingame',!on&&started);
+ if(on){h.classList.remove('leaving');h.hidden=false;h.classList.toggle('over',started);replay(h,'enter')}
+ else if(!h.hidden){h.classList.add('leaving');showHome.t=setTimeout(()=>{h.hidden=true;h.classList.remove('leaving')},240)}
+ const em=window.EJS_emulator;try{if(em&&em.started){on?em.pause():em.play()}}catch(e){}
+ if(on){drawInfo();place();setTimeout(()=>{const t=$('#row .tile.sel');t&&t.focus({preventScroll:true});hints()},50)}else hints()
+}
+$('#homeBtn').onclick=()=>{refresh().then(()=>{sel=shown().findIndex(g=>g.key===current)+1;draw(true);showHome(true)})};
+async function startGame(key,slot){
+ const gd=await G.get(key);if(gd&&gd.path){launchDesk(gd);return}
+ if(started){
+  if(key===current){showHome(false);if(slot)loadSlot(slot);return}
+  flush();await saveNow(true);
+  try{sessionStorage.setItem('sh-next',JSON.stringify({key,slot}))}catch(e){}
+  setTimeout(()=>location.reload(),400);return;
+ }
+ const g=await G.get(key);if(!g){toast('That game is no longer in the library');return}
+ started=true;current=key;pendingSlot=slot;g.lastBy=Object.assign({},g.lastBy,{[pid]:Date.now()});if(pid===1)g.last=Date.now();G.put(g).catch(()=>{});
+ $('#ptitle').textContent=title(g.name)+'  ·  '+sysOf(g.sys).full;
+ $('#player').hidden=false;showHome(false);closePanel();
+ Object.assign(window,{
+  EJS_player:'#game',EJS_core:g.sys,EJS_gameName:title(g.name)+' ['+g.sys+']'+(pid>1?' P'+pid:''),EJS_gameID:key,
+  EJS_gameUrl:new File([g.blob],g.name),EJS_pathtodata:'data/',EJS_DEBUG_XX:true,EJS_CacheLimit:1,
+  EJS_startOnLoaded:true,EJS_color:'#ff5a1f',EJS_backgroundColor:'#020a24',EJS_language:'en-US',EJS_disableAutoLang:false,
+  EJS_onGameStart:()=>{$('#saveNow').disabled=false;if(!g.cover||g.coverAuto==='pending')autoCover(key,0);setInterval(()=>saveNow(true),120000);if(pendingSlot){const id=pendingSlot;pendingSlot=null;setTimeout(()=>loadSlot(id),600)}},
+  EJS_onSaveState:async d=>{saveSlot(d&&d.state,await snap(),false)},
+  EJS_onLoadState:()=>{const l=savesOf(current)[0];if(l)loadSlot(l.id);else toast('No saves yet for this game')}
+ });
+ if(g.sys==='psx'&&bios)window.EJS_biosUrl=new File([bios],'scph5501.bin');
+ const s=document.createElement('script');s.src='data/loader.js';document.body.appendChild(s);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&started){flush();saveNow(true)}});
+
+/* ---- controller + keyboard navigation (Xbox, PlayStation, keyboard) ---- */
+let padKind='kb';
+const GLYPH={xbox:{a:'A',b:'B',x:'X',y:'Y',lb:'LB',rb:'RB',home:'Xbox',st:'Menu'},ps:{a:'✕',b:'○',x:'□',y:'△',lb:'L1',rb:'R1',home:'PS',st:'Options'},
+ kb:{a:'Enter',b:'Esc',x:'+',y:'?',lb:'Q',rb:'E',home:'Esc',st:'Enter'}};
+const kindOf=id=>/054c|playstation|dualsense|dualshock|wireless controller|ps[345]/i.test(id)?'ps':'xbox';
+function hints(){
+ const g=GLYPH[padKind],k=(x,l)=>`<span><kbd>${x}</kbd>${l}</span>`;
+ const panel=$('#panel').classList.contains('open');
+ if(askUp()){$('#hints').innerHTML=k(g.a,'Select')+k(g.b,'Cancel');return}
+ if(whoUp()){$('#hints').innerHTML=k(g.a,'Choose')+(padKind==='kb'?'':k(g.y,'Rename'))+(pid?k(g.b,'Back'):'');return}
+ $('#hints').innerHTML=panel?k(g.a,'Select')+k(g.b,'Close'):
+  ($('#home').hidden?k(g.home+(padKind==='kb'?'':' or Select+Start'),'Home'):
+  k(g.a,sel===0&&navZone()==='row'?'Add games':'Select')+k(g.b,started?'Back to game':'Back')+k(g.lb+' / '+g.rb,'Console')+k(g.x,'Add games')+k(g.y,'Controls'));
+}
+function zones(){
+ if(askUp())return[[...document.querySelectorAll('#ask .btn')]];
+ if(whoUp())return[[...document.querySelectorAll('#who .pcard')],[...document.querySelectorAll('#who .ren')]].filter(z=>z.length);
+ if($('#panel').classList.contains('open'))return[[...$('#panel').querySelectorAll('button,a')]];
+ return [[...document.querySelectorAll('.fn .ico')],[...document.querySelectorAll('#filters .pill')],[...document.querySelectorAll('#row .tile')],
+  [...document.querySelectorAll('#info .acts .btn')],[...document.querySelectorAll('#info .slot')]].filter(z=>z.length);
+}
+function navZone(){const a=document.activeElement;return a&&a.closest('#row')?'row':'other'}
+function where(){const zs=zones(),a=document.activeElement;for(let z=0;z<zs.length;z++){const i=zs[z].indexOf(a);if(i>=0)return[zs,z,i]}return[zs,-1,-1]}
+function focusEl(el){if(!el)return;document.body.classList.add('nav');el.focus({preventScroll:false,focusVisible:true});el.scrollIntoView({block:'nearest',inline:'nearest'});hints()}
+function nav(dir){
+ if($('#home').hidden&&!whoUp()&&!askUp())return;
+ let [zs,z,i]=where();
+ if(z<0&&(whoUp()||askUp())){focusEl(zs[0][0]);return}
+ if(z<0){const r=zs.findIndex(x=>x[0]&&x[0].closest('#row'));focusEl(r>=0?zs[r][Math.min(sel,zs[r].length-1)]:zs[0][0]);return}
+ const zone=zs[z],inRow=zone[0].closest('#row'),inPanel=zone[0].closest('#panel');
+ if(zone[0].closest('#ask')){focusEl(zone[Math.max(0,Math.min(zone.length-1,i+(dir==='right'||dir==='down'?1:-1)))]);return}
+ if(inPanel){if(dir==='down'||dir==='right')focusEl(zone[Math.min(i+1,zone.length-1)]);else focusEl(zone[Math.max(i-1,0)]);return}
+ if(dir==='left'||dir==='right'){
+  const j=Math.max(0,Math.min(zone.length-1,i+(dir==='right'?1:-1)));
+  if(inRow){select(j);focusEl($('#row .tile.sel'))}else focusEl(zone[j]);return}
+ const nz=z+(dir==='down'?1:-1);if(nz<0||nz>=zs.length)return;
+ const target=zs[nz];
+ if(target[0].closest('#row')){focusEl(target[Math.min(sel,target.length-1)]);return}
+ if(zone[0].closest('#who')){focusEl(target[Math.min(i,target.length-1)]);return}
+ if(zone[0].closest('#row')){focusEl(target[0]);return}
+ const x=document.activeElement.getBoundingClientRect().left;
+ let best=target[0],bd=1e9;for(const el of target){const d=Math.abs(el.getBoundingClientRect().left-x);if(d<bd){bd=d;best=el}}focusEl(best);
+}
+function press(){const a=document.activeElement;if(!a||a===document.body){nav('down');return}if(a.closest('#row')){activate();return}a.click()}
+function back(){
+ if(askUp()){cancelClose();return}
+ if(whoUp()){if(pid){$('#who').hidden=true;hints();focusEl($('#row .tile.sel'))}return}
+ if($('#panel').classList.contains('open')){closePanel();focusEl($('#row .tile.sel'));return}
+ if(started&&!$('#home').hidden){showHome(false);return}
+ focusEl($('#row .tile.sel'));
+}
+function bumper(d){const ids=['all',...SYS.map(s=>s.id)];filter=ids[(ids.indexOf(filter)+d+ids.length)%ids.length];sel=shown().length?1:0;draw(true);place();focusEl($('#row .tile.sel'))}
+const openHome=()=>$('#homeBtn').click();
+const homeUp=()=>!$('#home').hidden||whoUp()||askUp();
+document.addEventListener('keydown',e=>{
+ if(bootUp()){e.preventDefault();bootDone&&bootDone();return}
+ if(e.target.closest&&e.target.closest('input'))return;
+ if(padKind!=='kb'){padKind='kb';hints()}
+ if(!homeUp()){if(e.key==='Escape'&&started){e.preventDefault();openHome()}return}
+ const k=e.key;
+ if(k==='ArrowRight'||k==='ArrowLeft'||k==='ArrowUp'||k==='ArrowDown'){e.preventDefault();nav(k.slice(5).toLowerCase());return}
+ if(k==='Enter'||k===' '){e.preventDefault();press();return}
+ if(k==='Escape'||k==='Backspace'){e.preventDefault();back();return}
+ if($('#panel').classList.contains('open')||whoUp()||askUp())return;
+ if(k==='q'||k==='Q'||k==='PageUp'){bumper(-1);return}
+ if(k==='e'||k==='E'||k==='PageDown'){bumper(1);return}
+ if(k==='+'||k==='='){$('#many').click();return}
+ if(k==='?'||k==='/'){openPanel('help');return}
+});
+document.addEventListener('mousedown',()=>document.body.classList.remove('nav'));
+const held={},rep={};
+window.addEventListener('gamepadconnected',e=>{padKind=kindOf(e.gamepad.id);hints();toast((padKind==='ps'?'PlayStation':'Xbox')+' controller connected')});
+window.addEventListener('gamepaddisconnected',()=>{padKind='kb';hints()});
+(function poll(){
+ const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];
+ const now=performance.now();
+ for(const p of pads){
+  const id=p.index,b=i=>!!(p.buttons[i]&&p.buttons[i].pressed);
+  const edge=i=>{const on=b(i),was=held[id+':'+i];held[id+':'+i]=on;if(on&&padKind!==kindOf(p.id)){padKind=kindOf(p.id);hints()}return on&&!was};
+  const ax=p.axes[0]||0,ay=p.axes[1]||0;
+  const dirs={left:b(14)||ax<-.55,right:b(15)||ax>.55,up:b(12)||ay<-.55,down:b(13)||ay>.55};
+  if(bootUp()){if(p.buttons.some((x,i)=>x.pressed&&!held[id+':'+i]))bootDone&&bootDone();p.buttons.forEach((x,i)=>held[id+':'+i]=x.pressed);continue}
+  const e={a:edge(0),b:edge(1),x:edge(2),y:edge(3),lb:edge(4),rb:edge(5),sel:edge(8),st:edge(9),home:edge(16)};
+  if(!homeUp()){
+   if(started&&(e.home||(b(8)&&b(9)&&(e.sel||e.st))))openHome();
+   continue;
+  }
+  for(const d in dirs){const k=id+d;
+   if(dirs[d]){if(!rep[k]){rep[k]=now+380;nav(d)}else if(now>rep[k]){rep[k]=now+120;nav(d)}}else rep[k]=0}
+  if(e.a)press();
+  if(e.b||e.home)back();
+  if(askUp())continue;
+  if(whoUp()){if(e.y){const a=document.activeElement,c=a&&a.closest('.prof');if(c)rename(+c.querySelector('[data-p]').dataset.p)}continue}
+  if(!$('#panel').classList.contains('open')){
+   if(e.lb)bumper(-1);if(e.rb)bumper(1);
+   if(e.x)$('#many').click();if(e.y)openPanel('help');if(e.sel&&!b(9))showWho();
+   if(e.st){const g=sel>0?shown()[sel-1]:null;if(g)startGame(g.key,null)}
+  }
+ }
+ requestAnimationFrame(poll);
+})();
+
+/* ---- living waves ---- */
+const W={t:0,target:0,shift:0,energy:0,run:false,last:0};
+function waveKick(i){W.target=i*0.55;W.energy=Math.min(1.6,W.energy+0.9)}
+{
+ const cv=$('#waves'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)');
+ const L=[
+  {y:.66,a:46,f:1.3,s:.32,c:'#2b63f0',fill:.10,w:0},
+  {y:.70,a:38,f:2.1,s:-.45,c:'#ff5a1f',fill:.0,w:2.4,glow:'#ff5a1f'},
+  {y:.74,a:52,f:1.6,s:.24,c:'#9fc0ff',fill:.07,w:1.6,glow:'#9fc0ff'},
+  {y:.79,a:30,f:2.8,s:.6,c:'#ffb38f',fill:0,w:1,glow:'#ff8a5c'},
+  {y:.86,a:40,f:1.1,s:-.2,c:'#0b2a86',fill:.35,w:0}
+ ];
+ let dpr=1,Wd=0,Ht=0;
+ const size=()=>{dpr=Math.min(2,devicePixelRatio||1);Wd=cv.clientWidth;Ht=cv.clientHeight;cv.width=Wd*dpr;cv.height=Ht*dpr};
+ new ResizeObserver(size).observe(cv);size();
+ const yAt=(l,x,t,k)=>{const u=x/Wd*Math.PI*2;const amp=l.a*(1+W.energy*.55)*(Math.min(Wd,1400)/1200+.25);
+  return Ht*l.y+Math.sin(u*l.f+t*l.s*2+W.shift*l.f+k)*amp*.6+Math.sin(u*l.f*2.3-t*l.s*1.3+k*2)*amp*.28+Math.sin(u*.5+t*.15)*amp*.35};
+ function frame(now){
+  const dt=Math.min(.05,(now-(W.last||now))/1000);W.last=now;
+  W.t+=dt;W.shift+=(W.target-W.shift)*Math.min(1,dt*2.2);W.energy*=Math.pow(.25,dt);
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,Wd,Ht);
+  const step=Math.max(6,Wd/160);
+  L.forEach((l,k)=>{
+   cx.beginPath();for(let x=-10;x<=Wd+10;x+=step){const y=yAt(l,x,W.t,k);x<0?cx.moveTo(x,y):cx.lineTo(x,y)}
+   if(l.fill){const g=cx.createLinearGradient(0,Ht*l.y-l.a,0,Ht);g.addColorStop(0,l.c+Math.round(l.fill*255).toString(16).padStart(2,'0'));g.addColorStop(1,'#06154500');
+    cx.save();cx.lineTo(Wd+10,Ht);cx.lineTo(-10,Ht);cx.closePath();cx.fillStyle=g;cx.fill();cx.restore()}
+   if(l.w){cx.save();cx.lineWidth=l.w*(1+W.energy*.4);cx.strokeStyle=l.c;cx.globalAlpha=.75;cx.shadowColor=l.glow;cx.shadowBlur=14+W.energy*14;cx.stroke();cx.restore()}
+  });
+  // sparks riding the orange wave
+  const o=L[1];cx.save();cx.shadowColor='#ffb38f';cx.shadowBlur=16;
+  for(let n=0;n<5;n++){const x=((W.t*(60+n*22)+n*Wd/5)%(Wd+80))-40,y=yAt(o,x,W.t,1);const r=2+1.4*Math.sin(W.t*3+n);
+   cx.beginPath();cx.arc(x,y,Math.max(1,r),0,7);cx.fillStyle=n%2?'#fff':'#ffd2bf';cx.fill()}
+  cx.restore();
+  if(W.run&&!still.matches)requestAnimationFrame(frame);
+ }
+ const want=()=>(!$('#home').hidden||!$('#who').hidden)&&document.visibilityState==='visible';
+ setInterval(()=>{const w=want();if(w&&!W.run){W.run=true;W.last=0;requestAnimationFrame(frame)}else if(!w)W.run=false},250);
+ still.addEventListener&&still.addEventListener('change',()=>{W.run=false});
+ requestAnimationFrame(frame);
+}
+
+/* ---- CRT boot screen ---- */
+let bootDone=null;const bootUp=()=>!$('#boot').hidden&&!$('#boot').classList.contains('off');
+function runBoot(){
+ return new Promise(res=>{
+  const b=$('#boot');b.hidden=false;b.focus({preventScroll:true});$('#hints').style.opacity='0';
+  const t0=performance.now();let gone=false;
+  bootDone=()=>{if(gone)return;gone=true;
+   if(performance.now()-t0<2600){b.classList.add('skip')}
+   setTimeout(()=>{b.classList.add('off');$('#hints').style.opacity='';setTimeout(()=>{b.hidden=true;b.classList.remove('off','skip');res()},560)},performance.now()-t0<2600?250:0)};
+  b.addEventListener('click',()=>bootDone(),{once:true});
+ });
+}
+
+/* ---- clock + boot ---- */
+{const px=$('#pix');let h='';for(let i=0;i<22;i++){const z=4+Math.random()*10;h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${z.toFixed(0)}px;height:${z.toFixed(0)}px;--o:${(.15+Math.random()*.35).toFixed(2)};animation-duration:${(14+Math.random()*22).toFixed(1)}s;animation-delay:-${(Math.random()*30).toFixed(1)}s"></i>`}px.innerHTML=h}
+const tick=()=>$('#clock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});tick();setInterval(tick,15000);
+(async()=>{
+ const dc=await M.get('desk');if(dc&&dc.emu)deskCfg=dc;
+ const ps=await M.get('profiles');if(Array.isArray(ps)&&ps.length===4)profiles=ps;
+ let sp=null;try{sp=+sessionStorage.getItem('sh-profile')||null}catch(e){}
+ await refresh();
+ let booted=null;try{booted=sessionStorage.getItem('sh-booted')}catch(e){}
+ if(!booted){try{sessionStorage.setItem('sh-booted','1')}catch(e){}await runBoot()}
+ if(sp&&profiles.some(p=>p.id===sp)){pid=sp;drawMe();draw(true);replay($('#home'),'enter');if(games.length)select(1)}else{pid=0;drawMe();draw();showWho()}
+ hints();artQueue();
+ try{if(sessionStorage.getItem('sh-closed')){sessionStorage.removeItem('sh-closed');setTimeout(()=>toast('Game closed. Your progress was saved.'),600)}}catch(e){}
+ let next=null;try{next=JSON.parse(sessionStorage.getItem('sh-next')||'null');sessionStorage.removeItem('sh-next')}catch(e){}
+ if(next&&next.key&&pid)startGame(next.key,next.slot||null);
+})();
+}
+</script>
+</body>
+</html>

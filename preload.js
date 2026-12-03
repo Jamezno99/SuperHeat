@@ -1,0 +1,15 @@
+// Bridge between the SuperHeat interface and the desktop app.
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
+
+contextBridge.exposeInMainWorld('superheat', {
+  platform: process.platform,
+  pathFor: (file) => { try { return webUtils.getPathForFile(file); } catch (e) { return ''; } },
+  pickFolder: () => ipcRenderer.invoke('pick-folder'),
+  pickEmulator: () => ipcRenderer.invoke('pick-emulator'),
+  scan: (dir, exts) => ipcRenderer.invoke('scan', dir, exts),
+  findEmulator: (key) => ipcRenderer.invoke('find-emulator', key),
+  launch: (exe, args) => ipcRenderer.invoke('launch', exe, args),
+  kill: (id) => ipcRenderer.invoke('kill', id),
+  onExit: (cb) => ipcRenderer.on('desk-exit', (_e, id, code) => cb(id, code)),
+  fetchArt: (system, name) => ipcRenderer.invoke('fetch-art', system, name)
+});

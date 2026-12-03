@@ -1,0 +1,233 @@
+// SuperHeat desktop app: main process.
+// Serves the SuperHeat interface from the bundled app/ folder, launches desktop
+// emulators (PCSX2, Dolphin, Azahar, xemu, Xenia) and looks up box art.
+const { app, BrowserWindow, ipcMain, dialog, shell, protocol, net } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const fsp = fs.promises;
+const { spawn, execFile } = require('child_process');
+
+const APP_DIR = path.join(__dirname, 'app');
+const SCHEME = 'superheat';
+
+protocol.registerSchemesAsPrivileged([
+  { scheme: SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } }
+]);
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
+if (!app.requestSingleInstanceLock()) app.quit();
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.ico': 'image/x-icon'
+};
+
+let win = null;
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1280, height: 800, minWidth: 900, minHeight: 600,
+    backgroundColor: '#061545', title: 'SuperHeat', autoHideMenuBar: true,
+    icon: path.join(__dirname, 'build', 'icon-256.png'),
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
+  });
+  win.removeMenu();
+  win.loadURL(`${SCHEME}://app/index.html`);
+
+  // Links open in the person's browser, never inside SuperHeat.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https:\/\//i.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (e, url) => {
+    if (!url.startsWith(`${SCHEME}://`)) { e.preventDefault(); if (/^https:\/\//i.test(url)) shell.openExternal(url); }
+  });
+  // F11 toggles full screen; Ctrl/Cmd+R reloads.
+  win.webContents.on('before-input-event', (e, input) => {
+    if (input.type !== 'keyDown') return;
+    if (input.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
+    if ((input.control || input.meta) && input.key.toLowerCase() === 'r') { win.reload(); e.preventDefault(); }
+  });
+}
+
+app.whenReady().then(() => {
+  protocol.handle(SCHEME, async (req) => {
+    try {
+      const u = new URL(req.url);
+      let rel = decodeURIComponent(u.pathname);
+      if (rel === '/' || rel === '') rel = '/index.html';
+      const file = path.normalize(path.join(APP_DIR, rel));
+      if (!file.startsWith(APP_DIR)) return new Response('Forbidden', { status: 403 });
+      const data = await fsp.readFile(file);
+      return new Response(data, { headers: { 'content-type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' } });
+    } catch (e) {
+      return new Response('Not found', { status: 404 });
+    }
+  });
+  createWindow();
+  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+});
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+app.on('window-all-closed', () => app.quit());
+
+/* ---------- file pickers ---------- */
+ipcMain.handle('pick-folder', async () => {
+  const r = await dialog.showOpenDialog(win, { properties: ['openDirectory'] });
+  return r.canceled ? null : r.filePaths[0];
+});
+
+// On macOS a picked .app bundle is turned into the program inside it.
+async function resolveExe(p) {
+  if (process.platform === 'darwin' && p.endsWith('.app')) {
+    try {
+      const plist = await fsp.readFile(path.join(p, 'Contents', 'Info.plist'), 'utf8');
+      const m = plist.match(/<key>CFBundleExecutable<\/key>\s*<string>([^<]+)<\/string>/);
+      if (m) return path.join(p, 'Contents', 'MacOS', m[1]);
+    } catch (e) { /* fall through */ }
+    const items = await fsp.readdir(path.join(p, 'Contents', 'MacOS')).catch(() => []);
+    if (items.length) return path.join(p, 'Contents', 'MacOS', items[0]);
+  }
+  return p;
+}
+
+ipcMain.handle('pick-emulator', async () => {
+  const opts = { properties: ['openFile'] };
+  if (process.platform === 'win32') opts.filters = [{ name: 'Programs', extensions: ['exe'] }];
+  if (process.platform === 'darwin') opts.defaultPath = '/Applications';
+  const r = await dialog.showOpenDialog(win, opts);
+  return r.canceled ? null : resolveExe(r.filePaths[0]);
+});
+
+/* ---------- scanning a games folder ---------- */
+ipcMain.handle('scan', async (_e, dir, exts) => {
+  const want = new Set((exts || []).map((x) => String(x).toLowerCase()));
+  const out = [];
+  async function walk(d, depth) {
+    if (depth > 3 || out.length > 5000) return;
+    const items = await fsp.readdir(d, { withFileTypes: true }).catch(() => []);
+    for (const it of items) {
+      if (it.name.startsWith('.')) continue;
+      const full = path.join(d, it.name);
+      if (it.isDirectory()) await walk(full, depth + 1);
+      else if (it.isFile() && want.has(path.extname(it.name).slice(1).toLowerCase())) {
+        const st = await fsp.stat(full).catch(() => null);
+        out.push({ path: full, name: it.name, size: st ? st.size : 0 });
+      }
+    }
+  }
+  await walk(dir, 0);
+  return out;
+});
+
+/* ---------- finding installed emulators ---------- */
+const env = process.env;
+const WIN = {
+  pcsx2: [`${env.ProgramFiles}\\PCSX2\\pcsx2-qt.exe`, `${env.LOCALAPPDATA}\\Programs\\PCSX2\\pcsx2-qt.exe`, `${env.ProgramFiles}\\PCSX2\\pcsx2.exe`],
+  dolphin: [`${env.ProgramFiles}\\Dolphin\\Dolphin.exe`, `${env.ProgramFiles}\\Dolphin-x64\\Dolphin.exe`, `${env.LOCALAPPDATA}\\Programs\\Dolphin\\Dolphin.exe`],
+  azahar: [`${env.ProgramFiles}\\Azahar\\azahar.exe`, `${env.LOCALAPPDATA}\\Programs\\Azahar\\azahar.exe`, `${env.LOCALAPPDATA}\\Azahar\\azahar.exe`],
+  xemu: [`${env.ProgramFiles}\\xemu\\xemu.exe`, `${env.LOCALAPPDATA}\\Programs\\xemu\\xemu.exe`, `${env.LOCALAPPDATA}\\xemu\\xemu.exe`],
+  xenia: [`${env.ProgramFiles}\\Xenia\\xenia_canary.exe`, `${env.LOCALAPPDATA}\\Xenia\\xenia_canary.exe`]
+};
+const MAC = { pcsx2: 'PCSX2.app', dolphin: 'Dolphin.app', azahar: 'Azahar.app', xemu: 'xemu.app' };
+const LINUX_BIN = { pcsx2: ['pcsx2-qt', 'pcsx2'], dolphin: ['dolphin-emu'], azahar: ['azahar'], xemu: ['xemu'] };
+const FLATPAK = { pcsx2: 'net.pcsx2.PCSX2', dolphin: 'org.DolphinEmu.dolphin-emu', azahar: 'org.azahar_emu.Azahar', xemu: 'app.xemu.xemu' };
+
+const exists = (p) => fsp.access(p).then(() => true, () => false);
+const run = (cmd, args) => new Promise((res) => execFile(cmd, args, { timeout: 5000 }, (err, stdout) => res(err ? null : String(stdout).trim())));
+
+ipcMain.handle('find-emulator', async (_e, key) => {
+  if (process.platform === 'win32') {
+    for (const p of WIN[key] || []) if (p && !p.includes('undefined') && await exists(p)) return p;
+    return null;
+  }
+  if (process.platform === 'darwin') {
+    if (!MAC[key]) return null;
+    for (const base of ['/Applications', path.join(app.getPath('home'), 'Applications')]) {
+      const p = path.join(base, MAC[key]);
+      if (await exists(p)) return resolveExe(p);
+    }
+    return null;
+  }
+  for (const b of LINUX_BIN[key] || []) { const w = await run('which', [b]); if (w) return w; }
+  if (FLATPAK[key] && await run('flatpak', ['info', FLATPAK[key]])) return `flatpak:${FLATPAK[key]}`;
+  return null;
+});
+
+/* ---------- launching and closing desktop emulators ---------- */
+const procs = new Map();
+let nextId = 1;
+ipcMain.handle('launch', async (_e, exe, args) => {
+  if (typeof exe !== 'string' || !Array.isArray(args)) throw new Error('Bad launch request');
+  let cmd = exe, argv = args.map(String), cwd;
+  if (exe.startsWith('flatpak:')) { cmd = 'flatpak'; argv = ['run', exe.slice(8), ...argv]; }
+  else { if (!(await exists(exe))) throw new Error('Emulator not found at ' + exe); cwd = path.dirname(exe); }
+  const child = spawn(cmd, argv, { cwd, stdio: 'ignore', windowsHide: false });
+  const id = nextId++;
+  await new Promise((res, rej) => { child.once('spawn', res); child.once('error', rej); });
+  procs.set(id, child);
+  child.on('exit', (code) => { procs.delete(id); if (win && !win.isDestroyed()) { win.webContents.send('desk-exit', id, code); win.focus(); } });
+  return id;
+});
+ipcMain.handle('kill', async (_e, id) => {
+  const child = procs.get(id);
+  if (!child) return false;
+  if (process.platform === 'win32') execFile('taskkill', ['/pid', String(child.pid), '/T', '/F'], () => {});
+  else child.kill('SIGTERM');
+  return true;
+});
+
+/* ---------- box art from the libretro thumbnail library (on GitHub) ---------- */
+const repoOf = (system) => system.replace(/ - /g, '_-_').replace(/ /g, '_');
+const RAW = (system, file) => `https://raw.githubusercontent.com/libretro-thumbnails/${repoOf(system)}/master/Named_Boxarts/${encodeURIComponent(file)}`;
+const indexCache = new Map();
+const norm = (s) => s.toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/^the\s+|,\s*the\b/g, ' ').replace(/[^a-z0-9]+/g, '');
+const safe = (n) => n.replace(/[&*/:`<>?\\|"]/g, '_');
+
+async function artIndex(system) {
+  if (indexCache.has(system)) return indexCache.get(system);
+  const cacheFile = path.join(app.getPath('userData'), 'art-index', encodeURIComponent(system) + '.json');
+  try {
+    const st = await fsp.stat(cacheFile);
+    if (Date.now() - st.mtimeMs < 14 * 864e5) { const list = JSON.parse(await fsp.readFile(cacheFile, 'utf8')); indexCache.set(system, list); return list; }
+  } catch (e) { /* no cache yet */ }
+  const res = await net.fetch(`https://api.github.com/repos/libretro-thumbnails/${repoOf(system)}/git/trees/master?recursive=1`, { headers: { 'User-Agent': 'SuperHeat', Accept: 'application/vnd.github+json' } });
+  if (!res.ok) { indexCache.set(system, null); return null; }
+  const data = await res.json();
+  const list = (data.tree || []).map((t) => t.path).filter((p) => p.startsWith('Named_Boxarts/') && p.endsWith('.png')).map((p) => p.slice('Named_Boxarts/'.length));
+  await fsp.mkdir(path.dirname(cacheFile), { recursive: true });
+  await fsp.writeFile(cacheFile, JSON.stringify(list));
+  indexCache.set(system, list);
+  return list;
+}
+
+async function grab(system, file) {
+  const res = await net.fetch(RAW(system, file));
+  if (!res.ok) return null;
+  const buf = Buffer.from(await res.arrayBuffer());
+  return buf.length > 200 ? { data: buf.toString('base64'), type: 'image/png' } : null;
+}
+
+ipcMain.handle('fetch-art', async (_e, system, name) => {
+  try {
+    const list = await artIndex(system).catch(() => null);
+    if (list && list.length) {
+      let pick = list.find((f) => f === safe(name) + '.png');
+      if (!pick) {
+        const key = norm(name);
+        const rank = (f) => (/\(USA/.test(f) ? 0 : /\(World/.test(f) ? 1 : /\(Europe/.test(f) ? 2 : 3);
+        pick = list.filter((f) => norm(f.replace(/\.png$/i, '')) === key).sort((a, b) => rank(a) - rank(b))[0];
+      }
+      return pick ? await grab(system, pick) : null;
+    }
+    // No index available (offline or rate limited): try the usual file names directly.
+    const base = safe(name.replace(/\s*[\[(].*$/, '').trim());
+    for (const f of [safe(name), `${base} (USA)`, `${base} (World)`, `${base} (USA, Europe)`, `${base} (Europe)`, base]) {
+      const r = await grab(system, f + '.png').catch(() => null);
+      if (r) return r;
+    }
+    return null;
+  } catch (e) {
+    return null;
+  }
+});

@@ -1,0 +1,65 @@
+<p align="center"><img src="build/icon-256.png" width="160" alt="SuperHeat logo"></p>
+
+<h1 align="center">SuperHeat</h1>
+
+<p align="center">A console-style home screen for your game library, playable with an Xbox or PlayStation controller, a keyboard or a mouse.</p>
+
+## Download
+
+Get the latest version from the **[Releases page](../../releases/latest)**:
+
+| System | File |
+|---|---|
+| Windows | `SuperHeat-Setup-x.y.z.exe` (installer) or `SuperHeat-Portable-x.y.z.exe` (no install) |
+| Mac (Intel and Apple Silicon) | `SuperHeat-x.y.z-mac.dmg` |
+| Linux | `SuperHeat-x.y.z-linux-x86_64.AppImage` or the `.deb` |
+
+SuperHeat is not code-signed yet, so the first launch needs one extra step:
+
+- **Windows:** if SmartScreen says "Windows protected your PC", click **More info**, then **Run anyway**.
+- **Mac:** open the `.dmg` and drag SuperHeat into Applications. The first time, right-click SuperHeat and choose **Open**. If macOS says the app "is damaged", open Terminal and run `xattr -cr /Applications/SuperHeat.app`, then open it again.
+- **Linux (AppImage):** right-click the file, then Properties, then allow it to run as a program (or run `chmod +x SuperHeat-*.AppImage`).
+
+## What it plays
+
+**Built in:** NES, SNES, Nintendo 64, Nintendo DS, PlayStation, Game Boy and Game Boy Color, Game Boy Advance, Sega Genesis / Mega Drive, and Atari 2600, 5200, 7800, Lynx and Jaguar.
+
+**Through free desktop emulators that SuperHeat launches for you:**
+
+| Console | Emulator | Notes |
+|---|---|---|
+| PlayStation 2 | [PCSX2](https://pcsx2.net) | Needs a PS2 BIOS dumped from your own console |
+| GameCube and Wii | [Dolphin](https://dolphin-emu.org) | |
+| Nintendo 3DS | [Azahar](https://azahar-emu.org) | |
+| Xbox | [xemu](https://xemu.app) | Needs the BIOS, MCPX boot ROM and hard-drive image set up in xemu |
+| Xbox 360 | [Xenia Canary](https://xenia.jp) | Windows only |
+
+Install the emulator, then open **Desktop consoles** (the monitor icon on the home screen) and click **Find it** (or **Browse…**). Choose the folder that holds that console's games and click **Scan for games**. Set up your controller once inside each emulator. These emulators keep their own saves, shared by every SuperHeat profile.
+
+## Features
+
+- CRT-style startup screen, and a home screen with animated waves and a row of game tiles.
+- Four profiles that share one library but keep separate saves.
+- Save slots with screenshots, an auto-save every two minutes, and in-game saves kept automatically.
+- Box art downloaded automatically from the [libretro thumbnail library](https://github.com/libretro-thumbnails), or captured from the game's title screen.
+- Full controller and keyboard navigation, with Xbox or PlayStation button hints.
+
+Play games you own. SuperHeat does not include any games or BIOS files.
+
+## Building it yourself
+
+```bash
+npm install
+npm start          # run SuperHeat
+npm run dist       # build installers into dist/
+```
+
+## Publishing a new release
+
+1. Change `"version"` in `package.json` (for example to `1.0.1`) and commit.
+2. On GitHub, open **Actions**, then **Build and release SuperHeat**, then **Run workflow**.
+3. About 10 to 15 minutes later the Windows, Mac and Linux downloads appear on the Releases page.
+
+## Credits
+
+SuperHeat runs [EmulatorJS](https://github.com/EmulatorJS/EmulatorJS) with [libretro](https://www.libretro.com) cores (FCEUmm, Snes9x, Mupen64Plus-Next, melonDS, PCSX ReARMed, Gambatte, mGBA, Genesis Plus GX, Stella, a5200, ProSystem, Handy and Virtual Jaguar). Licensed under the GPL-3.0; see `LICENSE`.
