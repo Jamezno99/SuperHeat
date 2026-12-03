@@ -101,10 +101,10 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 .dsshell .bez.b{top:51.2%;height:43.5%;border-radius:.8cqw .8cqw 2.4cqw 2.4cqw}
 .dsshell .slot{position:absolute;left:23.66%;top:7.58%;width:52.67%;height:84.85%;z-index:2}
 .dsshell #screen{width:100%;height:100%;aspect-ratio:auto;border-radius:.6cqw}
-.dsshell .grill{position:absolute;top:17%;width:11cqw;height:13.2cqw;background:radial-gradient(circle,#7a2200 32%,transparent 38%) 0 0/2.2cqw 2.2cqw}
+.dsshell .grill{position:absolute;top:14%;width:11cqw;height:13.2cqw;background:radial-gradient(circle,#7a2200 32%,transparent 38%) 0 0/2.2cqw 2.2cqw}
 .dsshell .grill.l{left:6%}.dsshell .grill.r{right:6%}
-.dsshell .led{position:absolute;left:8%;top:40%;width:1.8cqw;height:1.8cqw;border-radius:50%;background:#7dff9a;box-shadow:0 0 1.6cqw #7dff9a}
-.dsshell .brand{position:absolute;right:5%;top:39%;font-weight:900;font-size:2.3cqw;letter-spacing:.04em;color:#fff;opacity:.92}
+.dsshell .led{position:absolute;left:10.3%;top:74%;width:1.8cqw;height:1.8cqw;border-radius:50%;background:#7dff9a;box-shadow:0 0 1.6cqw #7dff9a}
+.dsshell .brand{position:absolute;left:79.6%;width:19%;top:72%;text-align:center;font-weight:900;font-size:1.9cqw;letter-spacing:.03em;color:#fff;opacity:.92;white-space:nowrap}
 .dsshell .brand b{color:#0d2f8f}
 .dsshell .k{position:absolute;transition:transform .06s,filter .06s,box-shadow .06s}
 .dsshell .k.on{transform:scale(.9);filter:brightness(1.35)}
@@ -123,6 +123,51 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 .dsshell .sh{top:51.6%;width:16%;height:2.6%;background:linear-gradient(180deg,#0a1f5c,#1d55e0);border-radius:2cqw 2cqw .5cqw .5cqw}
 .dsshell .shl{left:4%}.dsshell .shr{right:4%}
 .dsshell .pwr{left:4%;top:91.5%;width:1.6cqw;height:1.6cqw;border-radius:50%;background:#7dc3ff;box-shadow:0 0 1.2cqw #7dc3ff}
+/* ---- other handheld shells (Game Boy, GBA, Lynx) ---- */
+.hs{position:relative;container-type:size;filter:drop-shadow(0 30px 40px #000a)}
+.hs.gb{aspect-ratio:340/560;height:min(calc(100vh - 96px),calc((100vw - 32px)*560/340))}
+.hs.gba{aspect-ratio:600/340;margin-top:3vh;width:min(calc(100vw - 32px),calc((100vh - 130px)*600/340))}
+.hs.lynx{aspect-ratio:640/300;width:min(calc(100vw - 32px),calc((100vh - 96px)*640/300))}
+.hs .body{position:absolute;inset:0;box-shadow:inset 0 .8cqw 0 #ffffff50,inset 0 -1.6cqw 3cqw #0005}
+.hs.gb .body{border-radius:5cqw 5cqw 9cqw 9cqw;background:radial-gradient(130% 80% at 30% 0,#3f7bff 0,#1d55e0 40%,#0d2f8f 100%)}
+.hs.gba .body{border-radius:9cqh 9cqh 22cqh 22cqh / 9cqh 9cqh 30cqh 30cqh;background:radial-gradient(130% 90% at 40% 0,#ff9a66 0,#ff6a2b 40%,#c73603 100%)}
+.hs.lynx .body{border-radius:10cqh;background:radial-gradient(130% 90% at 40% 0,#4a5a8a 0,#26304f 45%,#121831 100%)}
+.hs .bez{position:absolute;background:#0a1336;box-shadow:inset 0 0 0 .5cqw #1b2550,0 .4cqw 0 #ffffff22}
+.hs.gb .bez{left:8%;top:5%;width:84%;height:42%;border-radius:2.4cqw 2.4cqw 7cqw 2.4cqw}
+.hs.gba .bez{left:26.5%;top:8%;width:47%;height:63%;border-radius:2.2cqh}
+.hs.lynx .bez{left:27.5%;top:9%;width:45%;height:67%;border-radius:3cqh}
+.hs .slot{position:absolute;z-index:2}
+.hs.gb .slot{left:19%;top:9.5%;width:62%;height:33.9%}
+.hs.gba .slot{left:30%;top:16%;width:40%;height:47%}
+.hs.lynx .slot{left:31%;top:17%;width:38%;height:51.7%}
+.hs #screen{width:100%;height:100%;aspect-ratio:auto;border-radius:.4cqw}
+.hs .led{position:absolute;width:1.4cqmin;height:1.4cqmin;min-width:6px;min-height:6px;border-radius:50%;background:#ff5a1f;box-shadow:0 0 1.4cqmin #ff5a1f}
+.hs.gb .led{left:11.5%;top:20%}.hs.gba .led{left:22%;top:17%;background:#7dff9a;box-shadow:0 0 1.4cqmin #7dff9a}.hs.lynx .led{left:23.5%;top:18%;background:#7dff9a;box-shadow:0 0 1.4cqmin #7dff9a}
+.hs .brand{position:absolute;left:0;right:0;text-align:center;font-weight:900;letter-spacing:.04em;color:#fff;opacity:.9;white-space:nowrap}
+.hs .brand b{color:var(--orange)}
+.hs.gb .brand{top:48.5%;font-size:4.2cqw}.hs.gba .brand{top:74.5%;font-size:2.6cqw}.hs.gba .brand b{color:#0d2f8f}.hs.lynx .brand{top:78%;font-size:2.4cqw}
+.hs .k{position:absolute;transition:transform .06s,filter .06s}
+.hs .k.on{transform:scale(.9);filter:brightness(1.4)}
+.hs .dp{aspect-ratio:1}
+.hs .dp i{position:absolute;background:linear-gradient(180deg,#2a2f40,#11131c);box-shadow:0 .5cqmin 0 #0007}
+.hs .dp .v{left:33%;width:34%;top:0;height:100%;border-radius:.8cqmin}.hs .dp .h{top:33%;height:34%;left:0;width:100%;border-radius:.8cqmin}
+.hs .dp i.on{filter:brightness(2)}
+.hs.gb .dp{left:9%;top:60%;width:24%}.hs.gba .dp{left:8%;top:30%;width:11%}.hs.lynx .dp{left:8.5%;top:30%;width:11%}
+.hs .fb{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;box-shadow:0 .6cqmin 0 #0007,inset 0 .4cqmin 0 #ffffff44}
+.hs.gb .fb{width:14%;font-size:4.4cqw;background:#ff5a1f}.hs.gb .fa{left:75%;top:58%}.hs.gb .fb2{left:57%;top:64%}
+.hs.gba .fb{width:7.5%;font-size:3.6cqh;background:#1446c8}.hs.gba .fa{left:85%;top:28%}.hs.gba .fb2{left:77%;top:42%}
+.hs.lynx .fb{width:6.8%;font-size:3.4cqh;background:#ff5a1f}.hs.lynx .fa{left:85.5%;top:24%}.hs.lynx .fb2{left:85.5%;top:52%}
+.hs .pl{border-radius:9cqmin;background:#0a1f5c;box-shadow:inset 0 .3cqmin 0 #ffffff22;transform:rotate(-24deg)}
+.hs.gb .pl{width:13%;height:2.6%;top:83%}.hs.gb .ksel{left:30%}.hs.gb .kst{left:50%}
+.hs.gba .pl{width:5.5%;height:3.6%;transform:none}.hs.gba .ksel{left:9%;top:72%}.hs.gba .kst{left:9%;top:81%}
+.hs.lynx .pl{width:5%;height:4%;transform:none;background:#0a1336}.hs.lynx .ksel{left:40%;top:88.5%}.hs.lynx .kst{left:55%;top:88.5%}
+.hs .sd{position:absolute;top:-3.5%;height:9%;width:21%;background:linear-gradient(180deg,#ff9a66,#d63c05);z-index:-1}
+.hs.gba .sd{background:linear-gradient(180deg,#3f7bff,#0d2f8f)}
+.hs .sdl{left:4%;border-radius:4cqh 2cqh 0 0}.hs .sdr{right:4%;border-radius:2cqh 4cqh 0 0}
+.hs .spk{position:absolute;background:radial-gradient(circle,#0006 34%,transparent 40%) 0 0/2.4cqmin 2.4cqmin}
+.hs.gb .spk{right:7%;top:88%;width:20%;height:7%;background:repeating-linear-gradient(-60deg,#0a1f5c 0 1.4cqw,transparent 1.4cqw 3.6cqw);border-radius:1cqw}
+.hs.gba .spk{left:80%;top:62%;width:12cqmin;height:12cqmin}
+.hs.lynx .spk{left:6%;top:64%;width:26.4cqmin;height:16.8cqmin}
 body.dsmode .stagep{background:radial-gradient(80% 70% at 50% 40%,#14318f,#020a24 75%)}
 
 #game{width:100%;height:100%}
@@ -676,6 +721,37 @@ function rename(id){
 $('#profs').addEventListener('click',e=>{const c=e.target.closest('[data-p]'),r=e.target.closest('[data-ren]');if(c)choose(+c.dataset.p);if(r)rename(+r.dataset.ren)});
 $('#meBtn').onclick=()=>showWho();
 
+/* ---- handheld shells ---- */
+const SHELL_KIND={nds:'ds',gb:'gb',gba:'gba',lynx:'lynx'};
+const HS_KEYS={ArrowUp:'ud',ArrowDown:'ud',ArrowLeft:'lr',ArrowRight:'lr',x:'a',z:'b',s:'x',a:'y',Enter:'start',v:'select',q:'l',e:'r'};
+function shellKeys(sh){
+ const held=new Set(),kk=e=>HS_KEYS[e.key.length===1?e.key.toLowerCase():e.key];
+ const set=()=>sh.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('on',held.has(el.dataset.k)));
+ const kb=new Set();
+ document.addEventListener('keydown',e=>{const k=kk(e);if(k){kb.add(k);held.add(k);set()}});
+ document.addEventListener('keyup',e=>{const k=kk(e);if(k){kb.delete(k);held.delete(k);set()}});
+ const knob=sh.querySelector('.cpad i');
+ (function pad(){
+  const p=navigator.getGamepads?[...navigator.getGamepads()].find(Boolean):null;
+  if(p){const b=i=>!!(p.buttons[i]&&p.buttons[i].pressed);held.clear();kb.forEach(k=>held.add(k));
+   [[0,'b'],[1,'a'],[2,'y'],[3,'x'],[4,'l'],[5,'r'],[8,'select'],[9,'start']].forEach(([i,k])=>{if(b(i))held.add(k)});
+   if(b(12)||b(13))held.add('ud');if(b(14)||b(15))held.add('lr');
+   const ax=p.axes[0]||0,ay=p.axes[1]||0;if(knob)knob.style.transform=`translate(${ax*22}%,${ay*22}%)`;
+   if(Math.hypot(ax,ay)>.3){held.add(knob?'cpad':Math.abs(ax)>Math.abs(ay)?'lr':'ud')}set()}
+  requestAnimationFrame(pad);
+ })();
+}
+function buildHandheld(kind){
+ if($('.hs'))return;
+ const sh=document.createElement('div');sh.className='hs '+kind;
+ const ab=kind==='lynx'?'<span class="k fb fa" data-k="a">A</span><span class="k fb fb2" data-k="b">B</span>':'<span class="k fb fa" data-k="a">A</span><span class="k fb fb2" data-k="b">B</span>';
+ sh.innerHTML=`${kind==='gba'?'<span class="k sd sdl" data-k="l"></span><span class="k sd sdr" data-k="r"></span>':''}<div class="body"></div><div class="bez"></div><span class="led"></span>
+ <span class="brand">SUPER<b>HEAT</b></span><span class="spk"></span>
+ <span class="k dp"><i class="v" data-k="ud"></i><i class="h" data-k="lr"></i></span>${ab}
+ <span class="k pl ksel" data-k="select"></span><span class="k pl kst" data-k="start"></span><div class="slot"></div>`;
+ sh.querySelector('.slot').appendChild($('#screen'));$('.stagep').appendChild(sh);document.body.classList.add('dsmode');shellKeys(sh);
+}
+
 /* ---- dual-screen handheld shell for DS games ---- */
 const DS_GAP=64;
 function buildDS(){
@@ -690,20 +766,7 @@ function buildDS(){
  <span class="k pill2 ksel" data-k="select"></span><span class="k pill2 kst" data-k="start"></span><span class="pwr"></span>
  <div class="slot"></div>`;
  sh.querySelector('.slot').appendChild($('#screen'));$('.stagep').appendChild(sh);document.body.classList.add('dsmode');
- const held=new Set();
- const KEYS={ArrowUp:'ud',ArrowDown:'ud',ArrowLeft:'lr',ArrowRight:'lr',x:'a',z:'b',s:'x',a:'y',Enter:'start',v:'select',q:'l',e:'r'};
- const set=()=>sh.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('on',held.has(el.dataset.k)));
- document.addEventListener('keydown',e=>{const k=KEYS[e.key.length===1?e.key.toLowerCase():e.key];if(k&&!held.has('kb:'+e.key)){held.add('kb:'+e.key);held.add(k);set()}});
- document.addEventListener('keyup',e=>{const k=KEYS[e.key.length===1?e.key.toLowerCase():e.key];held.delete('kb:'+e.key);if(k){held.delete(k);set()}});
- const knob=sh.querySelector('.cpad i');
- (function pad(){
-  const p=navigator.getGamepads?[...navigator.getGamepads()].find(Boolean):null;
-  if(p){const b=i=>!!(p.buttons[i]&&p.buttons[i].pressed),kb=[...held].filter(x=>x.startsWith('kb:'));held.clear();kb.forEach(x=>{held.add(x);const k=KEYS[x.slice(3).length===1?x.slice(3).toLowerCase():x.slice(3)];if(k)held.add(k)});
-   [[0,'b'],[1,'a'],[2,'y'],[3,'x'],[4,'l'],[5,'r'],[8,'select'],[9,'start']].forEach(([i,k])=>{if(b(i))held.add(k)});
-   if(b(12)||b(13))held.add('ud');if(b(14)||b(15))held.add('lr');
-   const ax=p.axes[0]||0,ay=p.axes[1]||0;knob.style.transform=`translate(${ax*22}%,${ay*22}%)`;if(Math.hypot(ax,ay)>.3)held.add('cpad');set()}
-  requestAnimationFrame(pad);
- })();
+ shellKeys(sh);
 }
 
 /* ---- play ---- */
@@ -738,6 +801,7 @@ async function startGame(key,slot){
   EJS_onLoadState:()=>{const l=savesOf(current)[0];if(l)loadSlot(l.id);else toast('No saves yet for this game')}
  });
  if(g.sys==='psx'&&bios)window.EJS_biosUrl=new File([bios],'scph5501.bin');
+ if(SHELL_KIND[g.sys]&&SHELL_KIND[g.sys]!=='ds')buildHandheld(SHELL_KIND[g.sys]);
  if(g.sys==='nds'){buildDS();window.EJS_defaultOptions={melonds_screen_layout:'Top/Bottom',melonds_screen_gap:String(DS_GAP)}}
  const s=document.createElement('script');s.src='data/loader.js';document.body.appendChild(s);
 }
