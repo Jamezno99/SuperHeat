@@ -25,8 +25,30 @@ const MIME = {
 
 let win = null;
 
+/* ---------- app settings (start with the computer, full screen) ---------- */
+const SETTINGS_FILE = () => path.join(app.getPath('userData'), 'settings.json');
+let settings = { autostart: false, fullscreen: false };
+function loadSettings() {
+  try { settings = Object.assign(settings, JSON.parse(fs.readFileSync(SETTINGS_FILE(), 'utf8'))); } catch (e) { /* first run */ }
+}
+function saveSettings() { try { fs.writeFileSync(SETTINGS_FILE(), JSON.stringify(settings, null, 2)); } catch (e) { /* ignore */ } }
+const linuxAutostartFile = () => path.join(app.getPath('home'), '.config', 'autostart', 'superheat.desktop');
+async function applyAutostart(on) {
+  if (process.platform === 'linux') {
+    const f = linuxAutostartFile();
+    if (on) {
+      const exe = process.env.APPIMAGE || process.execPath;
+      await fsp.mkdir(path.dirname(f), { recursive: true });
+      await fsp.writeFile(f, `[Desktop Entry]\nType=Application\nName=SuperHeat\nExec="${exe}" --autostart\nX-GNOME-Autostart-enabled=true\n`);
+    } else await fsp.rm(f, { force: true });
+  } else {
+    app.setLoginItemSettings({ openAtLogin: on, args: ['--autostart'] });
+  }
+}
+
 function createWindow() {
   win = new BrowserWindow({
+    fullscreen: !!settings.fullscreen,
     width: 1280, height: 800, minWidth: 900, minHeight: 600,
     backgroundColor: '#061545', title: 'SuperHeat', autoHideMenuBar: true,
     icon: path.join(__dirname, 'build', 'icon-256.png'),
@@ -52,6 +74,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  loadSettings();
   protocol.handle(SCHEME, async (req) => {
     try {
       const u = new URL(req.url);
@@ -231,3 +254,28 @@ ipcMain.handle('fetch-art', async (_e, system, name) => {
     return null;
   }
 });
+
+/* ---------- settings, backups and quitting ---------- */
+ipcMain.handle('get-settings', () => settings);
+ipcMain.handle('set-settings', async (_e, patch) => {
+  if (patch && typeof patch.autostart === 'boolean') { await applyAutostart(patch.autostart); settings.autostart = patch.autostart; }
+  if (patch && typeof patch.fullscreen === 'boolean') { settings.fullscreen = patch.fullscreen; if (win) win.setFullScreen(patch.fullscreen); }
+  saveSettings();
+  return settings;
+});
+ipcMain.handle('save-backup', async (_e, data, name) => {
+  const r = await dialog.showSaveDialog(win, {
+    defaultPath: path.join(app.getPath('documents'), String(name || 'SuperHeat Backup.superheat')),
+    filters: [{ name: 'SuperHeat backup', extensions: ['superheat'] }]
+  });
+  if (r.canceled || !r.filePath) return null;
+  await fsp.writeFile(r.filePath, Buffer.from(data));
+  return r.filePath;
+});
+ipcMain.handle('open-backup', async () => {
+  const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: 'SuperHeat backup', extensions: ['superheat', 'zip'] }] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const buf = await fsp.readFile(r.filePaths[0]);
+  return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
+});
+ipcMain.handle('quit', () => app.quit());

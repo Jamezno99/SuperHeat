@@ -190,6 +190,20 @@ a.btn{text-decoration:none;color:#fff}
 #who.leaving{animation:fadeOut .35s ease .15s both;pointer-events:none}
 #who .pcard.go .av{animation:chosen .5s var(--ease) both}
 #panel.open>*{animation:fadeUp .4s var(--ease) both;animation-delay:calc(80ms + var(--i,0)*40ms)}
+#panel.still>*{animation:none}
+#panel .sh{font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--soft);margin:22px 0 8px}
+.tgl{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--glass);padding:10px 14px;margin:6px 0;cursor:pointer;text-align:left}
+.tgl b{display:block;font-size:15px}.tgl small{display:block;color:var(--soft);font-size:12px;font-weight:500}
+.tgl i{flex:none;width:46px;height:26px;border-radius:99px;background:#ffffff30;position:relative;transition:background .2s}
+.tgl i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .25s var(--spring)}
+.tgl[aria-pressed=true] i{background:var(--orange)}.tgl[aria-pressed=true] i::after{transform:translateX(20px)}
+.tracks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.trk{border:0;border-radius:12px;background:var(--glass);padding:10px 12px;text-align:left;cursor:pointer;min-height:56px}
+.trk b{display:block;font-size:14px}.trk small{color:var(--soft);font-size:12px}
+.trk[aria-pressed=true]{background:var(--orange);box-shadow:0 0 18px #ff5a1f66}.trk[aria-pressed=true] small{color:#fff}
+.vol{display:flex;align-items:center;gap:10px;background:var(--glass);border-radius:12px;padding:8px 10px 8px 14px;margin:6px 0}
+.vol span{flex:1;font-weight:700;font-size:15px}.vol b{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+.vol .btn{min-width:40px;padding:0}
 #toast{display:block!important;opacity:0;transform:translate(-50%,24px) scale(.96);transition:opacity .25s ease,transform .45s var(--spring);pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #hints{transition:opacity .3s}
@@ -218,6 +232,7 @@ a.btn{text-decoration:none;color:#fff}
    <button class="ico" id="fPlay" aria-label="Play a file"><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg><span class="tip">Play a file</span></button>
    <button class="ico" id="fBios" aria-label="PlayStation BIOS"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/></svg><span class="tip">PS1 BIOS</span></button>
    <button class="ico" id="fDesk" aria-label="Desktop consoles"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span class="tip">Desktop consoles</span></button>
+   <button class="ico" id="fSet" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span class="tip">Settings</span></button>
    <button class="ico" id="fHelp" aria-label="Controls and help"><svg viewBox="0 0 24 24"><path d="M6 9h12a4 4 0 0 1 0 8c-2 0-3-2-6-2s-4 2-6 2a4 4 0 0 1 0-8z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="16" cy="12" r=".6"/><circle cx="17.5" cy="13.6" r=".6"/></svg><span class="tip">Controls</span></button>
   </div>
   <div class="sp"></div>
@@ -236,6 +251,8 @@ a.btn{text-decoration:none;color:#fff}
 <div id="toast" role="status"></div>
 <input type="file" id="file" hidden><input type="file" id="many" multiple hidden><input type="file" id="bios" hidden><input type="file" id="cover" accept="image/*" hidden>
 
+<script src="lib/jszip.min.js"></script>
+<script src="lib/audio.js"></script>
 <script>
 {
 const DESK=!!(window.superheat&&window.superheat.launch);
@@ -279,7 +296,7 @@ const sysOf=id=>SYS.find(s=>s.id===id)||{name:id,full:id,c:['#1446c8','#061545']
 const title=n=>n.replace(/\.[^.]+$/,'').replace(/_+/g,' ');
 const sz=b=>b>1e6?(b/1e6).toFixed(1)+' MB':Math.ceil(b/1e3)+' KB';
 const when=t=>{if(!t)return'Not played yet';const d=new Date(t),n=new Date(),tm=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return d.toDateString()===n.toDateString()?'Today '+tm:d.toLocaleDateString([],{month:'short',day:'numeric'})+', '+tm};
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3200)};
+const toast=m=>{try{snd('toast')}catch(e){}const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3200)};
 const replay=(el,c)=>{if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
 let games=[],saves=[],filter='all',sel=0,current=null,started=false,bios=null,pendingSlot=null,slotUrls=[];
 const covers=new Map();
@@ -371,8 +388,8 @@ function drawInfo(){
 
 /* ---- events: home ---- */
 $('#filters').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;filter=b.dataset.f;sel=shown().length?1:0;draw(true);place()});
-$('#row').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const i=+t.dataset.i;if(i===sel){activate()}else select(i)});
-function activate(){if(sel===0){$('#many').click();return}const g=shown()[sel-1];if(g)startGame(g.key,null)}
+$('#row').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const i=+t.dataset.i;if(i===sel){activate()}else{snd('move');select(i)}});
+function activate(){if(sel===0){snd('select');$('#many').click();return}const g=shown()[sel-1];if(g)startGame(g.key,null)}
 $('#info').addEventListener('click',async e=>{
  const a=e.target.closest('[data-a]'),rm=e.target.closest('[data-rm]'),sl=e.target.closest('[data-slot]');
  const g=sel>0?shown()[sel-1]:null;
@@ -424,7 +441,8 @@ document.addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#drop').style
 
 /* ---- side panel ---- */
 async function openPanel(kind){
- const p=$('#panel');
+ const p=$('#panel');p.classList.remove('still');snd('open');
+ if(kind==='settings'){settingsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='desk'){await deskPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='bios'){const b=await G.get('__bios');
   p.innerHTML=`<h2>PS1 BIOS <button class="btn sm" data-close>Close</button></h2><p>Optional. Most PlayStation games run without one, but a real BIOS file (for example scph5501.bin) improves compatibility.</p>
@@ -441,8 +459,8 @@ async function openPanel(kind){
  [...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();
 }
 const closePanel=()=>{$('#panel').classList.remove('open');$('#panel').setAttribute('aria-hidden','true');hints()};
-$('#panel').addEventListener('click',e=>{deskAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
-$('#fBios').onclick=()=>openPanel('bios');$('#fDesk').onclick=()=>openPanel('desk');$('#fHelp').onclick=()=>openPanel('help');
+$('#panel').addEventListener('click',e=>{deskAction(e);settingsAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
+$('#fBios').onclick=()=>openPanel('bios');$('#fSet').onclick=()=>openPanel('settings');$('#fDesk').onclick=()=>openPanel('desk');$('#fHelp').onclick=()=>openPanel('help');
 
 /* ---- saves ---- */
 async function snap(){try{const cv=window.EJS_emulator&&window.EJS_emulator.canvas;if(!cv||!cv.width||!cv.height)return null;const r=await Promise.race([window.EJS_emulator.takeScreenshot(null,'image/jpeg',1),new Promise(r=>setTimeout(()=>r(null),2500))]);return r&&r.blob instanceof Blob?r.blob:null}catch(e){return null}}
@@ -476,9 +494,14 @@ function autoCover(key,n){if(n>=COVER_TRIES.length)return;setTimeout(async()=>{
 
 /* ---- close game ---- */
 const askUp=()=>!$('#ask').hidden;
-let askFrom=null;
+let askFrom=null,askFn=null;
+function askConfirm(t,body,yes,fn){
+ $('#askT').textContent=t;$('#ask p').textContent=body;const y=$('#ask [data-yes]');y.textContent=yes;y.disabled=false;askFn=fn;
+ askFrom=document.activeElement;$('#ask').hidden=false;hints();setTimeout(()=>focusEl(y),30);
+}
 function askClose(){
- if(!started)return;const g=games.find(x=>x.key===current);
+ if(!started)return;const g=games.find(x=>x.key===current);askFn=closeGame;
+ $('#ask p').textContent='Your progress is saved first, then the game shuts down completely.';$('#ask [data-yes]').textContent='Close game';
  $('#askT').textContent='Close '+(g?title(g.name):'this game')+'?';
  askFrom=document.activeElement;const em=window.EJS_emulator;try{em&&em.started&&em.pause()}catch(e){}
  $('#ask').hidden=false;hints();setTimeout(()=>focusEl($('#ask [data-yes]')),30);
@@ -495,7 +518,7 @@ async function closeGame(){
  document.body.style.transition='opacity .35s';document.body.style.opacity='0';
  setTimeout(()=>location.reload(),450);
 }
-$('#ask').addEventListener('click',e=>{if(e.target.closest('[data-yes]'))closeGame();else if(e.target.closest('[data-no]')||e.target===$('#ask'))cancelClose()});
+$('#ask').addEventListener('click',e=>{if(e.target.closest('[data-yes]'))(askFn||closeGame)();else if(e.target.closest('[data-no]')||e.target===$('#ask'))cancelClose()});
 $('#closeBtn').onclick=()=>askClose();
 
 /* ---- desktop consoles (SuperHeat desktop app only) ---- */
@@ -504,7 +527,7 @@ async function launchDesk(g){
  if(!DESK){toast(s.full+' games need the SuperHeat desktop app');return}
  if(!exe){toast('Set up '+e.name+' first');openPanel('desk');return}
  if(deskRun){toast('Close the game that is running first');return}
- try{const id=await window.superheat.launch(exe,e.args(g.path));deskRun={id,key:g.key};
+ try{const id=await window.superheat.launch(exe,e.args(g.path));deskRun={id,key:g.key};snd('start');musicTick();
   g.lastBy=Object.assign({},g.lastBy,{[pid]:Date.now()});await G.put(g).catch(()=>{});
   toast('Starting '+title(g.name)+' in '+e.name);await refresh();
  }catch(err){toast('Could not start '+e.name+': '+String(err.message||err).slice(0,80))}
@@ -566,6 +589,7 @@ async function showWho(){
 }
 const whoUp=()=>!$('#who').hidden;
 async function choose(id){
+ snd('profile');
  if(started&&id!==pid){flush();await saveNow(true);try{sessionStorage.setItem('sh-profile',String(id))}catch(e){}M.put('lastProfile',id);setTimeout(()=>location.reload(),400);return}
  pid=id;M.put('lastProfile',id);try{sessionStorage.setItem('sh-profile',String(id))}catch(e){}
  const c=$(`.pcard[data-p="${id}"]`);c&&c.classList.add('go');$('#who').classList.add('leaving');
@@ -602,7 +626,7 @@ async function startGame(key,slot){
   setTimeout(()=>location.reload(),400);return;
  }
  const g=await G.get(key);if(!g){toast('That game is no longer in the library');return}
- started=true;current=key;pendingSlot=slot;g.lastBy=Object.assign({},g.lastBy,{[pid]:Date.now()});if(pid===1)g.last=Date.now();G.put(g).catch(()=>{});
+ snd('start');A.stop(0.4);started=true;current=key;pendingSlot=slot;g.lastBy=Object.assign({},g.lastBy,{[pid]:Date.now()});if(pid===1)g.last=Date.now();G.put(g).catch(()=>{});
  $('#ptitle').textContent=title(g.name)+'  ·  '+sysOf(g.sys).full;
  $('#player').hidden=false;showHome(false);closePanel();
  Object.assign(window,{
@@ -642,7 +666,8 @@ function zones(){
 function navZone(){const a=document.activeElement;return a&&a.closest('#row')?'row':'other'}
 function where(){const zs=zones(),a=document.activeElement;for(let z=0;z<zs.length;z++){const i=zs[z].indexOf(a);if(i>=0)return[zs,z,i]}return[zs,-1,-1]}
 function focusEl(el){if(!el)return;document.body.classList.add('nav');el.focus({preventScroll:false,focusVisible:true});el.scrollIntoView({block:'nearest',inline:'nearest'});hints()}
-function nav(dir){
+function nav(dir){const b4=document.activeElement;navIn(dir);if(document.activeElement!==b4)snd('move')}
+function navIn(dir){
  if($('#home').hidden&&!whoUp()&&!askUp())return;
  let [zs,z,i]=where();
  if(z<0&&(whoUp()||askUp())){focusEl(zs[0][0]);return}
@@ -663,13 +688,14 @@ function nav(dir){
 }
 function press(){const a=document.activeElement;if(!a||a===document.body){nav('down');return}if(a.closest('#row')){activate();return}a.click()}
 function back(){
+ snd('back');
  if(askUp()){cancelClose();return}
  if(whoUp()){if(pid){$('#who').hidden=true;hints();focusEl($('#row .tile.sel'))}return}
  if($('#panel').classList.contains('open')){closePanel();focusEl($('#row .tile.sel'));return}
  if(started&&!$('#home').hidden){showHome(false);return}
  focusEl($('#row .tile.sel'));
 }
-function bumper(d){const ids=['all',...SYS.map(s=>s.id)];filter=ids[(ids.indexOf(filter)+d+ids.length)%ids.length];sel=shown().length?1:0;draw(true);place();focusEl($('#row .tile.sel'))}
+function bumper(d){snd('filter');const ids=['all',...SYS.map(s=>s.id)];filter=ids[(ids.indexOf(filter)+d+ids.length)%ids.length];sel=shown().length?1:0;draw(true);place();focusEl($('#row .tile.sel'))}
 const openHome=()=>$('#homeBtn').click();
 const homeUp=()=>!$('#home').hidden||whoUp()||askUp();
 document.addEventListener('keydown',e=>{
@@ -766,19 +792,128 @@ let bootDone=null;const bootUp=()=>!$('#boot').hidden&&!$('#boot').classList.con
 function runBoot(){
  return new Promise(res=>{
   const b=$('#boot');b.hidden=false;b.focus({preventScroll:true});$('#hints').style.opacity='0';
-  const t0=performance.now();let gone=false;
-  bootDone=()=>{if(gone)return;gone=true;
+  const t0=performance.now();let gone=false;snd('boot');
+  bootDone=()=>{if(gone)return;gone=true;snd('off');
    if(performance.now()-t0<2600){b.classList.add('skip')}
    setTimeout(()=>{b.classList.add('off');$('#hints').style.opacity='';setTimeout(()=>{b.hidden=true;b.classList.remove('off','skip');res()},560)},performance.now()-t0<2600?250:0)};
   b.addEventListener('click',()=>bootDone(),{once:true});
  });
 }
 
+/* ---- settings, sound and backup ---- */
+let cfg={music:true,track:0,mvol:6,sfx:true,svol:7},sys2={autostart:false,fullscreen:false};
+const A=window.SHAudio||{sfx(){},play(){},stop(){},playing:()=>-1,setMusicVolume(){},setSfxVolume(){},unlock(){},tracks:[]};
+function snd(n){if(cfg.sfx)A.sfx(n)}
+function applyAudio(){A.setMusicVolume(cfg.mvol/10*0.9);A.setSfxVolume(cfg.sfx?cfg.svol/10:0)}
+function musicTick(){
+ const want=cfg.music&&!started&&!deskRun&&!$('#home').hidden&&!bootUp()&&document.visibilityState==='visible';
+ if(want&&A.playing()!==cfg.track)A.play(cfg.track);else if(!want&&A.playing()>=0)A.stop();
+}
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>A.unlock(),{capture:true}));
+document.addEventListener('click',e=>{
+ const b=e.target.closest('#home button,#home a,#panel button,#panel a,#who .ren,#ask button,.pbar button');
+ if(!b||b.closest('#row')||b.matches('[data-a="start"],[data-a="continue"],[data-trk]'))return;
+ snd(b.matches('[data-close],[data-no]')?'back':'select');
+},true);
+function settingsPanel(p){
+ const tg=(k,on,label,sub)=>`<button class="tgl" data-tg="${k}" aria-pressed="${!!on}"><span><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span><i></i></button>`;
+ const vol=(k,v,label)=>`<div class="vol"><span>${label}</span><button class="btn sm" data-vol="${k}" data-d="-1" aria-label="${label} down">−</button><b>${v}</b><button class="btn sm" data-vol="${k}" data-d="1" aria-label="${label} up">+</button></div>`;
+ p.innerHTML=`<h2>Settings <button class="btn sm" data-close>Close</button></h2>
+ <h3 class="sh">Sound</h3>
+ ${tg('music',cfg.music,'Home menu music')}
+ <div class="tracks">${A.tracks.map((t,i)=>`<button class="trk" data-trk="${i}" aria-pressed="${cfg.track===i}"><b>${esc(t.name)}</b><small>${esc(t.genre)} · ${esc(t.era)}</small></button>`).join('')}</div>
+ ${vol('mvol',cfg.mvol,'Music volume')}
+ ${tg('sfx',cfg.sfx,'Menu sound effects')}
+ ${vol('svol',cfg.svol,'Effects volume')}
+ <h3 class="sh">Startup</h3>
+ ${DESK?tg('autostart',sys2.autostart,'Start SuperHeat when the computer turns on')+tg('fullscreen',sys2.fullscreen,'Open in full screen','F11 switches any time'):'<p class="small">Startup options are in the SuperHeat desktop app.</p>'}
+ <h3 class="sh">Backup</h3>
+ ${DESK?`<p class="small">One file holding every game in your library, all four profiles, every save (save slots and in-game saves), cover art and settings. PS2, GameCube, Wii, 3DS and Xbox games stay where they are on your disk; the backup remembers their locations.</p><div class="acts"><button class="btn go" data-exp>Export everything</button><button class="btn" data-imp>Import a backup</button></div>`:'<p class="small">Export and import are in the SuperHeat desktop app.</p>'}
+ ${DESK?'<h3 class="sh">SuperHeat</h3><div class="acts"><button class="btn warn" data-quit>Quit SuperHeat</button></div>':''}`;
+}
+function reopenSettings(){
+ const p=$('#panel'),a=document.activeElement;
+ const key=a&&p.contains(a)?[...a.attributes].filter(x=>x.name.startsWith('data-')).map(x=>`[${x.name}="${x.value}"]`).join(''):'';
+ p.classList.add('still');settingsPanel(p);
+ const n=key&&p.querySelector(key);if(n)n.focus({focusVisible:true});
+}
+async function settingsAction(e){
+ const t=e.target.closest('[data-tg]'),v=e.target.closest('[data-vol]'),tr=e.target.closest('[data-trk]');
+ if(t){const k=t.dataset.tg;
+  if(k==='autostart'||k==='fullscreen'){sys2[k]=!sys2[k];try{sys2=await window.superheat.setSettings({[k]:sys2[k]})||sys2}catch(err){toast('Could not change that setting')}}
+  else{cfg[k]=!cfg[k];await M.put('settings',cfg);applyAudio();musicTick();if(k==='sfx')snd('select')}
+  reopenSettings()}
+ if(v){const k=v.dataset.vol;cfg[k]=Math.max(0,Math.min(10,cfg[k]+(+v.dataset.d)));await M.put('settings',cfg);applyAudio();reopenSettings()}
+ if(tr){cfg.track=+tr.dataset.trk;cfg.music=true;await M.put('settings',cfg);snd('select');A.stop(0.2);setTimeout(musicTick,250);reopenSettings()}
+ if(e.target.closest('[data-exp]'))exportAll(e.target.closest('[data-exp]'));
+ if(e.target.closest('[data-imp]'))importAll();
+ if(e.target.closest('[data-quit]')){snd('off');setTimeout(()=>window.superheat.quit(),400)}
+}
+
+/* in-game saves live in the emulator's own store */
+function idbfs(){return new Promise(res=>{try{const r=indexedDB.open('/data/saves',21);
+ r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('FILE_DATA'))d.createObjectStore('FILE_DATA').createIndex('timestamp','timestamp',{unique:false})};
+ r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
+async function idbfsDump(){const d=await idbfs();if(!d)return[];return new Promise(res=>{const out=[];const t=d.transaction('FILE_DATA','readonly');const c=t.objectStore('FILE_DATA').openCursor();
+ c.onsuccess=()=>{const cur=c.result;if(cur){const v=cur.value||{};out.push({key:String(cur.key),mode:v.mode,timestamp:v.timestamp instanceof Date?v.timestamp.toISOString():v.timestamp,contents:v.contents?new Uint8Array(v.contents):null});cur.continue()}};
+ t.oncomplete=()=>{d.close();res(out)};t.onerror=()=>{d.close();res(out)}})}
+async function exportAll(btn){
+ if(!window.JSZip||!DESK){toast('Export is in the SuperHeat desktop app');return}
+ btn.disabled=true;const lab=btn.textContent;btn.textContent='Packing…';
+ try{
+  const zip=new JSZip(),man={app:'SuperHeat',format:1,created:new Date().toISOString(),profiles,settings:cfg,desk:deskCfg,games:[],saves:[],ingame:[],local:{}};
+  let k=0;
+  for(const g of await G.all()){const e=Object.assign({},g);delete e.blob;delete e.cover;
+   if(g.blob){e.file='games/'+k+'-'+g.name.replace(/[^\w.\- ()]/g,'_');zip.file(e.file,g.blob)}
+   if(g.cover){e.coverFile='covers/'+k;e.coverType=g.cover.type||'image/png';zip.file(e.coverFile,g.cover)}
+   man.games.push(e);k++}
+  for(const v of await S.all()){const e=Object.assign({},v);delete e.state;delete e.shot;
+   e.stateFile='saves/'+v.id+'.state';zip.file(e.stateFile,v.state);if(v.shot){e.shotFile='saves/'+v.id+'.jpg';zip.file(e.shotFile,v.shot)}man.saves.push(e)}
+  (await idbfsDump()).forEach((r,i)=>{const e={key:r.key,mode:r.mode,timestamp:r.timestamp};if(r.contents){e.file='ingame/'+i;zip.file(e.file,r.contents)}man.ingame.push(e)});
+  try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith('ejs'))man.local[key]=localStorage.getItem(key)}}catch(e){}
+  zip.file('superheat.json',JSON.stringify(man));
+  const data=await zip.generateAsync({type:'uint8array',compression:'STORE'},m=>{btn.textContent='Packing… '+Math.round(m.percent)+'%'});
+  const d=new Date(),name=`SuperHeat Backup ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.superheat`;
+  btn.textContent='Saving…';
+  if(await window.superheat.saveBackup(data,name)){snd('profile');toast('Backup saved')}
+ }catch(err){snd('error');toast('Export failed: '+String(err.message||err).slice(0,60))}
+ btn.disabled=false;btn.textContent=lab;
+}
+async function importAll(){
+ if(!window.JSZip||!DESK)return;
+ const data=await window.superheat.openBackup();if(!data)return;
+ let zip,man;try{zip=await JSZip.loadAsync(data);man=JSON.parse(await zip.file('superheat.json').async('string'));if(man.app!=='SuperHeat')throw 0}catch(e){snd('error');toast('That file is not a SuperHeat backup');return}
+ const n=man.games.filter(g=>g.sys!=='bios').length;
+ askConfirm('Import this backup?',`Made ${new Date(man.created).toLocaleString()}: ${n} game${n===1?'':'s'} and ${man.saves.length} save${man.saves.length===1?'':'s'}. They are added to this library; profile names and settings are replaced.`,'Import',async()=>{
+  const y=$('#ask [data-yes]');y.disabled=true;y.textContent='Importing…';
+  try{
+   for(const e of man.games){const g=Object.assign({},e);delete g.file;delete g.coverFile;delete g.coverType;
+    if(e.file){const f=zip.file(e.file);if(!f)continue;g.blob=new Blob([await f.async('uint8array')])}
+    if(e.coverFile&&zip.file(e.coverFile))g.cover=new Blob([await zip.file(e.coverFile).async('uint8array')],{type:e.coverType});
+    await G.put(g)}
+   for(const e of man.saves){const v=Object.assign({},e);delete v.id;delete v.stateFile;delete v.shotFile;
+    const sf=zip.file(e.stateFile);if(!sf)continue;v.state=new Blob([await sf.async('uint8array')]);
+    if(e.shotFile&&zip.file(e.shotFile))v.shot=new Blob([await zip.file(e.shotFile).async('uint8array')],{type:'image/jpeg'});
+    await S.put(v)}
+   const rows=[];for(const e of man.ingame||[]){rows.push({key:e.key,val:{mode:e.mode,timestamp:new Date(e.timestamp),...(e.file&&zip.file(e.file)?{contents:await zip.file(e.file).async('uint8array')}:{})}})}
+   if(rows.length){const d=await idbfs();if(d)await new Promise(res=>{const t=d.transaction('FILE_DATA','readwrite');const st=t.objectStore('FILE_DATA');rows.forEach(r=>st.put(r.val,r.key));t.oncomplete=()=>{d.close();res()};t.onerror=()=>{d.close();res()}})}
+   if(Array.isArray(man.profiles))await M.put('profiles',man.profiles);
+   if(man.settings)await M.put('settings',man.settings);
+   if(man.desk)await M.put('desk',man.desk);
+   try{Object.entries(man.local||{}).forEach(([k,v])=>localStorage.setItem(k,v));sessionStorage.removeItem('sh-profile')}catch(e){}
+   toast('Backup imported');setTimeout(()=>location.reload(),700);
+  }catch(err){snd('error');toast('Import failed: '+String(err.message||err).slice(0,60));cancelClose()}
+ });
+}
+setInterval(musicTick,400);
+
 /* ---- clock + boot ---- */
 {const px=$('#pix');let h='';for(let i=0;i<22;i++){const z=4+Math.random()*10;h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${z.toFixed(0)}px;height:${z.toFixed(0)}px;--o:${(.15+Math.random()*.35).toFixed(2)};animation-duration:${(14+Math.random()*22).toFixed(1)}s;animation-delay:-${(Math.random()*30).toFixed(1)}s"></i>`}px.innerHTML=h}
 const tick=()=>$('#clock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});tick();setInterval(tick,15000);
 (async()=>{
  const dc=await M.get('desk');if(dc&&dc.emu)deskCfg=dc;
+ const st=await M.get('settings');if(st)cfg=Object.assign(cfg,st);applyAudio();
+ if(DESK&&window.superheat.getSettings){try{sys2=await window.superheat.getSettings()||sys2}catch(e){}}
  const ps=await M.get('profiles');if(Array.isArray(ps)&&ps.length===4)profiles=ps;
  let sp=null;try{sp=+sessionStorage.getItem('sh-profile')||null}catch(e){}
  await refresh();

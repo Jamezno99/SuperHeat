@@ -11,5 +11,10 @@ contextBridge.exposeInMainWorld('superheat', {
   launch: (exe, args) => ipcRenderer.invoke('launch', exe, args),
   kill: (id) => ipcRenderer.invoke('kill', id),
   onExit: (cb) => ipcRenderer.on('desk-exit', (_e, id, code) => cb(id, code)),
-  fetchArt: (system, name) => ipcRenderer.invoke('fetch-art', system, name)
+  fetchArt: (system, name) => ipcRenderer.invoke('fetch-art', system, name),
+  getSettings: () => ipcRenderer.invoke('get-settings'),
+  setSettings: (patch) => ipcRenderer.invoke('set-settings', patch),
+  saveBackup: (data, name) => ipcRenderer.invoke('save-backup', data, name),
+  openBackup: () => ipcRenderer.invoke('open-backup'),
+  quit: () => ipcRenderer.invoke('quit')
 });

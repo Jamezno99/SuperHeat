@@ -43,6 +43,9 @@ Install the emulator, then open **Desktop consoles** (the monitor icon on the ho
 - Save slots with screenshots, an auto-save every two minutes, and in-game saves kept automatically.
 - Box art downloaded automatically from the [libretro thumbnail library](https://github.com/libretro-thumbnails), or captured from the game's title screen.
 - Full controller and keyboard navigation, with Xbox or PlayStation button hints.
+- Five original 80s and 90s style menu themes (synthwave, chiptune, city pop, new jack swing, Eurodance), synthesized live, plus menu sound effects.
+- Settings to start SuperHeat when the computer turns on and to open it in full screen, for a console-like setup.
+- Export and import: one `.superheat` backup file with every game, profile, save, cover and setting.
 
 Play games you own. SuperHeat does not include any games or BIOS files.
 
