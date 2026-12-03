@@ -200,9 +200,16 @@ svg.sp{image-rendering:pixelated;overflow:visible}
 #fSet:hover svg{animation:spSpin 1.6s steps(8) infinite}#fSet.tap svg{animation:spSpin .4s steps(4)}
 #fHelp:hover svg,#fHelp.tap svg{animation:spWiggle .4s steps(4)}#fHelp:hover .pb,#fHelp.tap .pb{animation:spBtn .25s steps(1) infinite}
 #lockBtn:hover svg,#lockBtn.tap svg{animation:spSwing .6s steps(6)}
+@keyframes spHop{0%,100%{transform:none}50%{transform:translateY(-1.5px)}}
+#fPlayers svg .p1,#fPlayers svg .p2{transform-box:view-box}
+#fPlayers:hover .p1,#fPlayers.tap .p1{animation:spHop .35s steps(2) 2}#fPlayers:hover .p2,#fPlayers.tap .p2{animation:spHop .35s steps(2) .17s 2}
 .pill:hover .ci svg{animation:spBump .35s steps(4)}
 .pill.tap .ci svg{animation:spCoin .5s steps(8)}
 .ico:focus-visible svg{animation:spBump .35s steps(4)}
+/* ---- players panel ---- */
+.seat h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.seat .sn{display:inline-grid;place-items:center;min-width:34px;height:26px;border-radius:8px;background:var(--orange);font-size:13px;font-weight:900}
+.seat h3 small{flex-basis:100%}
 /* ---- controls editor ---- */
 .cr{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;margin:5px 0}
 .cr>span{font-size:14px;font-weight:700}
@@ -402,6 +409,7 @@ body.padon .ejs_virtualGamepad_parent,body.dsmode .ejs_virtualGamepad_parent{dis
    <button class="ico" id="fPlay" aria-label="Play a file"><i data-sp="play"></i><span class="tip">Play a file</span></button>
    <button class="ico" id="fBios" aria-label="PlayStation BIOS"><i data-sp="chip"></i><span class="tip">PS1 BIOS</span></button>
    <button class="ico" id="fDesk" aria-label="Desktop consoles"><i data-sp="tv"></i><span class="tip">Desktop consoles</span></button>
+   <button class="ico" id="fPlayers" aria-label="Players and controllers"><i data-sp="players"></i><span class="tip">Players</span></button>
    <button class="ico" id="fSet" aria-label="Settings"><i data-sp="gear"></i><span class="tip">Settings</span></button>
    <button class="ico" id="fHelp" aria-label="Controls and help"><i data-sp="pad"></i><span class="tip">Controls</span></button>
   </div>
@@ -453,8 +461,8 @@ const ALL_SYS=[
  {id:'x360',name:'Xbox 360',full:'Microsoft Xbox 360',ext:['iso','xex','zar'],c:['#9bd33a','#2b4a06'],art:'Microsoft - Xbox 360',desk:'xenia'}
 ];
 /* ---- pixel-art icons ---- */
-const PAL={W:'#ffffff',K:'#0a1336',O:'#ff5a1f',o:'#ffb38f',B:'#1d55e0',b:'#9fc0ff',S:'#9fd4ff',P:'#ffd23f',R:'#ff5a1f',Y:'#ffd23f',G:'#7dff9a',D:'#5b6378'};
-const PCLS={P:'pin',S:'scr',R:'pb',G:'led'};
+const PAL={Q:'#ff7a3d',U:'#4d8bff',W:'#ffffff',K:'#0a1336',O:'#ff5a1f',o:'#ffb38f',B:'#1d55e0',b:'#9fc0ff',S:'#9fd4ff',P:'#ffd23f',R:'#ff5a1f',Y:'#ffd23f',G:'#7dff9a',D:'#5b6378'};
+const PCLS={P:'pin',S:'scr',R:'pb',G:'led',Q:'p1',U:'p2'};
 const SPRITES={
  add:['..KKKKKKKK..','.KOOOOOOOOK.','KOOOOWWOOOOK','KOOOOWWOOOOK','KOOOOWWOOOOK','KOWWWWWWWWOK','KOWWWWWWWWOK','KOOOOWWOOOOK','KOOOOWWOOOOK','KOOOOWWOOOOK','.KOOOOOOOOK.','..KKKKKKKK..'],
  play:['............','.KK.........','.KoKK.......','.KoOOKK.....','.KoOOOOKK...','.KoOOOOOOKK.','.KoOOOOOOKK.','.KoOOOOKK...','.KoOOKK.....','.KoKK.......','.KK.........','............'],
@@ -471,6 +479,7 @@ const SPRITES={
  wand:['....WWWW....','....WKKW....','....WWWW....','....WKWW....','....KKKW....','....WKWW....','....WWWW....','....WOOW....','....WWWW....','....WKKW....','....WWWW....','....WWWW....'],
  joy:['...OOO......','...OOO......','....W.......','....W.......','....W.......','...WWW......','WWWWWWWWWWW.','WKKKKKKKKOW.','WKKKKKKKKKW.','WWWWWWWWWWW.','............','............'],
  all:['............','.WWWW..WWWW.','.WOOW..WbbW.','.WOOW..WbbW.','.WWWW..WWWW.','............','............','.WWWW..WWWW.','.WbbW..WOOW.','.WbbW..WOOW.','.WWWW..WWWW.','............'],
+ players:['............','..QQ....UU..','.QQQQ..UUUU.','.QQQQ..UUUU.','..QQ....UU..','............','.QQQQ..UUUU.','QQQQQQUUUUUU','QQQQQQUUUUUU','QQQQQQUUUUUU','............','............'],
  lock:['............','...WWWWW....','..WW...WW...','..W.....W...','..W.....W...','.YYYYYYYYY..','.YYYYKYYYY..','.YYYKKKYYY..','.YYYYKYYYY..','.YYYYYYYYY..','............','............'],
  unlock:['......WWWWW.','.....WW...WW','.....W.....W','.....W......','.....W......','.YYYYYYYYY..','.YYYYKYYYY..','.YYYKKKYYY..','.YYYYKYYYY..','.YYYYYYYYY..','............','............']
 };
@@ -672,6 +681,7 @@ document.addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#drop').style
 /* ---- side panel ---- */
 async function openPanel(kind){
  const p=$('#panel');p.classList.remove('still');snd('open');ctlCap=null;
+ if(kind==='players'){playersPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='controls'){if(!ctlMap)await loadControls();controlsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='settings'){settingsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='desk'){await deskPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
@@ -691,8 +701,8 @@ async function openPanel(kind){
  [...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();
 }
 const closePanel=()=>{$('#panel').classList.remove('open');$('#panel').setAttribute('aria-hidden','true');hints()};
-$('#panel').addEventListener('click',e=>{deskAction(e);settingsAction(e);controlsAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
-$('#fBios').onclick=()=>openPanel('bios');$('#fSet').onclick=()=>openPanel('settings');$('#fDesk').onclick=()=>openPanel('desk');$('#fHelp').onclick=()=>openPanel('help');
+$('#panel').addEventListener('click',e=>{deskAction(e);settingsAction(e);controlsAction(e);playersAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
+$('#fBios').onclick=()=>openPanel('bios');$('#fSet').onclick=()=>openPanel('settings');$('#fPlayers').onclick=()=>openPanel('players');$('#fDesk').onclick=()=>openPanel('desk');$('#fHelp').onclick=()=>openPanel('help');
 
 /* ---- saves ---- */
 async function snap(){try{const cv=window.EJS_emulator&&window.EJS_emulator.canvas;if(!cv||!cv.width||!cv.height)return null;const r=await Promise.race([window.EJS_emulator.takeScreenshot(null,'image/jpeg',1),new Promise(r=>setTimeout(()=>r(null),2500))]);return r&&r.blob instanceof Blob?r.blob:null}catch(e){return null}}
@@ -1030,11 +1040,11 @@ async function startGame(key,slot){
  await loadControls();
  const gname=title(g.name)+' ['+g.sys+']'+(pid>1?' P'+pid:'');
  Object.assign(window,{
-  EJS_defaultControls:ctlForGame('ejs-'+key+'-'+g.sys+'-'+gname+'-settings'),
+  EJS_defaultControls:ctlForGame('ejs-'+key+'-'+g.sys+'-'+gname+'-settings',await seatControls()),
   EJS_player:'#game',EJS_core:g.sys,EJS_gameName:title(g.name)+' ['+g.sys+']'+(pid>1?' P'+pid:''),EJS_gameID:key,
   EJS_gameUrl:new File([g.blob],g.name),EJS_pathtodata:'data/',EJS_DEBUG_XX:true,EJS_CacheLimit:1,
   EJS_startOnLoaded:true,EJS_color:'#ff5a1f',EJS_backgroundColor:'#020a24',EJS_language:'en-US',EJS_disableAutoLang:false,
-  EJS_onGameStart:()=>{$('#saveNow').disabled=false;if(!g.cover||g.coverAuto==='pending')autoCover(key,0);setInterval(()=>saveNow(true),120000);if(pendingSlot){const id=pendingSlot;pendingSlot=null;setTimeout(()=>loadSlot(id),600)}},
+  EJS_onGameStart:()=>{setTimeout(assignSeats,300);$('#saveNow').disabled=false;if(!g.cover||g.coverAuto==='pending')autoCover(key,0);setInterval(()=>saveNow(true),120000);if(pendingSlot){const id=pendingSlot;pendingSlot=null;setTimeout(()=>loadSlot(id),600)}},
   EJS_onSaveState:async d=>{saveSlot(d&&d.state,await snap(),false)},
   EJS_onLoadState:()=>{const l=savesOf(current)[0];if(l)loadSlot(l.id);else toast('No saves yet for this game')}
  });
@@ -1232,8 +1242,8 @@ function applyShellKeys(){
  for(const [i,role] of Object.entries(pick)){const n=(ctlMap[i]||{}).value;if(!n)continue;HS_KEYS[NAME2KEY[n]||(n.length===1?n:n)]=role}
 }
 // the emulator stores controls per game: make every game use this player's layout
-function ctlForGame(storeKey){
- const all={0:ctlCopy(ctlMap||CTL_DEFAULT),1:{},2:{},3:{}};
+function ctlForGame(storeKey,others){
+ const all=Object.assign({0:ctlCopy(ctlMap||CTL_DEFAULT),1:{},2:{},3:{}},others||{});
  try{const raw=localStorage.getItem(storeKey);if(raw){const o=JSON.parse(raw);o.controlSettings=all;localStorage.setItem(storeKey,JSON.stringify(o))}}catch(e){}
  return all;
 }
@@ -1283,6 +1293,44 @@ async function controlsAction(e){
  if(k){startCapture('key',+k.dataset.ck);return}
  if(c){if(!(navigator.getGamepads&&[...navigator.getGamepads()].some(Boolean))){toast('Connect a controller and press any button first');return}startCapture('pad',+c.dataset.cp);return}
  if(e.target.closest('[data-creset]')){ctlMap=ctlCopy(CTL_DEFAULT);await saveControls();toast('Controls reset to default');redrawControls()}
+}
+
+/* ---- local multiplayer: up to four controllers, one per player ---- */
+let seats={2:0,3:0,4:0};
+const padsNow=()=>(navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[]).sort((a,b)=>a.index-b.index).slice(0,4);
+const seatName=n=>{if(n===1)return prof().name;const id=seats[n];const p=id&&profiles.find(x=>x.id===id);return p?p.name:'Guest'};
+const padOnly=m=>{const c=ctlCopy(m);for(const k in c)c[k].value='';return c};
+async function seatControls(){
+ const out={};for(const n of [2,3,4]){const id=seats[n];let m=CTL_DEFAULT;if(id){const c=await M.get('controls:'+id);if(c)m=Object.assign(ctlCopy(CTL_DEFAULT),c)}out[n-1]=padOnly(m)}
+ return out;
+}
+// Give each connected controller its own player slot, in order, as the game starts.
+function assignSeats(){
+ const em=window.EJS_emulator;if(!em||!em.gamepad||!Array.isArray(em.gamepadSelection))return;
+ const pads=padsNow();
+ for(let i=0;i<4;i++){const p=pads[i];em.gamepadSelection[i]=p?p.id+'_'+p.index:''}
+ try{em.updateGamepadLabels&&em.updateGamepadLabels()}catch(e){}
+ if(pads.length>1)toast(pads.map((p,i)=>'P'+(i+1)+': '+seatName(i+1)).join(' · '));
+}
+window.addEventListener('gamepadconnected',e=>{if(!started)return;setTimeout(()=>{const n=padsNow().findIndex(p=>p.index===e.gamepad.index)+1;if(n>1)toast('Controller '+n+' joined as Player '+n+' ('+seatName(n)+')')},300)});
+let playersTimer=null;
+function playersPanel(p){
+ const pads=padsNow();
+ const used=new Set([pid,...Object.values(seats).filter(Boolean)]);
+ p.innerHTML=`<h2>Players <button class="btn sm" data-close>Close</button></h2>
+ <p>Games with 2 to 4 player modes (fighters, racers, party and sports games) use one controller per player. Turn on extra controllers and they join in order: controller 1 is Player 1, controller 2 is Player 2, and so on.</p>`+
+ [1,2,3,4].map(n=>{const pad=pads[n-1];const pick=n===1?'':`<div class="acts">${[0,...profiles.map(x=>x.id)].filter(id=>id===0||id===seats[n]||!used.has(id)).map(id=>{const pr=profiles.find(x=>x.id===id);return `<button class="btn sm${(seats[n]||0)===id?' go':''}" data-seat="${n}" data-who="${id}">${id?esc(pr.name):'Guest'}</button>`}).join('')}</div>`;
+  return `<div class="dk seat"><h3><span class="sn">P${n}</span> ${esc(seatName(n))}${n===1?' <small>The signed-in profile. Switch it with the profile button.</small>':''}</h3>
+  <p class="path ${pad?'ok':''}">${pad?'Controller '+n+': '+esc(pad.id.replace(/\s*\(.*$/,'').slice(0,48)):'No controller '+n+' connected'}</p>${pick}</div>`}).join('')+
+ `<p class="small">Players 2 to 4 use controllers only. A guest gets the standard layout; choosing a profile loads that player's own controller layout. Saves belong to Player 1's profile.</p>
+ <p class="small"><b>How many players each console supports here:</b> N64 up to 4; NES, SNES, Genesis, PS1, Atari 2600 and 7800 up to 2. Handhelds (Game Boy, GBA, DS, Lynx) are single player. PS2, GameCube, Wii and Xbox handle multiplayer inside their own emulators.</p>`;
+ clearInterval(playersTimer);playersTimer=setInterval(()=>{if(!$('#panel').classList.contains('open')||!$('#panel .seat')){clearInterval(playersTimer);return}const n=padsNow().length;if(n!==playersPanel.n){playersPanel.n=n;const a=document.activeElement,k=a&&a.dataset&&a.dataset.seat?`[data-seat="${a.dataset.seat}"][data-who="${a.dataset.who}"]`:'';p.classList.add('still');playersPanel(p);const el=k&&p.querySelector(k);if(el)el.focus()}},800);
+ playersPanel.n=pads.length;
+}
+async function playersAction(e){
+ const b=e.target.closest('[data-seat]');if(!b)return;
+ seats[+b.dataset.seat]=+b.dataset.who;await M.put('seats',seats);
+ const p=$('#panel'),k=`[data-seat="${b.dataset.seat}"][data-who="${b.dataset.who}"]`;p.classList.add('still');playersPanel(p);const el=p.querySelector(k);if(el)el.focus({focusVisible:true});
 }
 
 /* ---- settings, sound and backup ---- */
@@ -1426,6 +1474,7 @@ $('#lockBtn').onclick=()=>{if(pid!==1){requireAdmin();return}if(unlocked())lockN
 const tick=()=>$('#clock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});tick();setInterval(tick,15000);
 (async()=>{
  const dc=await M.get('desk');if(dc&&dc.emu)deskCfg=dc;
+ const se=await M.get('seats');if(se)seats=Object.assign(seats,se);
  const ad=await M.get('admin');if(ad&&ad.on)admin=ad;unlockUntil=+(await M.get('adminUnlock'))||0;drawLock();
  const st=await M.get('settings');if(st)cfg=Object.assign(cfg,st);cfg.track=0;applyAudio();
  if(DESK&&window.superheat.getSettings){try{sys2=await window.superheat.getSettings()||sys2}catch(e){}}

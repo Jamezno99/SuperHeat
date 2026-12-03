@@ -59,6 +59,7 @@ Open **Desktop consoles** (the monitor icon on the home screen) and click **Inst
 - Save slots with screenshots, an auto-save every two minutes, and in-game saves kept automatically.
 - Box art downloaded automatically from the [libretro thumbnail library](https://github.com/libretro-thumbnails), or captured from the game's title screen.
 - Full controller and keyboard navigation, with Xbox or PlayStation button hints.
+- Local multiplayer: up to 4 controllers, one per player, for games with 2–4 player modes. The **Players** screen shows which controller is which player and lets players 2–4 use their own profile's controller layout.
 - Per-player controls: each profile sets its own keyboard keys and controller buttons (Settings → Controls), used in every game.
 - Neon Drive, an original 80s synthwave menu theme synthesized live, plus menu sound effects.
 - Settings to start SuperHeat when the computer turns on and to open it in full screen, for a console-like setup.
