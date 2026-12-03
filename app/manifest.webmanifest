@@ -1,0 +1,16 @@
+{
+  "name": "SuperHeat",
+  "short_name": "SuperHeat",
+  "description": "A console-style home screen for your retro game library. Plays NES, SNES, N64, DS, PS1, Game Boy, GBA, Genesis and Atari games with touch or a Bluetooth controller.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#061545",
+  "theme_color": "#061545",
+  "icons": [
+    { "src": "logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

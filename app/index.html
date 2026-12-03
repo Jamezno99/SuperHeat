@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061545">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SuperHeat">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>SuperHeat</title>
 <link rel="icon" href="logo-64.png">
 <link href="fonts/archivo.css" rel="stylesheet">
@@ -25,7 +32,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 #home{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
 #home>*{flex:none}
 #home.over{background:#061545f0;backdrop-filter:blur(18px)}
-.top{display:flex;align-items:center;gap:10px;padding:18px max(4vw,16px) 0}
+.top{display:flex;align-items:center;gap:10px;padding:max(18px,env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 0 max(4vw,16px,env(safe-area-inset-left))}
 .fn{display:flex;gap:10px;flex-wrap:wrap}
 .ico{width:48px;height:48px;border-radius:50%;border:0;background:var(--glass);display:grid;place-items:center;cursor:pointer;position:relative;transition:background .15s}
 .ico:hover,.ico:focus-visible{background:var(--glass2)}
@@ -84,7 +91,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 .hint kbd{font:800 12px Archivo,sans-serif;background:#fff2;border-radius:5px;padding:1px 7px}
 /* player */
 #player{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;background:#020a24}
-.pbar{display:flex;align-items:center;gap:12px;padding:8px max(2vw,12px);background:#061545;border-bottom:3px solid var(--orange)}
+.pbar{display:flex;align-items:center;gap:12px;padding:max(8px,env(safe-area-inset-top)) max(2vw,12px,env(safe-area-inset-right)) 8px max(2vw,12px,env(safe-area-inset-left));background:#061545;border-bottom:3px solid var(--orange)}
 .pbar img{width:34px;height:34px;border-radius:9px}
 .pbar .t{font-weight:800;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stagep{flex:1;display:grid;place-items:center;padding:10px;min-height:0}
@@ -209,7 +216,7 @@ body.nav #panel :focus{outline:3px solid var(--orange);outline-offset:3px}
 .prof input{width:100%;min-height:40px;border-radius:12px;border:2px solid var(--orange);background:#0008;padding:0 12px;font-size:16px;text-align:center}
 @media(max-width:700px){.profs{grid-template-columns:repeat(2,minmax(0,170px))}}
 #drop{position:fixed;inset:0;z-index:50;background:#ff5a1fcc;display:none;place-items:center;font-size:clamp(28px,5vw,56px);font-weight:900;pointer-events:none}
-@media(max-width:600px){.me span,.clock{display:none}.ico{width:44px;height:44px}.cap{font-size:16px}.slot{width:160px}}
+@media(max-width:600px){.clock{display:none}.ico{width:44px;height:44px}.cap{font-size:16px}.slot{width:160px}}
 #ask{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:#020a24b3;backdrop-filter:blur(10px);padding:20px;animation:fadeIn .25s ease both}
 #ask .box{background:#0f2370;border-radius:22px;padding:28px;width:min(440px,100%);box-shadow:0 30px 60px #000a,inset 0 0 0 2px #ffffff1f;animation:popIn .45s var(--spring) both}
 #ask h2{margin:0 0 6px;font-size:26px;font-weight:900;line-height:1.15;text-wrap:balance}
@@ -296,7 +303,23 @@ a.btn{text-decoration:none;color:#fff}
 .vol .btn{min-width:40px;padding:0}
 #toast{display:block!important;opacity:0;transform:translate(-50%,24px) scale(.96);transition:opacity .25s ease,transform .45s var(--spring);pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-#hints{transition:opacity .3s}
+#hints{transition:opacity .3s;bottom:max(14px,env(safe-area-inset-bottom))}
+body.padon .ejs_virtualGamepad_parent,body.dsmode .ejs_virtualGamepad_parent{display:none!important}
+.hs .k,.dsshell .k,.hs .dp,.dsshell .dp,.dsshell .cpad{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+@media (pointer:coarse){body:not(.padon) #hints{display:none}.ico .tip{display:none}}
+.info{padding-bottom:max(70px,calc(env(safe-area-inset-bottom) + 40px))}
+.stagep{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#panel{padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}
+@media (max-width:600px){
+ .top{gap:6px}.fn{gap:6px}.ico{width:40px;height:40px}.ico svg{width:20px;height:20px}
+ .me img{display:none}.chipme{padding-right:10px}.chipme span:last-child{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .ico{width:36px;height:36px}.ico svg{width:19px;height:19px}.fn{gap:5px}
+ .pill{min-height:46px;padding:4px 10px 4px 4px;gap:8px}.pill .ci{width:34px;height:34px}.pill .ci svg{width:20px;height:20px}
+ .rowwrap{padding-top:16px}#row{gap:10px}
+ .info h1{font-size:28px}.acts .btn{min-height:44px;padding:0 16px}
+ .pbar .t{font-size:14px}.pbar .btn.sm{padding:0 10px;font-size:13px}#saveNow{display:none}
+}
+@media (max-width:430px){.chipme span:last-child{display:none}.chipme{padding:3px}.chipme .av{width:34px;height:34px;font-size:15px}}
 .pill{transition:background .3s,color .3s,box-shadow .3s,opacity .3s,transform .18s var(--ease)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.pix{display:none}}
 </style>
@@ -460,7 +483,9 @@ function draw(anim){
 }
 function place(){
  const t=$('#row .tile.sel');if(!t)return;
- const r=$('#row');r.scrollTo({left:Math.max(0,t.offsetLeft-r.clientWidth*0.08),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ const r=$('#row'),idx=+t.dataset.i,prev=idx>0?r.querySelector(`.tile[data-i="${idx-1}"]`):null;
+ const lead=prev&&r.clientWidth<700?prev.offsetWidth*0.45:r.clientWidth*0.06;
+ r.scrollTo({left:Math.max(0,t.offsetLeft-r.offsetLeft-lead-parseFloat(getComputedStyle(r).paddingLeft)),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 function select(i){
  const n=shown().length;sel=Math.max(0,Math.min(n,i));
@@ -563,7 +588,7 @@ async function openPanel(kind){
   p.innerHTML=`<h2>PS1 BIOS <button class="btn sm" data-close>Close</button></h2><p>Optional. Most PlayStation games run without one, but a real BIOS file (for example scph5501.bin) improves compatibility.</p>
   <p style="color:#fff;font-weight:800">${b?'Installed: '+esc(b.name):'No BIOS installed'}</p><button class="btn go" data-bios>${b?'Replace BIOS':'Add BIOS file'}</button>`}
  else p.innerHTML=`<h2>Controls <button class="btn sm" data-close>Close</button></h2><p>Default keyboard layout. USB and Bluetooth controllers work too; remap anything from the gamepad icon on the game's toolbar.</p>
-  <ul class="keys"><li>D-pad<kbd>Arrow keys</kbd></li><li>A / Cross<kbd>X</kbd></li><li>B / Circle<kbd>Z</kbd></li><li>X / Triangle<kbd>S</kbd></li><li>Y / Square<kbd>A</kbd></li><li>Start<kbd>Enter</kbd></li><li>Select<kbd>V</kbd></li><li>L / R<kbd>Q / E</kbd></li></ul>
+  <ul class="keys"><li>D-pad<kbd>Arrow keys</kbd></li><li>A<kbd>Z</kbd></li><li>B<kbd>X</kbd></li><li>X<kbd>A</kbd></li><li>Y<kbd>S</kbd></li><li>Start<kbd>Enter</kbd></li><li>Select<kbd>V</kbd></li><li>L / R<kbd>Q / E</kbd></li></ul>
   <p><b>Home screen with a controller</b> (Xbox or PlayStation): D-pad or left stick moves, A / ✕ selects, B / ○ goes back, LB / RB or L1 / R1 switch console, X / □ adds games, Y / △ opens this help, Menu / Options starts the highlighted game.</p>
   <p><b>Home screen with a keyboard</b>: arrow keys move, Enter selects, Esc goes back, Q / E switch console, + adds games, ? opens help.</p>
   <p><b>Consoles</b>: ${SYS.filter(s=>!s.desk).map(s=>esc(s.full)).join(', ')} play right inside SuperHeat. ${DESK?'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 launch their desktop emulators: set them up under Desktop consoles.':'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 need the <a href="'+RELEASES+'">SuperHeat desktop app</a>.'}</p>
@@ -723,10 +748,11 @@ $('#meBtn').onclick=()=>showWho();
 
 /* ---- handheld shells ---- */
 const SHELL_KIND={nds:'ds',gb:'gb',gba:'gba',lynx:'lynx'};
-const HS_KEYS={ArrowUp:'ud',ArrowDown:'ud',ArrowLeft:'lr',ArrowRight:'lr',x:'a',z:'b',s:'x',a:'y',Enter:'start',v:'select',q:'l',e:'r'};
+const HS_KEYS={ArrowUp:'ud',ArrowDown:'ud',ArrowLeft:'lr',ArrowRight:'lr',z:'a',x:'b',a:'x',s:'y',Enter:'start',v:'select',q:'l',e:'r'};
 function shellKeys(sh){
  const held=new Set(),kk=e=>HS_KEYS[e.key.length===1?e.key.toLowerCase():e.key];
- const set=()=>sh.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('on',held.has(el.dataset.k)));
+ const set=()=>sh.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('on',held.has(el.dataset.k)||el.dataset.t==='1'));
+ sh._set=set;
  const kb=new Set();
  document.addEventListener('keydown',e=>{const k=kk(e);if(k){kb.add(k);held.add(k);set()}});
  document.addEventListener('keyup',e=>{const k=kk(e);if(k){kb.delete(k);held.delete(k);set()}});
@@ -734,12 +760,38 @@ function shellKeys(sh){
  (function pad(){
   const p=navigator.getGamepads?[...navigator.getGamepads()].find(Boolean):null;
   if(p){const b=i=>!!(p.buttons[i]&&p.buttons[i].pressed);held.clear();kb.forEach(k=>held.add(k));
-   [[0,'b'],[1,'a'],[2,'y'],[3,'x'],[4,'l'],[5,'r'],[8,'select'],[9,'start']].forEach(([i,k])=>{if(b(i))held.add(k)});
+   [[0,'a'],[1,'b'],[2,'x'],[3,'y'],[4,'l'],[5,'r'],[8,'select'],[9,'start']].forEach(([i,k])=>{if(b(i))held.add(k)});
    if(b(12)||b(13))held.add('ud');if(b(14)||b(15))held.add('lr');
    const ax=p.axes[0]||0,ay=p.axes[1]||0;if(knob)knob.style.transform=`translate(${ax*22}%,${ay*22}%)`;
    if(Math.hypot(ax,ay)>.3){held.add(knob?'cpad':Math.abs(ax)>Math.abs(ay)?'lr':'ud')}set()}
   requestAnimationFrame(pad);
  })();
+}
+/* the shell's drawn buttons work as touch (and mouse) controls */
+const RETRO={a:8,b:0,x:9,y:1,select:2,start:3,l:10,r:11};
+function sim(i,v){try{window.EJS_emulator.gameManager.simulateInput(0,i,v)}catch(e){}}
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+function shellTouch(sh){
+ const refresh=()=>sh._set&&sh._set();
+ sh.querySelectorAll('[data-k]').forEach(el=>{
+  const k=el.dataset.k;if(!(k in RETRO))return;
+  el.style.touchAction='none';el.style.cursor='pointer';
+  el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}sim(RETRO[k],1);el.dataset.t='1';refresh();buzz()});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,()=>{if(el.dataset.t!=='1')return;sim(RETRO[k],0);el.dataset.t='';refresh()}));
+ });
+ sh.querySelectorAll('.dp,.cpad').forEach(pad=>{
+  pad.style.touchAction='none';pad.style.cursor='pointer';let last='';
+  const parts=pad.classList.contains('dp')?[pad.querySelector('.v'),pad.querySelector('.h')]:[pad];
+  const knob=pad.querySelector('.cpad i')||(pad.classList.contains('cpad')?pad.querySelector('i'):null);
+  const apply=(d,x=0,y=0)=>{const key=d.join();if(key===last)return;last=key;[4,5,6,7].forEach(i=>sim(i,d.includes(i)?1:0));
+   if(parts[1]){parts[0].dataset.t=d.some(i=>i<6)?'1':'';parts[1].dataset.t=d.some(i=>i>5)?'1':''}else parts[0].dataset.t=d.length?'1':'';
+   if(knob)knob.style.transform=`translate(${x*44}%,${y*44}%)`;refresh()};
+  const calc=e=>{const r=pad.getBoundingClientRect(),x=Math.max(-.5,Math.min(.5,(e.clientX-r.left)/r.width-.5)),y=Math.max(-.5,Math.min(.5,(e.clientY-r.top)/r.height-.5)),d=[],t=.13;
+   if(y<-t)d.push(4);if(y>t)d.push(5);if(x<-t)d.push(6);if(x>t)d.push(7);return[d,x,y]};
+  pad.addEventListener('pointerdown',e=>{e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch(x){}apply(...calc(e));buzz()});
+  pad.addEventListener('pointermove',e=>{if(pad.hasPointerCapture&&pad.hasPointerCapture(e.pointerId))apply(...calc(e))});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>pad.addEventListener(t,()=>apply([],0,0)));
+ });
 }
 function buildHandheld(kind){
  if($('.hs'))return;
@@ -749,7 +801,7 @@ function buildHandheld(kind){
  <span class="brand">SUPER<b>HEAT</b></span><span class="spk"></span>
  <span class="k dp"><i class="v" data-k="ud"></i><i class="h" data-k="lr"></i></span>${ab}
  <span class="k pl ksel" data-k="select"></span><span class="k pl kst" data-k="start"></span><div class="slot"></div>`;
- sh.querySelector('.slot').appendChild($('#screen'));$('.stagep').appendChild(sh);document.body.classList.add('dsmode');shellKeys(sh);
+ sh.querySelector('.slot').appendChild($('#screen'));$('.stagep').appendChild(sh);document.body.classList.add('dsmode');shellKeys(sh);shellTouch(sh);
 }
 
 /* ---- dual-screen handheld shell for DS games ---- */
@@ -766,7 +818,7 @@ function buildDS(){
  <span class="k pill2 ksel" data-k="select"></span><span class="k pill2 kst" data-k="start"></span><span class="pwr"></span>
  <div class="slot"></div>`;
  sh.querySelector('.slot').appendChild($('#screen'));$('.stagep').appendChild(sh);document.body.classList.add('dsmode');
- shellKeys(sh);
+ shellKeys(sh);shellTouch(sh);
 }
 
 /* ---- play ---- */
@@ -880,8 +932,8 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('mousedown',()=>document.body.classList.remove('nav'));
 const held={},rep={};
-window.addEventListener('gamepadconnected',e=>{padKind=kindOf(e.gamepad.id);hints();toast((padKind==='ps'?'PlayStation':'Xbox')+' controller connected')});
-window.addEventListener('gamepaddisconnected',()=>{padKind='kb';hints()});
+window.addEventListener('gamepadconnected',e=>{document.body.classList.add('padon');padKind=kindOf(e.gamepad.id);hints();toast((padKind==='ps'?'PlayStation':'Xbox')+' controller connected')});
+window.addEventListener('gamepaddisconnected',()=>{const any=navigator.getGamepads&&[...navigator.getGamepads()].some(Boolean);if(!any)document.body.classList.remove('padon');padKind='kb';hints()});
 (function poll(){
  const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];
  const now=performance.now();
@@ -991,6 +1043,7 @@ function settingsPanel(p){
  ${vol('svol',cfg.svol,'Effects volume')}
  <h3 class="sh">Startup</h3>
  ${DESK?tg('autostart',sys2.autostart,'Start SuperHeat when the computer turns on')+tg('fullscreen',sys2.fullscreen,'Open in full screen','F11 switches any time'):'<p class="small">Startup options are in the SuperHeat desktop app.</p>'}
+ ${DESK?'':`<h3 class="sh">Install</h3>${installUI()}`}
  <h3 class="sh">Backup</h3>
  ${DESK?`<p class="small">One file holding every game in your library, all four profiles, every save (save slots and in-game saves), cover art and settings. PS2, GameCube, Wii, 3DS and Xbox games stay where they are on your disk; the backup remembers their locations.</p><div class="acts"><button class="btn go" data-exp>Export everything</button><button class="btn" data-imp>Import a backup</button></div>`:'<p class="small">Export and import are in the SuperHeat desktop app.</p>'}
  ${DESK?'<h3 class="sh">SuperHeat</h3><div class="acts"><button class="btn warn" data-quit>Quit SuperHeat</button></div>':''}`;
@@ -1013,6 +1066,19 @@ async function settingsAction(e){
  if(e.target.closest('[data-imp]'))importAll();
  if(e.target.closest('[data-quit]')){snd('off');setTimeout(()=>window.superheat.quit(),400)}
 }
+
+/* install as an app on phones, tablets and computers (web version) */
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+const standalone=()=>matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone;
+function installUI(){
+ if(standalone())return '<p class="small">SuperHeat is installed on this device.</p>';
+ if(installEvt)return '<p class="small">Add SuperHeat to this device: it gets its own icon, opens full screen and works offline.</p><div class="acts"><button class="btn go" data-install>Install SuperHeat</button></div>';
+ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return '<p class="small">To install on iPhone or iPad: open this page in Safari, tap the Share button, then <b>Add to Home Screen</b>.</p>';
+ return '<p class="small">To install, open your browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>';
+}
+document.addEventListener('click',async e=>{if(e.target.closest('[data-install]')&&installEvt){installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;if($('#panel').classList.contains('open'))reopenSettings()}});
+if(!DESK&&'serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 
 /* in-game saves live in the emulator's own store */
 function idbfs(){return new Promise(res=>{try{const r=indexedDB.open('/data/saves',21);

@@ -20,6 +20,20 @@ SuperHeat is not code-signed yet, so the first launch needs one extra step:
 - **Mac:** open the `.dmg` and drag SuperHeat into Applications. The first time, right-click SuperHeat and choose **Open**. If macOS says the app "is damaged", open Terminal and run `xattr -cr /Applications/SuperHeat.app`, then open it again.
 - **Linux (AppImage):** right-click the file, then Properties, then allow it to run as a program (or run `chmod +x SuperHeat-*.AppImage`).
 
+## Phones and tablets
+
+SuperHeat also runs on iPhone, iPad and Android phones and tablets as an installable app, with touch controls or a Bluetooth controller.
+
+1. Open **https://YOUR-USERNAME.github.io/SuperHeat/** on the device (Safari on iPhone and iPad, Chrome on Android).
+2. Install it: on iPhone or iPad, tap **Share**, then **Add to Home Screen**. On Android, tap **Install** (or the menu, then **Add to Home screen**).
+3. Open SuperHeat from its new icon. It runs full screen and works offline after the first visit.
+
+**Controllers:** pair an Xbox, PlayStation or other Bluetooth controller in the device's Bluetooth settings, then press any button in SuperHeat. The on-screen touch controls hide while a controller is connected.
+
+**Touch:** Game Boy, Game Boy Advance, Lynx and DS games appear inside a handheld shell whose buttons and D-pad work as touch controls. DS games also accept taps on the bottom screen. Other consoles show on-screen touch controls.
+
+PS2, GameCube, Wii, 3DS, Xbox and Xbox 360 need the desktop app. Games and saves are stored on each device, so use **Settings → Export** in the desktop app if you want a backup.
+
 ## What it plays
 
 **Built in:** NES, SNES, Nintendo 64, Nintendo DS, PlayStation, Game Boy and Game Boy Color, Game Boy Advance, Sega Genesis / Mega Drive, and Atari 2600, 5200, 7800, Lynx and Jaguar.
@@ -56,6 +70,14 @@ npm install
 npm start          # run SuperHeat
 npm run dist       # build installers into dist/
 ```
+
+## Turning on the phone and tablet version (one time)
+
+1. On GitHub, open the repo's **Settings**, then **Pages**.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Open **Actions**, then **Publish mobile and web version**, then **Run workflow**. A couple of minutes later SuperHeat is live at `https://YOUR-USERNAME.github.io/SuperHeat/`, and it updates by itself every time you push.
+
+The repository must be public for free GitHub Pages hosting.
 
 ## Publishing a new release
 

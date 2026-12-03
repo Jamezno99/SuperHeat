@@ -38,9 +38,7 @@ class EmulatorJS {
             "vic20": ["vice_xvic"],
             "dos": ["dosbox_pure"]
         };
-        if (this.isSafari && this.isMobile) {
-            rv.n64 = rv.n64.reverse();
-        }
+        // SuperHeat ships only mupen64plus_next, so iPhone and iPad keep it as well.
         return rv;
     }
     requiresThreads(core) {
