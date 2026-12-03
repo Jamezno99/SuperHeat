@@ -373,6 +373,14 @@ a.btn{text-decoration:none;color:#fff}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #hints{transition:opacity .3s;bottom:max(14px,env(safe-area-inset-bottom))}
 body.padon .ejs_virtualGamepad_parent,body.dsmode .ejs_virtualGamepad_parent{display:none!important}
+/* phones held upright: game on top, touch controls in their own area underneath */
+@media (pointer:coarse) and (orientation:portrait){
+ body:not(.dsmode):not(.padon) .stagep{padding:0;align-items:stretch}
+ body:not(.dsmode):not(.padon) #screen{width:100%;height:100%;aspect-ratio:auto;border-radius:0;background:transparent}
+ body:not(.dsmode):not(.padon) #game .ejs_canvas{position:absolute;top:0;left:0;width:100%!important;height:min(75vw,calc(100% - 380px))!important;background:#000}
+ body:not(.dsmode):not(.padon) #game .ejs_virtualGamepad_parent{bottom:calc(64px + env(safe-area-inset-bottom))}
+ body:not(.dsmode):not(.padon) #game,body:not(.dsmode):not(.padon) #game .ejs_parent,body:not(.dsmode):not(.padon) #game .ejs_canvas_parent{background:transparent!important}
+}
 .hs .k,.dsshell .k,.hs .dp,.dsshell .dp,.dsshell .cpad{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 @media (pointer:coarse){body:not(.padon) #hints{display:none}.ico .tip{display:none}}
 .info{padding-bottom:max(70px,calc(env(safe-area-inset-bottom) + 40px))}
