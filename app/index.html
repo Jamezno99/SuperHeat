@@ -167,7 +167,11 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 .hs .pl{border-radius:9cqmin;background:#0a1f5c;box-shadow:inset 0 .3cqmin 0 #ffffff22;transform:rotate(-24deg)}
 .hs.gb .pl{width:13%;height:2.6%;top:83%}.hs.gb .ksel{left:30%}.hs.gb .kst{left:50%}
 .hs.gba .pl{width:5.5%;height:3.6%;transform:none}.hs.gba .ksel{left:9%;top:72%}.hs.gba .kst{left:9%;top:81%}
-.hs.lynx .pl{width:5%;height:4%;transform:none;background:#0a1336}.hs.lynx .ksel{left:40%;top:88.5%}.hs.lynx .kst{left:55%;top:88.5%}
+.hs.lynx .pl{width:5%;height:4%;transform:none;background:#0a1336}.hs.lynx .ko1{left:36%;top:86%}.hs.lynx .kst{left:47.5%;top:86%}.hs.lynx .ko2{left:59%;top:86%}
+.hs [data-lb]::after,.dsshell [data-lb]::after{content:attr(data-lb);position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:.35em;font:800 1.5cqmin Archivo,sans-serif;letter-spacing:.08em;color:#ffffffb0;white-space:nowrap;pointer-events:none}
+.dsshell [data-lb]::after{font-size:.95cqw}
+.hs .sd.on{transform:translateY(8%);filter:brightness(1.3)}
+.hs .sd::before{content:'';position:absolute;left:-15%;right:-15%;top:-120%;bottom:0}
 .hs .sd{position:absolute;top:-3.5%;height:9%;width:21%;background:linear-gradient(180deg,#ff9a66,#d63c05);z-index:-1}
 .hs.gba .sd{background:linear-gradient(180deg,#3f7bff,#0d2f8f)}
 .hs .sdl{left:4%;border-radius:4cqh 2cqh 0 0}.hs .sdr{right:4%;border-radius:2cqh 4cqh 0 0}
@@ -942,49 +946,64 @@ $('#meBtn').onclick=()=>showWho();
 /* ---- handheld shells ---- */
 const SHELL_KIND={nds:'ds',gb:'gb',gba:'gba',lynx:'lynx'};
 const HS_KEYS={ArrowUp:'ud',ArrowDown:'ud',ArrowLeft:'lr',ArrowRight:'lr',z:'a',x:'b',a:'x',s:'y',Enter:'start',v:'select',q:'l',e:'r'};
+// controller button index -> shell role (rebuilt from the player's controller layout)
+const HS_PAD={0:'a',1:'b',2:'x',3:'y',4:'l',5:'r',8:'select',9:'start',12:'ud',13:'ud',14:'lr',15:'lr'};
+let curShell=null;const hsHeld=new Set();
+const hsKey=e=>HS_KEYS[e.key.length===1?e.key.toLowerCase():e.key];
+function hsSet(){const sh=curShell;if(!sh)return;sh.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('on',hsHeld.has(el.dataset.k)||el.dataset.t==='1'||el.dataset.p==='1'))}
+document.addEventListener('keydown',e=>{const k=curShell&&hsKey(e);if(k){hsHeld.add('kb:'+k);hsHeld.add(k);hsSet()}});
+document.addEventListener('keyup',e=>{const k=curShell&&hsKey(e);if(k){hsHeld.delete('kb:'+k);if(![...hsHeld].some(h=>h==='kb:'+k))hsHeld.delete(k);hsSet()}});
 function shellKeys(sh){
- const held=new Set(),kk=e=>HS_KEYS[e.key.length===1?e.key.toLowerCase():e.key];
- const set=()=>sh.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('on',held.has(el.dataset.k)||el.dataset.t==='1'));
- sh._set=set;
- const kb=new Set();
- document.addEventListener('keydown',e=>{const k=kk(e);if(k){kb.add(k);held.add(k);set()}});
- document.addEventListener('keyup',e=>{const k=kk(e);if(k){kb.delete(k);held.delete(k);set()}});
+ curShell=sh;sh._set=hsSet;hsHeld.clear();
  const knob=sh.querySelector('.cpad i');
  (function pad(){
+  if(curShell!==sh||!sh.isConnected)return;
   const p=navigator.getGamepads?[...navigator.getGamepads()].find(Boolean):null;
-  if(p){const b=i=>!!(p.buttons[i]&&p.buttons[i].pressed);held.clear();kb.forEach(k=>held.add(k));
-   [[0,'a'],[1,'b'],[2,'x'],[3,'y'],[4,'l'],[5,'r'],[8,'select'],[9,'start']].forEach(([i,k])=>{if(b(i))held.add(k)});
-   if(b(12)||b(13))held.add('ud');if(b(14)||b(15))held.add('lr');
-   const ax=p.axes[0]||0,ay=p.axes[1]||0;if(knob)knob.style.transform=`translate(${ax*22}%,${ay*22}%)`;
-   if(Math.hypot(ax,ay)>.3){held.add(knob?'cpad':Math.abs(ax)>Math.abs(ay)?'lr':'ud')}set()}
+  if(p){const kb=[...hsHeld].filter(h=>h.startsWith('kb:'));hsHeld.clear();kb.forEach(h=>{hsHeld.add(h);hsHeld.add(h.slice(3))});
+   p.buttons.forEach((b,i)=>{if(b&&b.pressed&&HS_PAD[i])hsHeld.add(HS_PAD[i])});
+   const ax=p.axes[0]||0,ay=p.axes[1]||0;if(knob&&!knob.dataset.touch)knob.style.transform=`translate(${ax*22}%,${ay*22}%)`;
+   if(Math.hypot(ax,ay)>.3){hsHeld.add(knob?'cpad':Math.abs(ax)>Math.abs(ay)?'lr':'ud')}hsSet()}
   requestAnimationFrame(pad);
  })();
 }
-/* the shell's drawn buttons work as touch (and mouse) controls */
+/* the shell's drawn buttons work as touch (and mouse) controls.
+   A touch goes to the nearest button, so small buttons on phones are easy to hit. */
 const RETRO={a:8,b:0,x:9,y:1,select:2,start:3,l:10,r:11};
 function sim(i,v){try{window.EJS_emulator.gameManager.simulateInput(0,i,v)}catch(e){}}
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
 function shellTouch(sh){
- const refresh=()=>sh._set&&sh._set();
- sh.querySelectorAll('[data-k]').forEach(el=>{
-  const k=el.dataset.k;if(!(k in RETRO))return;
-  el.style.touchAction='none';el.style.cursor='pointer';
-  el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}sim(RETRO[k],1);el.dataset.t='1';refresh();buzz()});
-  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,()=>{if(el.dataset.t!=='1')return;sim(RETRO[k],0);el.dataset.t='';refresh()}));
+ const ctls=[];
+ sh.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;if(k in RETRO)ctls.push({el,btn:RETRO[k]})});
+ sh.querySelectorAll('.dp,.cpad').forEach(el=>ctls.push({el,pad:true}));
+ const ptrs=new Map();
+ const near=(x,y)=>{let best=null,bd=1e9;for(const c of ctls){const r=c.el.getBoundingClientRect();if(!r.width)continue;
+   const dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom),d=Math.hypot(dx,dy);
+   const reach=Math.max(30,Math.min(r.width,r.height)*.6);if(d<=reach&&d<bd){bd=d;best=c}}return best};
+ const dirs=()=>{const on=new Set();ptrs.forEach(s=>s.c.pad&&s.d.forEach(i=>on.add(i)));return on};
+ let lastDirs='';
+ const sendDirs=()=>{const on=dirs(),key=[...on].sort().join();if(key===lastDirs)return;const was=new Set(lastDirs?lastDirs.split(',').map(Number):[]);lastDirs=key;
+  [4,5,6,7].forEach(i=>{if(on.has(i)!==was.has(i))sim(i,on.has(i)?1:0)})};
+ const padDir=(c,x,y)=>{const r=c.el.getBoundingClientRect(),fx=Math.max(-.5,Math.min(.5,(x-r.left)/r.width-.5)),fy=Math.max(-.5,Math.min(.5,(y-r.top)/r.height-.5)),d=[],t=.13;
+  if(fy<-t)d.push(4);if(fy>t)d.push(5);if(fx<-t)d.push(6);if(fx>t)d.push(7);return{d,fx,fy}};
+ const drawPad=c=>{let d=[],fx=0,fy=0;ptrs.forEach(s=>{if(s.c===c){d=s.d;fx=s.fx;fy=s.fy}});
+  const v=c.el.querySelector('.v'),h=c.el.querySelector('.h'),knob=c.el.classList.contains('cpad')?c.el.querySelector('i'):null;
+  if(v&&h){v.dataset.p=d.some(i=>i<6)?'1':'';h.dataset.p=d.some(i=>i>5)?'1':''}
+  else{c.el.dataset.p=d.length?'1':'';if(knob){knob.dataset.touch=d.length?'1':'';knob.style.transform=`translate(${fx*44}%,${fy*44}%)`}}};
+ const press=c=>{c.el.dataset.p='1';sim(c.btn,1)};
+ const release=c=>{let still=false;ptrs.forEach(s=>{if(s.c===c)still=true});if(!still){c.el.dataset.p='';sim(c.btn,0)}};
+ sh.style.touchAction='none';
+ sh.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.slot'))return;          // touches on the game screen go to the game (DS touch screen)
+  const c=near(e.clientX,e.clientY);if(!c)return;
+  e.preventDefault();try{sh.setPointerCapture(e.pointerId)}catch(x){}
+  if(c.pad){const s={c,...padDir(c,e.clientX,e.clientY)};ptrs.set(e.pointerId,s);drawPad(c);sendDirs()}
+  else{ptrs.set(e.pointerId,{c});press(c)}
+  hsSet();buzz();
  });
- sh.querySelectorAll('.dp,.cpad').forEach(pad=>{
-  pad.style.touchAction='none';pad.style.cursor='pointer';let last='';
-  const parts=pad.classList.contains('dp')?[pad.querySelector('.v'),pad.querySelector('.h')]:[pad];
-  const knob=pad.querySelector('.cpad i')||(pad.classList.contains('cpad')?pad.querySelector('i'):null);
-  const apply=(d,x=0,y=0)=>{const key=d.join();if(key===last)return;last=key;[4,5,6,7].forEach(i=>sim(i,d.includes(i)?1:0));
-   if(parts[1]){parts[0].dataset.t=d.some(i=>i<6)?'1':'';parts[1].dataset.t=d.some(i=>i>5)?'1':''}else parts[0].dataset.t=d.length?'1':'';
-   if(knob)knob.style.transform=`translate(${x*44}%,${y*44}%)`;refresh()};
-  const calc=e=>{const r=pad.getBoundingClientRect(),x=Math.max(-.5,Math.min(.5,(e.clientX-r.left)/r.width-.5)),y=Math.max(-.5,Math.min(.5,(e.clientY-r.top)/r.height-.5)),d=[],t=.13;
-   if(y<-t)d.push(4);if(y>t)d.push(5);if(x<-t)d.push(6);if(x>t)d.push(7);return[d,x,y]};
-  pad.addEventListener('pointerdown',e=>{e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch(x){}apply(...calc(e));buzz()});
-  pad.addEventListener('pointermove',e=>{if(pad.hasPointerCapture&&pad.hasPointerCapture(e.pointerId))apply(...calc(e))});
-  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>pad.addEventListener(t,()=>apply([],0,0)));
- });
+ sh.addEventListener('pointermove',e=>{const s=ptrs.get(e.pointerId);if(!s||!s.c.pad)return;Object.assign(s,padDir(s.c,e.clientX,e.clientY));drawPad(s.c);sendDirs();hsSet()});
+ const up=e=>{const s=ptrs.get(e.pointerId);if(!s)return;ptrs.delete(e.pointerId);if(s.c.pad){drawPad(s.c);sendDirs()}else release(s.c);hsSet()};
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>sh.addEventListener(t,up));
+ sh.addEventListener('contextmenu',e=>e.preventDefault());
 }
 function buildHandheld(kind){
  if($('.hs'))return;
@@ -993,7 +1012,7 @@ function buildHandheld(kind){
  sh.innerHTML=`${kind==='gba'?'<span class="k sd sdl" data-k="l"></span><span class="k sd sdr" data-k="r"></span>':''}<div class="body"></div><div class="bez"></div><span class="led"></span>
  <span class="brand">SUPER<b>HEAT</b></span><span class="spk"></span>
  <span class="k dp"><i class="v" data-k="ud"></i><i class="h" data-k="lr"></i></span>${ab}
- <span class="k pl ksel" data-k="select"></span><span class="k pl kst" data-k="start"></span><div class="slot"></div>`;
+ ${kind==='lynx'?'<span class="k pl ko1" data-k="l" data-lb="OPT 1"></span><span class="k pl kst" data-k="start" data-lb="PAUSE"></span><span class="k pl ko2" data-k="r" data-lb="OPT 2"></span>':'<span class="k pl ksel" data-k="select" data-lb="SELECT"></span><span class="k pl kst" data-k="start" data-lb="START"></span>'}<div class="slot"></div>`;
  sh.querySelector('.slot').appendChild($('#screen'));$('.stagep').appendChild(sh);document.body.classList.add('dsmode');shellKeys(sh);shellTouch(sh);
 }
 
@@ -1008,7 +1027,7 @@ function buildDS(){
  <span class="k cpad" data-k="cpad"><i></i></span>
  <span class="k dp"><i class="v" data-k="ud"></i><i class="h" data-k="lr"></i></span>
  <span class="k fb fx" data-k="x">X</span><span class="k fb fa" data-k="a">A</span><span class="k fb fb2" data-k="b">B</span><span class="k fb fy" data-k="y">Y</span>
- <span class="k pill2 ksel" data-k="select"></span><span class="k pill2 kst" data-k="start"></span><span class="pwr"></span>
+ <span class="k pill2 ksel" data-k="select" data-lb="SELECT"></span><span class="k pill2 kst" data-k="start" data-lb="START"></span><span class="pwr"></span>
  <div class="slot"></div>`;
  sh.querySelector('.slot').appendChild($('#screen'));$('.stagep').appendChild(sh);document.body.classList.add('dsmode');
  shellKeys(sh);shellTouch(sh);
@@ -1239,7 +1258,9 @@ const NAME2KEY={'up arrow':'ArrowUp','down arrow':'ArrowDown','left arrow':'Arro
 function applyShellKeys(){
  if(!ctlMap)return;const pick={4:'ud',5:'ud',6:'lr',7:'lr',8:'a',0:'b',9:'x',1:'y',3:'start',2:'select',10:'l',11:'r'};
  for(const k in HS_KEYS)delete HS_KEYS[k];
- for(const [i,role] of Object.entries(pick)){const n=(ctlMap[i]||{}).value;if(!n)continue;HS_KEYS[NAME2KEY[n]||(n.length===1?n:n)]=role}
+ for(const [i,role] of Object.entries(pick)){const n=(ctlMap[i]||{}).value;if(!n)continue;HS_KEYS[NAME2KEY[n]||n]=role}
+ for(const k in HS_PAD)delete HS_PAD[k];
+ for(const [i,role] of Object.entries(pick)){const b=PAD_BTN.indexOf((ctlMap[i]||{}).value2);if(b>=0)HS_PAD[b]=role}
 }
 // the emulator stores controls per game: make every game use this player's layout
 function ctlForGame(storeKey,others){

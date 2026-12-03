@@ -1,6 +1,6 @@
 /* SuperHeat offline support: the app itself is cached on first visit, and each
    emulator core is cached the first time a game for that console is played. */
-const CACHE = 'superheat-v1.1.0';
+const CACHE = 'superheat-v1.1.1';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'logo-64.png', 'logo-192.png', 'logo-384.png', 'logo-512.png',
   'fonts/archivo.css', 'fonts/archivo-400.woff2', 'fonts/archivo-500.woff2', 'fonts/archivo-700.woff2', 'fonts/archivo-800.woff2', 'fonts/archivo-900.woff2',
