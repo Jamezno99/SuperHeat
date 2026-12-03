@@ -32,12 +32,12 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 #home{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
 #home>*{flex:none}
 #home.over{background:#061545f0;backdrop-filter:blur(18px)}
-.top{display:flex;align-items:center;gap:10px;padding:max(18px,env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 0 max(4vw,16px,env(safe-area-inset-left))}
+.top{position:relative;z-index:8;display:flex;align-items:center;gap:10px;padding:max(18px,env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 0 max(4vw,16px,env(safe-area-inset-left))}
 .fn{display:flex;gap:10px;flex-wrap:wrap}
 .ico{width:48px;height:48px;border-radius:50%;border:0;background:var(--glass);display:grid;place-items:center;cursor:pointer;position:relative;transition:background .15s}
 .ico:hover,.ico:focus-visible{background:var(--glass2)}
 .ico svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ico .tip{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:#000c;border-radius:8px;padding:3px 10px;font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:3}
+.ico .tip{z-index:20;position:absolute;top:56px;left:50%;transform:translateX(-50%);background:#000c;border-radius:8px;padding:3px 10px;font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:3}
 .ico:hover .tip,.ico:focus-visible .tip{opacity:1}
 .top .sp{flex:1}
 .me{display:flex;align-items:center;gap:12px;font-weight:800}
@@ -203,6 +203,14 @@ svg.sp{image-rendering:pixelated;overflow:visible}
 .pill:hover .ci svg{animation:spBump .35s steps(4)}
 .pill.tap .ci svg{animation:spCoin .5s steps(8)}
 .ico:focus-visible svg{animation:spBump .35s steps(4)}
+/* ---- controls editor ---- */
+.cr{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;margin:5px 0}
+.cr>span{font-size:14px;font-weight:700}
+.cr.ch>span{font-size:12px;color:var(--soft);font-weight:800;letter-spacing:.04em}
+.cb{min-height:40px;border:0;border-radius:10px;background:var(--glass);color:#fff;font:700 13px Archivo,sans-serif;cursor:pointer;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb:hover{background:var(--glass2)}
+.cb.cap{background:var(--orange);animation:spBlink2 .8s steps(2) infinite}
+@keyframes spBlink2{50%{background:#d63c05}}
 /* ---- admin PIN pad and lock ---- */
 #pin{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#020a24c4;backdrop-filter:blur(12px);padding:20px;animation:fadeIn .25s ease both}
 #pin .box{background:#0f2370;border-radius:22px;padding:24px 24px 18px;width:min(340px,100%);text-align:center;box-shadow:0 30px 60px #000a,inset 0 0 0 2px #ffffff1f;animation:popIn .4s var(--spring) both}
@@ -663,14 +671,16 @@ document.addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#drop').style
 
 /* ---- side panel ---- */
 async function openPanel(kind){
- const p=$('#panel');p.classList.remove('still');snd('open');
+ const p=$('#panel');p.classList.remove('still');snd('open');ctlCap=null;
+ if(kind==='controls'){if(!ctlMap)await loadControls();controlsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='settings'){settingsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='desk'){await deskPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='bios'){const b=await G.get('__bios');
   p.innerHTML=`<h2>PS1 BIOS <button class="btn sm" data-close>Close</button></h2><p>Optional. Most PlayStation games run without one, but a real BIOS file (for example scph5501.bin) improves compatibility.</p>
   <p style="color:#fff;font-weight:800">${b?'Installed: '+esc(b.name):'No BIOS installed'}</p><button class="btn go" data-bios>${b?'Replace BIOS':'Add BIOS file'}</button>`}
- else p.innerHTML=`<h2>Controls <button class="btn sm" data-close>Close</button></h2><p>Default keyboard layout. USB and Bluetooth controllers work too; remap anything from the gamepad icon on the game's toolbar.</p>
-  <ul class="keys"><li>D-pad<kbd>Arrow keys</kbd></li><li>A<kbd>Z</kbd></li><li>B<kbd>X</kbd></li><li>X<kbd>A</kbd></li><li>Y<kbd>S</kbd></li><li>Start<kbd>Enter</kbd></li><li>Select<kbd>V</kbd></li><li>L / R<kbd>Q / E</kbd></li></ul>
+ else p.innerHTML=`<h2>Controls <button class="btn sm" data-close>Close</button></h2><p>${esc(prof().name)}'s keys in games. USB and Bluetooth controllers work too.</p>
+  <ul class="keys">${[[4,'Up'],[5,'Down'],[6,'Left'],[7,'Right'],[8,'A'],[0,'B'],[9,'X'],[1,'Y'],[3,'Start'],[2,'Select'],[10,'L'],[11,'R']].map(([i,l])=>`<li>${l}<kbd>${esc(keyLabel((ctlMap||CTL_DEFAULT)[i].value))}</kbd></li>`).join('')}</ul>
+  <div class="acts" style="margin:12px 0"><button class="btn go" data-open-ctl>Change controls</button></div>
   <p><b>Home screen with a controller</b> (Xbox or PlayStation): D-pad or left stick moves, A / ✕ selects, B / ○ goes back, LB / RB or L1 / R1 switch console, X / □ adds games, Y / △ opens this help, Menu / Options starts the highlighted game.</p>
   <p><b>Home screen with a keyboard</b>: arrow keys move, Enter selects, Esc goes back, Q / E switch console, + adds games, ? opens help.</p>
   <p><b>Consoles</b>: ${SYS.filter(s=>!s.desk).map(s=>esc(s.full)).join(', ')} play right inside SuperHeat. ${DESK?'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 launch their desktop emulators: set them up under Desktop consoles.':'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 need the <a href="'+RELEASES+'">SuperHeat desktop app</a>.'}</p>
@@ -681,7 +691,7 @@ async function openPanel(kind){
  [...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();
 }
 const closePanel=()=>{$('#panel').classList.remove('open');$('#panel').setAttribute('aria-hidden','true');hints()};
-$('#panel').addEventListener('click',e=>{deskAction(e);settingsAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
+$('#panel').addEventListener('click',e=>{deskAction(e);settingsAction(e);controlsAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
 $('#fBios').onclick=()=>openPanel('bios');$('#fSet').onclick=()=>openPanel('settings');$('#fDesk').onclick=()=>openPanel('desk');$('#fHelp').onclick=()=>openPanel('help');
 
 /* ---- saves ---- */
@@ -904,7 +914,7 @@ const whoUp=()=>!$('#who').hidden;
 async function choose(id){
  snd('profile');
  if(started&&id!==pid){flush();await saveNow(true);try{sessionStorage.setItem('sh-profile',String(id))}catch(e){}M.put('lastProfile',id);setTimeout(()=>location.reload(),400);return}
- pid=id;M.put('lastProfile',id);try{sessionStorage.setItem('sh-profile',String(id))}catch(e){}
+ pid=id;loadControls();M.put('lastProfile',id);try{sessionStorage.setItem('sh-profile',String(id))}catch(e){}
  const c=$(`.pcard[data-p="${id}"]`);c&&c.classList.add('go');$('#who').classList.add('leaving');
  drawMe();drawLock();sel=shown().length?1:0;
  setTimeout(()=>{$('#who').hidden=true;$('#who').classList.remove('leaving');draw(true);replay($('#home'),'enter');place();toast('Welcome, '+prof().name);focusEl($('#row .tile.sel'))},480);
@@ -995,7 +1005,7 @@ function buildDS(){
 }
 
 /* ---- play ---- */
-const flush=()=>{try{window.EJS_emulator.gameManager.saveSaveFiles()}catch(e){}};
+const flush=()=>{pullControls();try{window.EJS_emulator.gameManager.saveSaveFiles()}catch(e){}};
 function showHome(on){
  const h=$('#home');clearTimeout(showHome.t);
  document.body.classList.toggle('ingame',!on&&started);
@@ -1017,7 +1027,10 @@ async function startGame(key,slot){
  snd('start');A.stop(0.4);started=true;current=key;pendingSlot=slot;g.lastBy=Object.assign({},g.lastBy,{[pid]:Date.now()});if(pid===1)g.last=Date.now();G.put(g).catch(()=>{});
  $('#ptitle').textContent=title(g.name)+'  ·  '+sysOf(g.sys).full;
  $('#player').hidden=false;showHome(false);closePanel();
+ await loadControls();
+ const gname=title(g.name)+' ['+g.sys+']'+(pid>1?' P'+pid:'');
  Object.assign(window,{
+  EJS_defaultControls:ctlForGame('ejs-'+key+'-'+g.sys+'-'+gname+'-settings'),
   EJS_player:'#game',EJS_core:g.sys,EJS_gameName:title(g.name)+' ['+g.sys+']'+(pid>1?' P'+pid:''),EJS_gameID:key,
   EJS_gameUrl:new File([g.blob],g.name),EJS_pathtodata:'data/',EJS_DEBUG_XX:true,EJS_CacheLimit:1,
   EJS_startOnLoaded:true,EJS_color:'#ff5a1f',EJS_backgroundColor:'#020a24',EJS_language:'en-US',EJS_disableAutoLang:false,
@@ -1124,6 +1137,7 @@ window.addEventListener('gamepaddisconnected',()=>{const any=navigator.getGamepa
   const ax=p.axes[0]||0,ay=p.axes[1]||0;
   const dirs={left:b(14)||ax<-.55,right:b(15)||ax>.55,up:b(12)||ay<-.55,down:b(13)||ay>.55};
   if(bootUp()){if(p.buttons.some((x,i)=>x.pressed&&!held[id+':'+i]))bootDone&&bootDone();p.buttons.forEach((x,i)=>held[id+':'+i]=x.pressed);continue}
+  if(ctlCap){p.buttons.forEach((x,i)=>held[id+':'+i]=x.pressed);continue}
   const e={a:edge(0),b:edge(1),x:edge(2),y:edge(3),lb:edge(4),rb:edge(5),sel:edge(8),st:edge(9),home:edge(16)};
   if(!homeUp()){
    if(started&&(e.home||(b(8)&&b(9)&&(e.sel||e.st))))openHome();
@@ -1198,6 +1212,79 @@ function runBoot(){
  });
 }
 
+/* ---- per-player controls (keyboard keys and controller buttons) ---- */
+const KEYMAP={"0":"","8":"backspace","9":"tab","13":"enter","16":"shift","17":"ctrl","18":"alt","19":"pause/break","20":"caps lock","27":"escape","32":"space","33":"page up","34":"page down","35":"end","36":"home","37":"left arrow","38":"up arrow","39":"right arrow","40":"down arrow","45":"insert","46":"delete","48":"0","49":"1","50":"2","51":"3","52":"4","53":"5","54":"6","55":"7","56":"8","57":"9","65":"a","66":"b","67":"c","68":"d","69":"e","70":"f","71":"g","72":"h","73":"i","74":"j","75":"k","76":"l","77":"m","78":"n","79":"o","80":"p","81":"q","82":"r","83":"s","84":"t","85":"u","86":"v","87":"w","88":"x","89":"y","90":"z","91":"left window key","92":"right window key","93":"select key","96":"numpad 0","97":"numpad 1","98":"numpad 2","99":"numpad 3","100":"numpad 4","101":"numpad 5","102":"numpad 6","103":"numpad 7","104":"numpad 8","105":"numpad 9","106":"multiply","107":"add","109":"subtract","110":"decimal point","111":"divide","112":"f1","113":"f2","114":"f3","115":"f4","116":"f5","117":"f6","118":"f7","119":"f8","120":"f9","121":"f10","122":"f11","123":"f12","144":"num lock","145":"scroll lock","186":"semi-colon","187":"equal sign","188":"comma","189":"dash","190":"period","191":"forward slash","192":"grave accent","219":"open bracket","220":"back slash","221":"close braket","222":"single quote"};
+const CTL_ROWS=[[4,'Up'],[5,'Down'],[6,'Left'],[7,'Right'],[8,'A'],[0,'B'],[9,'X'],[1,'Y'],[10,'L'],[11,'R'],[12,'L2'],[13,'R2'],[3,'Start'],[2,'Select'],[14,'L3 (left stick click)'],[15,'R3 (right stick click)'],[19,'Left stick up'],[18,'Left stick down'],[17,'Left stick left'],[16,'Left stick right'],[23,'Right stick up (N64 C-up)'],[22,'Right stick down (N64 C-down)'],[21,'Right stick left (N64 C-left)'],[20,'Right stick right (N64 C-right)']];
+const CTL_DEFAULT={0:{value:'x',value2:'BUTTON_2'},1:{value:'s',value2:'BUTTON_4'},2:{value:'v',value2:'SELECT'},3:{value:'enter',value2:'START'},4:{value:'up arrow',value2:'DPAD_UP'},5:{value:'down arrow',value2:'DPAD_DOWN'},6:{value:'left arrow',value2:'DPAD_LEFT'},7:{value:'right arrow',value2:'DPAD_RIGHT'},8:{value:'z',value2:'BUTTON_1'},9:{value:'a',value2:'BUTTON_3'},10:{value:'q',value2:'LEFT_TOP_SHOULDER'},11:{value:'e',value2:'RIGHT_TOP_SHOULDER'},12:{value:'tab',value2:'LEFT_BOTTOM_SHOULDER'},13:{value:'r',value2:'RIGHT_BOTTOM_SHOULDER'},14:{value:'',value2:'LEFT_STICK'},15:{value:'',value2:'RIGHT_STICK'},16:{value:'h',value2:'LEFT_STICK_X:+1'},17:{value:'f',value2:'LEFT_STICK_X:-1'},18:{value:'g',value2:'LEFT_STICK_Y:+1'},19:{value:'t',value2:'LEFT_STICK_Y:-1'},20:{value:'l',value2:'RIGHT_STICK_X:+1'},21:{value:'j',value2:'RIGHT_STICK_X:-1'},22:{value:'k',value2:'RIGHT_STICK_Y:+1'},23:{value:'i',value2:'RIGHT_STICK_Y:-1'}};
+const PAD_BTN=['BUTTON_1','BUTTON_2','BUTTON_3','BUTTON_4','LEFT_TOP_SHOULDER','RIGHT_TOP_SHOULDER','LEFT_BOTTOM_SHOULDER','RIGHT_BOTTOM_SHOULDER','SELECT','START','LEFT_STICK','RIGHT_STICK','DPAD_UP','DPAD_DOWN','DPAD_LEFT','DPAD_RIGHT'];
+const PAD_NAME={BUTTON_1:'A / ✕',BUTTON_2:'B / ○',BUTTON_3:'X / □',BUTTON_4:'Y / △',LEFT_TOP_SHOULDER:'LB / L1',RIGHT_TOP_SHOULDER:'RB / R1',LEFT_BOTTOM_SHOULDER:'LT / L2',RIGHT_BOTTOM_SHOULDER:'RT / R2',SELECT:'View / Share',START:'Menu / Options',LEFT_STICK:'Left stick click',RIGHT_STICK:'Right stick click',DPAD_UP:'D-pad up',DPAD_DOWN:'D-pad down',DPAD_LEFT:'D-pad left',DPAD_RIGHT:'D-pad right','LEFT_STICK_X:+1':'Left stick right','LEFT_STICK_X:-1':'Left stick left','LEFT_STICK_Y:+1':'Left stick down','LEFT_STICK_Y:-1':'Left stick up','RIGHT_STICK_X:+1':'Right stick right','RIGHT_STICK_X:-1':'Right stick left','RIGHT_STICK_Y:+1':'Right stick down','RIGHT_STICK_Y:-1':'Right stick up'};
+const keyLabel=v=>!v?'None':v.length===1?v.toUpperCase():v.replace(/\b\w/g,c=>c.toUpperCase());
+const padLabel=v=>!v?'None':PAD_NAME[v]||v;
+let ctlMap=null,ctlCap=null;
+const ctlCopy=m=>JSON.parse(JSON.stringify(m));
+async function loadControls(){const m=await M.get('controls:'+pid);ctlMap=Object.assign(ctlCopy(CTL_DEFAULT),m||{});applyShellKeys();return ctlMap}
+async function saveControls(){await M.put('controls:'+pid,ctlMap);applyShellKeys()}
+// handheld shells light up with the player's own keys
+const NAME2KEY={'up arrow':'ArrowUp','down arrow':'ArrowDown','left arrow':'ArrowLeft','right arrow':'ArrowRight',enter:'Enter',space:' ',tab:'Tab',backspace:'Backspace',shift:'Shift',ctrl:'Control',alt:'Alt'};
+function applyShellKeys(){
+ if(!ctlMap)return;const pick={4:'ud',5:'ud',6:'lr',7:'lr',8:'a',0:'b',9:'x',1:'y',3:'start',2:'select',10:'l',11:'r'};
+ for(const k in HS_KEYS)delete HS_KEYS[k];
+ for(const [i,role] of Object.entries(pick)){const n=(ctlMap[i]||{}).value;if(!n)continue;HS_KEYS[NAME2KEY[n]||(n.length===1?n:n)]=role}
+}
+// the emulator stores controls per game: make every game use this player's layout
+function ctlForGame(storeKey){
+ const all={0:ctlCopy(ctlMap||CTL_DEFAULT),1:{},2:{},3:{}};
+ try{const raw=localStorage.getItem(storeKey);if(raw){const o=JSON.parse(raw);o.controlSettings=all;localStorage.setItem(storeKey,JSON.stringify(o))}}catch(e){}
+ return all;
+}
+function pullControls(){
+ try{const c=window.EJS_emulator&&window.EJS_emulator.controls&&window.EJS_emulator.controls[0];
+  if(c&&ctlMap&&JSON.stringify(c)!==JSON.stringify(ctlMap)){const m=ctlCopy(c);for(const k in m){if(typeof m[k].value==='number')m[k].value=KEYMAP[m[k].value]||''}ctlMap=Object.assign(ctlCopy(CTL_DEFAULT),m);saveControls()}}catch(e){}
+}
+setInterval(()=>{if(started)pullControls()},20000);
+function controlsPanel(p){
+ const rows=CTL_ROWS.map(([i,l])=>{const m=ctlMap[i]||{},capK=ctlCap&&ctlCap.i===i&&ctlCap.kind==='key',capP=ctlCap&&ctlCap.i===i&&ctlCap.kind==='pad';
+  return `<div class="cr"><span>${esc(l)}</span><button class="cb${capK?' cap':''}" data-ck="${i}">${capK?'Press a key…':esc(keyLabel(m.value))}</button><button class="cb${capP?' cap':''}" data-cp="${i}">${capP?'Press a button…':esc(padLabel(m.value2))}</button></div>`}).join('');
+ p.innerHTML=`<h2>Controls <button class="btn sm" data-close>Close</button></h2>
+ <p>${esc(prof().name)}'s layout. It applies to every game ${esc(prof().name)} plays and is saved for this player only. Pick a box, then press the key or controller button you want.</p>
+ <div class="cr ch"><span>Button</span><span>Keyboard</span><span>Controller</span></div>${rows}
+ <div class="acts" style="margin-top:14px"><button class="btn sm" data-creset>Reset to default</button></div>
+ <p class="small">On the home screen the arrow keys, Enter and Esc, and the D-pad and A/B buttons always move around the menus.</p>`;
+}
+function startCapture(kind,i){
+ ctlCap={kind,i,t0:performance.now(),was:new Set()};
+ if(kind==='pad'){const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];pads.forEach(p=>p.buttons.forEach((b,k)=>{if(b.pressed)ctlCap.was.add(p.index+':'+k)}))}
+ redrawControls();
+}
+function finishCapture(val){
+ const {kind,i}=ctlCap,field=kind==='key'?'value':'value2';ctlCap=null;
+ if(val!==undefined){for(const k in ctlMap)if(+k!==i&&ctlMap[k][field]===val)ctlMap[k][field]='';ctlMap[i][field]=val;saveControls();snd('select')}
+ redrawControls();
+}
+function redrawControls(){const p=$('#panel');if(!p.classList.contains('open')||!p.querySelector('[data-ck]'))return;const a=document.activeElement,key=a&&a.dataset?(a.dataset.ck?`[data-ck="${a.dataset.ck}"]`:a.dataset.cp?`[data-cp="${a.dataset.cp}"]`:''):'';p.classList.add('still');controlsPanel(p);const n=key&&p.querySelector(key);if(n)n.focus({focusVisible:true})}
+window.addEventListener('keydown',e=>{
+ if(!ctlCap||ctlCap.kind!=='key')return;e.preventDefault();e.stopImmediatePropagation();
+ if(e.key==='Escape'){finishCapture();return}
+ const name=KEYMAP[e.keyCode];if(name===undefined){toast('That key cannot be used');return}finishCapture(name);
+},true);
+(function capPad(){
+ if(ctlCap&&ctlCap.kind==='pad'){
+  if(performance.now()-ctlCap.t0>10000){finishCapture();toast('No button pressed')}
+  else for(const p of (navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[])){
+   let hit=null;p.buttons.forEach((b,k)=>{const id=p.index+':'+k;if(b.pressed&&!ctlCap.was.has(id)&&!hit)hit=PAD_BTN[k]||null;if(!b.pressed)ctlCap.was.delete(id)});
+   if(!hit){const ax=p.axes;[[0,'LEFT_STICK_X'],[1,'LEFT_STICK_Y'],[2,'RIGHT_STICK_X'],[3,'RIGHT_STICK_Y']].forEach(([k,n])=>{if(!hit&&Math.abs(ax[k]||0)>.7)hit=n+':'+(ax[k]>0?'+1':'-1')})}
+   if(hit){finishCapture(hit);break}
+  }
+ }
+ requestAnimationFrame(capPad);
+})();
+async function controlsAction(e){
+ const k=e.target.closest('[data-ck]'),c=e.target.closest('[data-cp]');
+ if(k){startCapture('key',+k.dataset.ck);return}
+ if(c){if(!(navigator.getGamepads&&[...navigator.getGamepads()].some(Boolean))){toast('Connect a controller and press any button first');return}startCapture('pad',+c.dataset.cp);return}
+ if(e.target.closest('[data-creset]')){ctlMap=ctlCopy(CTL_DEFAULT);await saveControls();toast('Controls reset to default');redrawControls()}
+}
+
 /* ---- settings, sound and backup ---- */
 let cfg={music:true,track:0,mvol:6,sfx:true,svol:7},sys2={autostart:false,fullscreen:false};
 const A=window.SHAudio||{sfx(){},play(){},stop(){},playing:()=>-1,setMusicVolume(){},setSfxVolume(){},unlock(){},tracks:[]};
@@ -1225,6 +1312,8 @@ function settingsPanel(p){
  <h3 class="sh">Startup</h3>
  ${DESK?tg('autostart',sys2.autostart,'Start SuperHeat when the computer turns on')+tg('fullscreen',sys2.fullscreen,'Open in full screen','F11 switches any time'):'<p class="small">Startup options are in the SuperHeat desktop app.</p>'}
  ${DESK?'':`<h3 class="sh">Install</h3>${installUI()}`}
+ <h3 class="sh">Controls</h3>
+ <div class="acts"><button class="btn sm go" data-open-ctl>Change ${esc(prof().name)}'s controls</button></div>
  <h3 class="sh">Admin</h3>
  ${tg('admin',admin.on,'Admin mode',admin.on?`${esc(adminName())} is the admin · ${unlocked()?'unlocked for '+Math.max(1,Math.ceil((unlockUntil-Date.now())/60e3))+' more min':'locked'}`:`Makes ${esc(adminName())} the admin: only they can add or remove games, after entering a PIN`)}
  ${admin.on?`<div class="acts">${unlocked()?'<button class="btn sm" data-adm="lock">Lock now</button>':'<button class="btn sm" data-adm="unlock">Unlock for 30 minutes</button>'}<button class="btn sm" data-adm="pin">Change PIN</button></div>`:''}
@@ -1240,6 +1329,7 @@ function reopenSettings(){
 }
 async function settingsAction(e){
  const t=e.target.closest('[data-tg]'),v=e.target.closest('[data-vol]'),tr=e.target.closest('[data-trk]');
+ if(e.target.closest('[data-open-ctl]')){openPanel('controls');return}
  const ad=e.target.closest('[data-adm]');
  if(ad){const a=ad.dataset.adm;if(a==='lock')lockNow();if(a==='unlock')await requireAdmin();if(a==='pin')await changePin();reopenSettings();return}
  if(t&&t.dataset.tg==='admin'){if(admin.on)await disableAdmin();else await enableAdmin();reopenSettings();return}
@@ -1288,6 +1378,7 @@ async function exportAll(btn){
    e.stateFile='saves/'+v.id+'.state';zip.file(e.stateFile,v.state);if(v.shot){e.shotFile='saves/'+v.id+'.jpg';zip.file(e.shotFile,v.shot)}man.saves.push(e)}
   (await idbfsDump()).forEach((r,i)=>{const e={key:r.key,mode:r.mode,timestamp:r.timestamp};if(r.contents){e.file='ingame/'+i;zip.file(e.file,r.contents)}man.ingame.push(e)});
   try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith('ejs'))man.local[key]=localStorage.getItem(key)}}catch(e){}
+  man.controls={};for(const pr of profiles){const c=await M.get('controls:'+pr.id);if(c)man.controls[pr.id]=c}
   zip.file('superheat.json',JSON.stringify(man));
   const data=await zip.generateAsync({type:'uint8array',compression:'STORE'},m=>{btn.textContent='Packing… '+Math.round(m.percent)+'%'});
   const d=new Date(),name=`SuperHeat Backup ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.superheat`;
@@ -1318,6 +1409,7 @@ async function importAll(){
    if(Array.isArray(man.profiles))await M.put('profiles',man.profiles);
    if(man.settings)await M.put('settings',man.settings);
    if(man.desk)await M.put('desk',man.desk);
+   for(const [id,c] of Object.entries(man.controls||{}))await M.put('controls:'+id,c);
    try{Object.entries(man.local||{}).forEach(([k,v])=>localStorage.setItem(k,v));sessionStorage.removeItem('sh-profile')}catch(e){}
    toast('Backup imported');setTimeout(()=>location.reload(),700);
   }catch(err){snd('error');toast('Import failed: '+String(err.message||err).slice(0,60));cancelClose()}
@@ -1342,7 +1434,7 @@ const tick=()=>$('#clock').textContent=new Date().toLocaleTimeString([],{hour:'n
  await refresh();
  let booted=null;try{booted=sessionStorage.getItem('sh-booted')}catch(e){}
  if(!booted){try{sessionStorage.setItem('sh-booted','1')}catch(e){}await runBoot()}
- if(sp&&profiles.some(p=>p.id===sp)){pid=sp;drawMe();draw(true);replay($('#home'),'enter');if(games.length)select(1)}else{pid=0;drawMe();draw();showWho()}
+ if(sp&&profiles.some(p=>p.id===sp)){pid=sp;await loadControls();drawMe();draw(true);replay($('#home'),'enter');if(games.length)select(1)}else{pid=0;drawMe();draw();showWho()}
  hints();artQueue();
  try{if(sessionStorage.getItem('sh-closed')){sessionStorage.removeItem('sh-closed');setTimeout(()=>toast('Game closed. Your progress was saved.'),600)}}catch(e){}
  let next=null;try{next=JSON.parse(sessionStorage.getItem('sh-next')||'null');sessionStorage.removeItem('sh-next')}catch(e){}
