@@ -24,9 +24,9 @@ SuperHeat is not code-signed yet, so the first launch needs one extra step:
 
 SuperHeat also runs on iPhone, iPad and Android phones and tablets as an installable app, with touch controls or a Bluetooth controller.
 
-1. Open **https://YOUR-USERNAME.github.io/SuperHeat/** on the device (Safari on iPhone and iPad, Chrome on Android).
-2. Install it: on iPhone or iPad, tap **Share**, then **Add to Home Screen**. On Android, tap **Install** (or the menu, then **Add to Home screen**).
-3. Open SuperHeat from its new icon. It runs full screen and works offline after the first visit.
+1. Open **https://jamezno99.github.io/SuperHeat/** on the device (Safari on iPhone and iPad, Chrome on Android).
+3. Install it: on iPhone or iPad, tap **Share**, then **Add to Home Screen**. On Android, tap **Install** (or the menu, then **Add to Home screen**).
+4. Open SuperHeat from its new icon. It runs full screen and works offline after the first visit.
 
 **Controllers:** pair an Xbox, PlayStation or other Bluetooth controller in the device's Bluetooth settings, then press any button in SuperHeat. The on-screen touch controls hide while a controller is connected.
 
