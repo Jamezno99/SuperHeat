@@ -24,6 +24,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "emu-install.js",
       "app/**/*",
       "build/icon-256.png"
     ],
@@ -81,7 +82,13 @@
       "artifactName": "SuperHeat-${version}-linux-${arch}.${ext}",
       "syncDesktopName": true
     },
-    "publish": null
+    "publish": null,
+    "asarUnpack": [
+      "node_modules/7zip-bin/**"
+    ]
   },
-  "desktopName": "superheat.desktop"
+  "desktopName": "superheat.desktop",
+  "dependencies": {
+    "7zip-bin": "^5.2.0"
+  }
 }

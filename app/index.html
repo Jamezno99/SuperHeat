@@ -515,7 +515,7 @@ function drawInfo(){
  if(g.path){const e=EMU[s.desk],run=deskRun&&deskRun.key===g.key,ready=!!deskCfg.emu[s.desk];$('#cap').textContent='';
   info.innerHTML=`<h1>${esc(title(g.name))}</h1>
   <div class="meta"><span>${esc(s.full)}</span><span>Plays in ${esc(e.name)}</span>${g.cover&&g.coverAuto==='art'?'<span>Box art found online</span>':''}<span>${run?'Running now':'Last played: '+esc(when(lastOf(g)))}</span><span>${sz(gsize(g))}</span></div>
-  <div class="acts">${run?'<button class="btn go" data-a="deskclose">Close game</button>':`<button class="btn go" data-a="start">${ready?'Start':'Set up '+esc(e.name)}</button>`}<button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
+  <div class="acts">${run?'<button class="btn go" data-a="deskclose">Close game</button>':`<button class="btn go" data-a="start">${ready?'Start':'Install '+esc(e.name)}</button>`}<button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
   <p class="hint">${esc(e.name)} opens in its own window and keeps this game's saves itself, shared by every profile. Set up your controller in ${esc(e.name)} once.</p>`;return}
  $('#cap').textContent='';
  info.innerHTML=`<h1>${esc(title(g.name))}</h1>
@@ -665,7 +665,7 @@ $('#closeBtn').onclick=()=>askClose();
 async function launchDesk(g){
  const s=sysOf(g.sys),e=EMU[s.desk],exe=deskCfg.emu[s.desk];
  if(!DESK){toast(s.full+' games need the SuperHeat desktop app');return}
- if(!exe){toast('Set up '+e.name+' first');openPanel('desk');return}
+ if(!exe){if(window.superheat.installEmulator){toast('Installing '+e.name+'…');if(await installEmu(s.desk))launchDesk(await G.get(g.key)||g)}else{toast('Set up '+e.name+' first');openPanel('desk')}return}
  if(deskRun){toast('Close the game that is running first');return}
  try{const id=await window.superheat.launch(exe,e.args(g.path));deskRun={id,key:g.key};snd('start');musicTick();
   g.lastBy=Object.assign({},g.lastBy,{[pid]:Date.now()});await G.put(g).catch(()=>{});
@@ -677,23 +677,42 @@ async function deskPanel(p){
  if(!DESK){p.innerHTML=`<h2>Desktop consoles <button class="btn sm" data-close>Close</button></h2>
   <p>PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 are too demanding for a web browser. The SuperHeat desktop app launches the dedicated emulators for them (PCSX2, Dolphin, Azahar, xemu and Xenia) straight from this home screen.</p>
   ${GITHUB_REPO?`<p><a class="btn go" href="${RELEASES}" target="_blank" rel="noopener">Download SuperHeat</a></p>`:''}`;return}
- const os=window.superheat.platform;
+ const os=window.superheat.platform,canInstall=!!window.superheat.installEmulator;
+ const avail=Object.entries(EMU).filter(([k,e])=>!(e.win&&os!=='win32')),missing=avail.filter(([k])=>!deskCfg.emu[k]);
  p.innerHTML=`<h2>Desktop consoles <button class="btn sm" data-close>Close</button></h2>
- <p>Install each free emulator, point SuperHeat at it, then choose the folder where you keep that console's games. Scanning adds them to your library and looks up their box art.</p>`+
- Object.entries(EMU).map(([k,e])=>{const cons=ALL_SYS.filter(s=>s.desk===k),exe=deskCfg.emu[k];
+ <p>SuperHeat installs the emulator for each console for you. Then choose the folder where you keep that console's games, and Scan adds them to your library with box art.</p>
+ ${canInstall&&missing.length?`<div class="acts"><button class="btn go" data-install-all>Install all (${missing.length})</button></div>`:''}`+
+ Object.entries(EMU).map(([k,e])=>{const cons=ALL_SYS.filter(s=>s.desk===k),exe=deskCfg.emu[k],managed=!!(deskCfg.managed||{})[k],busy=emuBusy[k];
   if(e.win&&os!=='win32')return `<div class="dk"><h3>${esc(e.name)} <small>${cons.map(c=>esc(c.full)).join(', ')}</small></h3><p class="small">Only available on Windows.</p></div>`;
-  return `<div class="dk"><h3>${esc(e.name)} <small>${cons.map(c=>esc(c.full)).join(', ')}</small></h3>
-  <p class="path ${exe?'ok':''}">${exe?esc(exe):'Not set up yet'}</p>
-  <div class="acts"><button class="btn sm" data-find="${k}">Find it</button><button class="btn sm" data-browse="${k}">Browse…</button><a class="btn sm" href="${e.url}" target="_blank" rel="noopener">Get ${esc(e.name)}</a></div>
+  return `<div class="dk" data-emu="${k}"><h3>${esc(e.name)} <small>${cons.map(c=>esc(c.full)).join(', ')}</small></h3>
+  <p class="path ${exe?'ok':''}">${busy?esc(busy):exe?(managed?'Installed and ready':'Using your copy: '+esc(exe)):'Not installed yet'}</p>
+  <div class="acts">${canInstall?(managed&&exe?`<button class="btn sm" data-inst="${k}">Update</button><button class="btn sm warn" data-uninst="${k}">Remove</button>`:`<button class="btn sm go" data-inst="${k}"${busy?' disabled':''}>${busy?'Installing…':exe?'Install built-in copy':'Install'}</button>`):''}
+  <button class="btn sm" data-find="${k}">Use my own copy</button><button class="btn sm" data-browse="${k}">Browse…</button></div>
   ${cons.map(c=>`<p class="small" style="margin:12px 0 4px"><b>${esc(c.full)} games folder</b><br><span class="path">${deskCfg.dir[c.id]?esc(deskCfg.dir[c.id]):'No folder chosen'}</span></p>
   <div class="acts"><button class="btn sm" data-dir="${c.id}">Choose folder</button>${deskCfg.dir[c.id]?`<button class="btn sm go" data-scan="${c.id}">Scan for games</button>`:''}</div>`).join('')}</div>`}).join('');
 }
 const saveDesk=()=>M.put('desk',deskCfg);
+const emuBusy={};
+const PHASE={finding:'Finding the latest version…',downloading:'Downloading',unpacking:'Unpacking…',installing:'Installing…',done:'Finishing…'};
+if(DESK&&window.superheat.onEmuProgress)window.superheat.onEmuProgress((k,pr)=>{
+ emuBusy[k]=pr.phase==='downloading'?`Downloading ${pr.pct?Math.round(pr.pct*100)+'%':(pr.bytes/1e6).toFixed(0)+' MB'}`:PHASE[pr.phase]||'Working…';
+ const el=document.querySelector(`#panel .dk[data-emu="${k}"] .path`);if(el)el.textContent=emuBusy[k];
+});
+async function installEmu(k){
+ if(emuBusy[k])return false;emuBusy[k]=PHASE.finding;if($('#panel').classList.contains('open'))openPanel('desk');
+ try{const exe=await window.superheat.installEmulator(k);deskCfg.emu[k]=exe;deskCfg.managed=Object.assign({},deskCfg.managed,{[k]:true});await saveDesk();delete emuBusy[k];snd('profile');toast(EMU[k].name+' is installed');return true}
+ catch(err){delete emuBusy[k];snd('error');toast(EMU[k].name+': '+String(err.message||err).replace(/^Error invoking remote method[^:]*: (Error: )?/,'').slice(0,110));return false}
+ finally{if($('#panel').classList.contains('open'))openPanel('desk')}
+}
 async function deskAction(e){
  if(!DESK)return;
  const f=e.target.closest('[data-find]'),b=e.target.closest('[data-browse]'),d=e.target.closest('[data-dir]'),sc=e.target.closest('[data-scan]');
- if(f){const k=f.dataset.find,r=await window.superheat.findEmulator(k);if(r){deskCfg.emu[k]=r;await saveDesk();toast(EMU[k].name+' found')}else toast(EMU[k].name+' was not found. Use Browse to pick it.');openPanel('desk')}
- if(b){const k=b.dataset.browse,r=await window.superheat.pickEmulator();if(r){deskCfg.emu[k]=r;await saveDesk();openPanel('desk')}}
+ const ins=e.target.closest('[data-inst]'),un=e.target.closest('[data-uninst]'),all=e.target.closest('[data-install-all]');
+ if(ins){installEmu(ins.dataset.inst);return}
+ if(un){const k=un.dataset.uninst;await window.superheat.removeEmulator(k);delete deskCfg.emu[k];if(deskCfg.managed)delete deskCfg.managed[k];await saveDesk();toast(EMU[k].name+' removed');openPanel('desk');return}
+ if(all){all.disabled=true;const os=window.superheat.platform;for(const [k,em] of Object.entries(EMU)){if(em.win&&os!=='win32')continue;if(!deskCfg.emu[k])await installEmu(k)}return}
+ if(f){const k=f.dataset.find,r=await window.superheat.findEmulator(k);if(r){deskCfg.emu[k]=r;if(deskCfg.managed)delete deskCfg.managed[k];await saveDesk();toast(EMU[k].name+' found')}else toast(EMU[k].name+' was not found. Use Browse to pick it.');openPanel('desk')}
+ if(b){const k=b.dataset.browse,r=await window.superheat.pickEmulator();if(r){deskCfg.emu[k]=r;if(deskCfg.managed)delete deskCfg.managed[k];await saveDesk();openPanel('desk')}}
  if(d){const k=d.dataset.dir,r=await window.superheat.pickFolder();if(r){deskCfg.dir[k]=r;await saveDesk();openPanel('desk')}}
  if(sc){const id=sc.dataset.scan,s=sysOf(id);sc.disabled=true;sc.textContent='Scanning…';
   try{const list=await window.superheat.scan(deskCfg.dir[id],s.ext);let n=0;

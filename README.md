@@ -38,17 +38,17 @@ PS2, GameCube, Wii, 3DS, Xbox and Xbox 360 need the desktop app. Games and saves
 
 **Built in:** NES, SNES, Nintendo 64, Nintendo DS, PlayStation, Game Boy and Game Boy Color, Game Boy Advance, Sega Genesis / Mega Drive, and Atari 2600, 5200, 7800, Lynx and Jaguar.
 
-**Through free desktop emulators that SuperHeat launches for you:**
+**Built-in desktop emulators** (installed by SuperHeat with one click):
 
 | Console | Emulator | Notes |
 |---|---|---|
-| PlayStation 2 | [PCSX2](https://pcsx2.net) | Needs a PS2 BIOS dumped from your own console |
-| GameCube and Wii | [Dolphin](https://dolphin-emu.org) | |
+| PlayStation 2 | [PCSX2](https://pcsx2.net) | Needs a PS2 BIOS dumped from your own console (PCSX2 asks for it the first time) |
+| GameCube and Wii | [Dolphin](https://dolphin-emu.org) | On Linux it installs through Flatpak |
 | Nintendo 3DS | [Azahar](https://azahar-emu.org) | |
-| Xbox | [xemu](https://xemu.app) | Needs the BIOS, MCPX boot ROM and hard-drive image set up in xemu |
+| Xbox | [xemu](https://xemu.app) | Needs the BIOS, MCPX boot ROM and hard-drive image from your own console, set up in xemu |
 | Xbox 360 | [Xenia Canary](https://xenia.jp) | Windows only |
 
-Install the emulator, then open **Desktop consoles** (the monitor icon on the home screen) and click **Find it** (or **Browse…**). Choose the folder that holds that console's games and click **Scan for games**. Set up your controller once inside each emulator. These emulators keep their own saves, shared by every SuperHeat profile.
+Open **Desktop consoles** (the monitor icon on the home screen) and click **Install all**, or **Install** for one emulator. SuperHeat downloads the official latest release for your computer, sets it up inside its own folder and links it automatically. **Update** gets a newer version and **Remove** deletes it. Already have an emulator? Use **Use my own copy** or **Browse…** instead. Then choose each console's games folder and click **Scan for games**. Set up your controller once inside each emulator. These emulators keep their own saves, shared by every SuperHeat profile.
 
 ## Features
 

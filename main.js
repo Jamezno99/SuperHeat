@@ -6,6 +6,7 @@ const path = require('path');
 const fs = require('fs');
 const fsp = fs.promises;
 const { spawn, execFile } = require('child_process');
+const emuInstall = require('./emu-install');
 
 const APP_DIR = path.join(__dirname, 'app');
 const SCHEME = 'superheat';
@@ -279,3 +280,25 @@ ipcMain.handle('open-backup', async () => {
   return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
 });
 ipcMain.handle('quit', () => app.quit());
+
+/* ---------- built-in emulator installs ---------- */
+const EMU_ROOT = () => path.join(app.getPath('userData'), 'emulators');
+const sevenZipPath = () => { try { return require('7zip-bin').path7za.replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep); } catch (e) { return '7za'; } };
+const installing = new Set();
+ipcMain.handle('emu-install', async (_e, key) => {
+  if (installing.has(key)) throw new Error('Already installing');
+  installing.add(key);
+  try {
+    return await emuInstall.installEmulator(key, {
+      root: EMU_ROOT(), platform: process.platform, arch: process.arch, fetchFn: net.fetch, sevenZip: sevenZipPath(), resolveApp: resolveExe,
+      onProgress: (p) => { if (win && !win.isDestroyed()) win.webContents.send('emu-progress', key, p); }
+    });
+  } finally { installing.delete(key); }
+});
+ipcMain.handle('emu-remove', async (_e, key) => {
+  if (!emuInstall.SOURCES[key]) return false;
+  await fsp.rm(path.join(EMU_ROOT(), key), { recursive: true, force: true });
+  if (emuInstall.SOURCES[key].flatpak && process.platform === 'linux') execFile('flatpak', ['uninstall', '--user', '-y', emuInstall.SOURCES[key].flatpak], () => {});
+  return true;
+});
+ipcMain.handle('emu-root', () => EMU_ROOT());

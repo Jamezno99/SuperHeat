@@ -16,5 +16,8 @@ contextBridge.exposeInMainWorld('superheat', {
   setSettings: (patch) => ipcRenderer.invoke('set-settings', patch),
   saveBackup: (data, name) => ipcRenderer.invoke('save-backup', data, name),
   openBackup: () => ipcRenderer.invoke('open-backup'),
-  quit: () => ipcRenderer.invoke('quit')
+  quit: () => ipcRenderer.invoke('quit'),
+  installEmulator: (key) => ipcRenderer.invoke('emu-install', key),
+  removeEmulator: (key) => ipcRenderer.invoke('emu-remove', key),
+  onEmuProgress: (cb) => ipcRenderer.on('emu-progress', (_e, key, p) => cb(key, p))
 });
