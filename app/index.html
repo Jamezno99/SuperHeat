@@ -96,6 +96,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 .pbar .t{font-weight:800;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stagep{flex:1;display:grid;place-items:center;padding:10px;min-height:0}
 #screen{width:min(100%,calc((100vh - 90px)*4/3));aspect-ratio:4/3;background:#000;border-radius:10px;overflow:hidden}
+
 /* ---- dual-screen handheld shell for DS games ---- */
 .dsshell{position:relative;container-type:size;height:min(calc(100vh - 96px),calc((100vw - 32px)*528/486));aspect-ratio:486/528;filter:drop-shadow(0 30px 40px #000a)}
 .dsshell .lid,.dsshell .base{position:absolute;left:0;width:100%;height:48.6%}
@@ -374,13 +375,69 @@ a.btn{text-decoration:none;color:#fff}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #hints{transition:opacity .3s;bottom:max(14px,env(safe-area-inset-bottom))}
 body.padon .ejs_virtualGamepad_parent,body.dsmode .ejs_virtualGamepad_parent{display:none!important}
+
+/* ---- touch handheld for home consoles (phones and tablets) ---- */
+body.phmode .stagep{padding:0;background:#020a24;position:relative}
+body.phmode .ejs_virtualGamepad_parent,body.phmode .ejs_virtualGamepad_open{display:none!important}
+.ph{--a:#ff5a1f;--b:#1446c8;position:absolute;inset:6px 6px calc(6px + env(safe-area-inset-bottom));border-radius:30px;display:grid;
+ grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr auto;grid-template-areas:"scr scr" "shl shr" "lp rp" "mid mid";
+ gap:6px 10px;padding:14px 14px 16px;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent;
+ background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--a) 55%,#1446c8) 0%,color-mix(in srgb,var(--b) 70%,#0a1d63) 55%,color-mix(in srgb,var(--b) 40%,#040c2e) 100%);
+ box-shadow:inset 0 2px 0 #ffffff40,inset 0 -6px 0 #00000055,inset 0 0 0 2px #ffffff14,0 12px 40px #000a;animation:phIn .5s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes phIn{from{transform:translateY(30px) scale(.96);opacity:0}}
+.ph .scr{grid-area:scr;background:linear-gradient(#0b1230,#05091c);border-radius:18px 18px 18px 40px;padding:10px 10px 26px;position:relative;box-shadow:inset 0 2px 6px #000c,0 1px 0 #ffffff25}
+.ph .scr #screen{width:100%;height:auto;aspect-ratio:4/3;border-radius:6px;background:#000;max-height:100%}
+.ph .scr .brand{position:absolute;left:14px;bottom:6px;font:900 11px Archivo,sans-serif;letter-spacing:.18em;color:#ffffffb0}
+.ph .scr .brand b{color:var(--a)}
+.ph .scr .led{position:absolute;right:16px;bottom:9px;width:8px;height:8px;border-radius:50%;background:#ff3b1f;box-shadow:0 0 8px #ff5a1f,0 0 2px #fff inset;animation:led 2.4s ease-in-out infinite}
+@keyframes led{50%{opacity:.55}}
+.ph .scr .sys{position:absolute;right:32px;bottom:6px;font:800 10px Archivo,sans-serif;letter-spacing:.12em;color:#ffffff80;text-transform:uppercase}
+.ph .shl,.ph .shr{display:flex;gap:8px;align-items:center}.ph .shl{grid-area:shl}.ph .shr{grid-area:shr;justify-content:flex-end}
+.ph .lp,.ph .rp{position:relative;min-height:150px}.ph .lp{grid-area:lp}.ph .rp{grid-area:rp}
+.ph .mid{grid-area:mid;display:flex;justify-content:center;align-items:center;gap:14px;padding-top:2px}
+.ph .k{position:absolute;display:grid;place-items:center;font:900 18px Archivo,sans-serif;color:#fff;transition:transform .06s,filter .06s}
+.ph .k.on{transform:scale(.9);filter:brightness(1.35)}
+/* d-pad */
+.ph .pdp{--s:min(40vw,168px);width:var(--s);height:var(--s);left:50%;top:50%;translate:-50% -50%}
+.ph .pdp i{position:absolute;background:linear-gradient(#2a2f45,#141827);box-shadow:inset 0 2px 0 #ffffff22,0 3px 0 #000a,0 6px 12px #0006;border-radius:8px}
+.ph .pdp .v{left:33%;width:34%;top:0;height:100%}.ph .pdp .h{top:33%;height:34%;left:0;width:100%}
+.ph .pdp b{position:absolute;width:0;height:0;border:7px solid transparent;opacity:.5}
+.ph .pdp .bu{left:calc(50% - 7px);top:8%;border-bottom-color:#fff}.ph .pdp .bd{left:calc(50% - 7px);bottom:8%;border-top-color:#fff}
+.ph .pdp .bl{top:calc(50% - 7px);left:8%;border-right-color:#fff}.ph .pdp .br{top:calc(50% - 7px);right:8%;border-left-color:#fff}
+.ph .pdp .hub{position:absolute;left:41%;top:41%;width:18%;height:18%;border-radius:50%;background:radial-gradient(#0e1120,#1d2233);z-index:1}
+.ph .pdp[data-d~="u"] .bu,.ph .pdp[data-d~="d"] .bd,.ph .pdp[data-d~="l"] .bl,.ph .pdp[data-d~="r"] .br{opacity:1;filter:drop-shadow(0 0 4px var(--a))}
+/* analog stick */
+.ph .pst{--s:min(38vw,156px);width:var(--s);height:var(--s);left:50%;top:50%;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#0b0f1e 55%,#1d2337 56%,#0b0f1e 72%);box-shadow:inset 0 3px 10px #000c,0 1px 0 #ffffff22}
+.ph .pst i{position:absolute;left:25%;top:25%;width:50%;height:50%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#4a5170,#22273a 60%,#151a2b);box-shadow:0 6px 12px #000a,inset 0 2px 0 #ffffff30;transition:transform .05s}
+/* face buttons */
+.ph .fbox{position:absolute;--s:min(42vw,178px);width:var(--s);height:var(--s);left:50%;top:50%;translate:-50% -50%}
+.ph .fb{--z:min(15vw,62px);width:var(--z);height:var(--z);left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);translate:-50% -50%;border-radius:50%;
+ background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--bc,#ff5a1f) 70%,#fff),var(--bc,#ff5a1f) 45%,color-mix(in srgb,var(--bc,#ff5a1f) 60%,#000));
+ box-shadow:0 4px 0 color-mix(in srgb,var(--bc,#ff5a1f) 40%,#000),0 8px 14px #0008,inset 0 2px 0 #ffffff55;text-shadow:0 1px 2px #0008}
+.ph .fb.sm{--z:min(11vw,44px);font-size:13px}.ph .fb.lg{--z:min(17vw,70px);font-size:22px}
+.ph .fb.dark{--bc:#262b3f;color:var(--gc,#fff);font-size:24px}
+/* shoulders and small buttons */
+.ph .shb,.ph .mb{position:relative;min-width:64px;height:30px;padding:0 14px;border-radius:15px;font-size:13px;letter-spacing:.06em;
+ background:linear-gradient(#323853,#191d2e);box-shadow:inset 0 1px 0 #ffffff30,0 3px 0 #000a}
+.ph .shb{min-width:76px;height:34px;border-radius:12px 12px 8px 8px}
+.ph .mb{min-width:58px;height:24px;font-size:11px;color:#ffffffd0;border-radius:12px}
+.ph .mb.ff{background:linear-gradient(color-mix(in srgb,var(--a) 60%,#323853),#191d2e)}
+.ph .spk{position:absolute;right:22px;bottom:18px;width:46px;height:30px;background:radial-gradient(circle,#00000080 1.6px,transparent 2px) 0 0/9px 9px;opacity:.7;pointer-events:none}
+body.padon .ph .shl,body.padon .ph .shr,body.padon .ph .lp,body.padon .ph .rp,body.padon .ph .mid{visibility:hidden}
+@media (orientation:landscape){
+ .ph{grid-template-columns:1fr auto 1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"shl scr shr" "lp scr rp" "lp mid rp";padding:10px 16px;gap:6px 14px;border-radius:26px}
+ .ph .scr{height:calc(100dvh - 150px);aspect-ratio:auto;display:flex;justify-content:center;padding:8px 8px 22px}
+ .ph .scr #screen{height:100%;width:auto;aspect-ratio:4/3}
+ .ph .lp,.ph .rp{min-height:0}.ph .pdp,.ph .pst{--s:min(30vh,150px)}.ph .fbox{--s:min(36vh,170px)}.ph .fb{--z:min(13vh,58px)}.ph .fb.sm{--z:min(10vh,42px)}
+ .ph .spk{display:none}
+}
 /* phones held upright: game on top, touch controls in their own area underneath */
 @media (pointer:coarse) and (orientation:portrait){
- body:not(.dsmode):not(.padon) .stagep{padding:0;align-items:stretch}
- body:not(.dsmode):not(.padon) #screen{width:100%;height:100%;aspect-ratio:auto;border-radius:0;background:transparent}
- body:not(.dsmode):not(.padon) #game .ejs_canvas{position:absolute;top:0;left:0;width:100%!important;height:min(75vw,calc(100% - 380px))!important;background:#000}
- body:not(.dsmode):not(.padon) #game .ejs_virtualGamepad_parent{bottom:calc(64px + env(safe-area-inset-bottom))}
- body:not(.dsmode):not(.padon) #game,body:not(.dsmode):not(.padon) #game .ejs_parent,body:not(.dsmode):not(.padon) #game .ejs_canvas_parent{background:transparent!important}
+ body:not(.dsmode):not(.phmode):not(.padon) .stagep{padding:0;align-items:stretch}
+ body:not(.dsmode):not(.phmode):not(.padon) #screen{width:100%;height:100%;aspect-ratio:auto;border-radius:0;background:transparent}
+ body:not(.dsmode):not(.phmode):not(.padon) #game .ejs_canvas{position:absolute;top:0;left:0;width:100%!important;height:min(75vw,calc(100% - 380px))!important;background:#000}
+ body:not(.dsmode):not(.phmode):not(.padon) #game .ejs_virtualGamepad_parent{bottom:calc(64px + env(safe-area-inset-bottom))}
+ body:not(.dsmode):not(.phmode):not(.padon) #game,body:not(.dsmode):not(.phmode):not(.padon) #game .ejs_parent,body:not(.dsmode):not(.phmode):not(.padon) #game .ejs_canvas_parent{background:transparent!important}
 }
 .hs .k,.dsshell .k,.hs .dp,.dsshell .dp,.dsshell .cpad{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 @media (pointer:coarse){body:not(.padon) #hints{display:none}.ico .tip{display:none}}
@@ -1094,6 +1151,68 @@ function buildHandheld(kind){
  sh.querySelector('.slot').appendChild($('#screen'));$('.stagep').appendChild(sh);document.body.classList.add('dsmode');shellKeys(sh);shellTouch(sh);
 }
 
+/* ---- touch handheld for home consoles: SuperHeat's own controls, laid out per console.
+   Each button sends the same input EmulatorJS's own touch controls use for that console. ---- */
+var PAD_LAYOUTS={
+ nes:{left:'dpad',face:[['B',0,28,64],['A',8,74,38]],faceColor:'#e0301e',mid:[['SELECT',2],['START',3]]},
+ snes:{left:'dpad',face:[['X',9,50,16,'#3b5bdb'],['A',8,84,50,'#e03131'],['B',0,50,84,'#f2b705'],['Y',1,16,50,'#2f9e44']],sl:[['L',10]],sr:[['R',11]],mid:[['SELECT',2],['START',3]]},
+ psx:{left:'dpad',dark:1,face:[['△',9,50,16,0,'#3ddc84'],['○',8,84,50,0,'#ff4d5e'],['✕',0,50,84,0,'#5ab0ff'],['□',1,16,50,0,'#ff7ad9']],sl:[['L2',12],['L1',10]],sr:[['R1',11],['R2',13]],mid:[['SELECT',2],['START',3]]},
+ n64:{left:'stick',face:[['A',0,42,86,'#2b59c3','lg'],['B',1,6,58,'#2f9e44'],['▲',23,76,8,'#f2b705','sm'],['◀',21,56,30,'#f2b705','sm'],['▶',20,96,30,'#f2b705','sm'],['▼',22,76,52,'#f2b705','sm']],sl:[['L',10],['Z',12]],sr:[['R',11]],mid:[['START',3]]},
+ atari2600:{left:'dpad',face:[['FIRE',0,56,50,'#e03131','lg']],mid:[['SELECT',2],['RESET',3]]},
+ atari5200:{left:'dpad',face:[['B',8,28,64,'#e03131'],['A',0,74,38,'#e03131']],mid:[['SELECT',2],['START',3]]},
+ atari7800:{left:'dpad',face:[['1',0,28,64,'#e03131'],['2',8,74,38,'#e03131']],mid:[['SELECT',2],['PAUSE',3],['RESET',9]]},
+ jaguar:{left:'dpad',face:[['A',8,16,70,'#c92a2a'],['B',0,50,52,'#c92a2a'],['C',1,84,34,'#c92a2a']],mid:[['PAUSE',2],['OPTION',3]]}
+};
+var useTouchPad=sys=>!!PAD_LAYOUTS[sys]&&window.matchMedia('(pointer:coarse)').matches;
+function buildPocket(sys){
+ if($('.ph'))return;
+ const L=PAD_LAYOUTS[sys],s=sysOf(sys),sh=document.createElement('div');sh.className='ph';
+ sh.style.setProperty('--a',s.c[0]);sh.style.setProperty('--b',s.c[1]);
+ const fb=([t,v,x,y,c,size,gc])=>{if(L.dark){gc=c||size;c=null;size=null}
+  return `<span class="k fb ${L.dark?'dark':''} ${size||''}" data-v="${v}" style="--x:${x};--y:${y};${c?`--bc:${c};`:L.faceColor?`--bc:${L.faceColor};`:''}${gc?`--gc:${gc};`:''}">${t}</span>`};
+ const pill=(cls)=>([t,v])=>`<span class="k ${cls}" data-v="${v}">${t}</span>`;
+ sh.innerHTML=`<div class="scr"><span class="brand">SUPER<b>HEAT</b></span><span class="sys">${esc(s.name)}</span><span class="led"></span></div>
+ <div class="shl">${(L.sl||[]).map(pill('shb')).join('')}</div><div class="shr">${(L.sr||[]).map(pill('shb')).join('')}</div>
+ <div class="lp">${L.left==='stick'?'<span class="k pst" data-pad="stick"><i></i></span>':'<span class="k pdp" data-pad="dpad"><i class="v"></i><i class="h"></i><span class="hub"></span><b class="bu"></b><b class="bd"></b><b class="bl"></b><b class="br"></b></span>'}</div>
+ <div class="rp"><div class="fbox">${L.face.map(fb).join('')}</div></div>
+ <div class="mid">${L.mid.map(pill('mb')).join('')}<span class="k mb ff" data-v="27">FAST</span></div><span class="spk"></span>`;
+ sh.querySelector('.scr').prepend($('#screen'));$('.stagep').appendChild(sh);document.body.classList.add('phmode');
+ pocketTouch(sh);
+}
+function pocketTouch(sh){
+ const ctls=[...sh.querySelectorAll('[data-v],[data-pad]')];
+ const ptrs=new Map();const held=new Map(); // input -> count
+ const send=(i,on)=>{const n=(held.get(i)||0)+(on?1:-1);held.set(i,Math.max(0,n));
+  if(on&&n===1)sim(i,i>=16&&i<=23?0x7fff:1);if(!on&&n<=0)sim(i,0)};
+ const near=(x,y)=>{let best=null,bd=1e9;for(const el of ctls){const r=el.getBoundingClientRect();if(!r.width)continue;
+   const dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom),d=Math.hypot(dx,dy);
+   const reach=el.dataset.pad?40:Math.max(22,Math.min(r.width,r.height)*.45);if(d<=reach&&d<bd){bd=d;best=el}}return best};
+ const padState=(el,x,y)=>{const r=el.getBoundingClientRect(),fx=Math.max(-1,Math.min(1,((x-r.left)/r.width-.5)*2)),fy=Math.max(-1,Math.min(1,((y-r.top)/r.height-.5)*2));return{fx,fy}};
+ const dirsOf=(fx,fy)=>{const d=[],t=.3;if(fy<-t)d.push(4);if(fy>t)d.push(5);if(fx<-t)d.push(6);if(fx>t)d.push(7);return d};
+ let stickV={16:0,17:0,18:0,19:0};
+ const applyPad=(el,st)=>{
+  if(el.dataset.pad==='dpad'){const want=new Set(st?dirsOf(st.fx,st.fy):[]);
+   [4,5,6,7].forEach(i=>{const has=!!el['_'+i];if(want.has(i)&&!has){el['_'+i]=1;send(i,true)}if(!want.has(i)&&has){el['_'+i]=0;send(i,false)}});
+   el.dataset.d=[...want].map(i=>({4:'u',5:'d',6:'l',7:'r'})[i]).join(' ');
+  }else{const fx=st?st.fx:0,fy=st?st.fy:0,m=Math.min(1,Math.hypot(fx,fy)),a=Math.atan2(fy,fx),ux=m*Math.cos(a),uy=m*Math.sin(a);
+   const v={16:Math.max(0,ux),17:Math.max(0,-ux),18:Math.max(0,uy),19:Math.max(0,-uy)};
+   for(const k in v){const val=Math.round(v[k]*0x7fff);if(val!==stickV[k]){stickV[k]=val;sim(+k,val)}}
+   el.querySelector('i').style.transform=`translate(${ux*45}%,${uy*45}%)`;el.classList.toggle('on',!!st)}
+ };
+ sh.addEventListener('pointerdown',e=>{
+  if(e.target.closest('#screen'))return;
+  const el=near(e.clientX,e.clientY);if(!el)return;
+  e.preventDefault();try{sh.setPointerCapture(e.pointerId)}catch(x){}
+  if(el.dataset.pad){const st=padState(el,e.clientX,e.clientY);ptrs.set(e.pointerId,{el,st});applyPad(el,st)}
+  else{ptrs.set(e.pointerId,{el});el.classList.add('on');send(+el.dataset.v,true)}
+  buzz();
+ });
+ sh.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p||!p.el.dataset.pad)return;p.st=padState(p.el,e.clientX,e.clientY);applyPad(p.el,p.st)});
+ const up=e=>{const p=ptrs.get(e.pointerId);if(!p)return;ptrs.delete(e.pointerId);
+  if(p.el.dataset.pad)applyPad(p.el,null);else{send(+p.el.dataset.v,false);if(![...ptrs.values()].some(q=>q.el===p.el))p.el.classList.remove('on')}};
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>sh.addEventListener(t,up));
+ sh.addEventListener('contextmenu',e=>e.preventDefault());
+}
 /* ---- dual-screen handheld shell for DS games ---- */
 const DS_GAP=64;
 function buildDS(){
@@ -1147,6 +1266,7 @@ async function startGame(key,slot){
  });
  if(g.sys==='psx'&&bios)window.EJS_biosUrl=new File([bios],'scph5501.bin');
  if(SHELL_KIND[g.sys]&&SHELL_KIND[g.sys]!=='ds')buildHandheld(SHELL_KIND[g.sys]);
+ else if(useTouchPad(g.sys))buildPocket(g.sys);
  if(g.sys==='nds'){buildDS();window.EJS_defaultOptions={melonds_screen_layout:'Top/Bottom',melonds_screen_gap:String(DS_GAP)}}
  const s=document.createElement('script');s.src='data/loader.js';document.body.appendChild(s);
 }
