@@ -54,6 +54,8 @@ Open **Desktop consoles** (the monitor icon on the home screen) and click **Inst
 
 - CRT-style startup screen, and a home screen with animated waves and a row of game tiles.
 - Four profiles that share one library but keep separate saves.
+- Admin mode (Settings): Player 1 becomes the admin. Adding or removing games needs Player 1 and the admin PIN, which unlocks for 30 minutes. Admin mode can only be turned off with the PIN.
+- 8-bit pixel-art icons with their own hover and tap animations.
 - Save slots with screenshots, an auto-save every two minutes, and in-game saves kept automatically.
 - Box art downloaded automatically from the [libretro thumbnail library](https://github.com/libretro-thumbnails), or captured from the game's title screen.
 - Full controller and keyboard navigation, with Xbox or PlayStation button hints.

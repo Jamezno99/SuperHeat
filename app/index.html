@@ -175,6 +175,55 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 .hs.gb .spk{right:7%;top:88%;width:20%;height:7%;background:repeating-linear-gradient(-60deg,#0a1f5c 0 1.4cqw,transparent 1.4cqw 3.6cqw);border-radius:1cqw}
 .hs.gba .spk{left:80%;top:62%;width:12cqmin;height:12cqmin}
 .hs.lynx .spk{left:6%;top:64%;width:26.4cqmin;height:16.8cqmin}
+/* ---- pixel-art icons and their animations ---- */
+svg.sp,svg.sp *{stroke:none!important}
+svg.sp{image-rendering:pixelated;overflow:visible}
+.ico svg.sp{width:26px;height:26px;fill:initial}
+.pill .ci svg.sp{width:24px;height:24px;filter:drop-shadow(0 1px 0 #0008)}
+.tile.add svg.sp{width:38%;height:auto;stroke:none}
+@keyframes spPop{0%{transform:none}30%{transform:translateY(-4px) scale(1.3) rotate(-8deg)}60%{transform:translateY(1px) scale(.92)}100%{transform:none}}
+@keyframes spDash{0%,100%{transform:none}25%{transform:translateX(5px)}50%{transform:translateX(-2px)}75%{transform:translateX(3px)}}
+@keyframes spBlink{0%,100%{fill:#ffd23f}50%{fill:#7dff9a}}
+@keyframes spFlick{0%{fill:#9fd4ff}20%{fill:#ffffff}40%{fill:#1d55e0}60%{fill:#ffffff}100%{fill:#9fd4ff}}
+@keyframes spShake{0%,100%{transform:none}25%{transform:translate(-1px,1px)}50%{transform:translate(1px,-1px)}75%{transform:translate(-1px,0)}}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+@keyframes spWiggle{0%,100%{transform:none}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@keyframes spBtn{0%,100%{fill:#ff5a1f}50%{fill:#ffd23f}}
+@keyframes spBump{0%{transform:none}40%{transform:translateY(-5px)}70%{transform:translateY(1px)}100%{transform:none}}
+@keyframes spCoin{0%{transform:perspective(60px) rotateY(0)}100%{transform:perspective(60px) rotateY(360deg)}}
+@keyframes spSwing{0%,100%{transform:none}20%{transform:rotate(-14deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(3deg)}}
+.ico svg.sp,.pill .ci svg.sp,.tile.add svg.sp{transform-origin:50% 50%;transform-box:fill-box}
+#fAdd:hover svg,#fAdd.tap svg,.tile.add:hover svg,.tile.add.tap svg{animation:spPop .5s steps(6)}
+#fPlay:hover svg,#fPlay.tap svg{animation:spDash .5s steps(4)}
+#fBios:hover .pin,#fBios.tap .pin{animation:spBlink .3s steps(1) infinite}
+#fDesk:hover .scr,#fDesk.tap .scr{animation:spFlick .5s steps(1)}#fDesk:hover svg,#fDesk.tap svg{animation:spShake .3s steps(3)}
+#fSet:hover svg{animation:spSpin 1.6s steps(8) infinite}#fSet.tap svg{animation:spSpin .4s steps(4)}
+#fHelp:hover svg,#fHelp.tap svg{animation:spWiggle .4s steps(4)}#fHelp:hover .pb,#fHelp.tap .pb{animation:spBtn .25s steps(1) infinite}
+#lockBtn:hover svg,#lockBtn.tap svg{animation:spSwing .6s steps(6)}
+.pill:hover .ci svg{animation:spBump .35s steps(4)}
+.pill.tap .ci svg{animation:spCoin .5s steps(8)}
+.ico:focus-visible svg{animation:spBump .35s steps(4)}
+/* ---- admin PIN pad and lock ---- */
+#pin{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#020a24c4;backdrop-filter:blur(12px);padding:20px;animation:fadeIn .25s ease both}
+#pin .box{background:#0f2370;border-radius:22px;padding:24px 24px 18px;width:min(340px,100%);text-align:center;box-shadow:0 30px 60px #000a,inset 0 0 0 2px #ffffff1f;animation:popIn .4s var(--spring) both}
+#pin .box>svg.sp{width:44px;height:44px;margin:0 auto 6px;display:block}
+#pin h2{margin:0;font-size:22px;font-weight:900}
+#pin p{margin:6px 0 0;color:var(--soft);font-size:14px}
+#pinD{display:flex;justify-content:center;gap:10px;margin:16px 0 14px}
+#pinD i{width:16px;height:16px;border-radius:4px;background:#ffffff22;box-shadow:inset 0 0 0 2px #ffffff33;transition:background .15s,transform .15s}
+#pinD i.on{background:var(--orange);box-shadow:0 0 10px #ff5a1f99;transform:scale(1.1)}
+#pin .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#pin .keys button{min-height:56px;border:0;border-radius:14px;background:#ffffff1a;color:#fff;font:900 22px Archivo,sans-serif;cursor:pointer;box-shadow:0 4px 0 #0006;transition:transform .08s,background .15s}
+#pin .keys button:hover{background:#ffffff2e}#pin .keys button:active{transform:translateY(3px);box-shadow:0 1px 0 #0006}
+#pin .keys [data-d="OK"]{background:var(--orange);font-size:17px}
+#pin .keys [data-d="C"]{font-size:15px}
+#pinE{color:#ffb38f!important;min-height:20px;font-weight:700}
+#pin .acts{justify-content:center;margin-top:8px}
+body.nav #pin :focus{outline:3px solid #fff;outline-offset:3px}
+#lockBtn{display:flex;align-items:center;gap:6px;border:0;border-radius:999px;background:var(--glass);padding:6px 12px 6px 8px;cursor:pointer;font-weight:800;font-size:13px;color:#fff}
+#lockBtn svg.sp{width:20px;height:20px}
+#lockBtn.open{background:#ff5a1f33;box-shadow:inset 0 0 0 1px #ff5a1f88}
+.pcard .adm{display:inline-block;margin-top:2px;font-size:11px;font-weight:900;letter-spacing:.06em;background:var(--orange);color:#fff;border-radius:6px;padding:1px 7px}
 body.dsmode .stagep{background:radial-gradient(80% 70% at 50% 40%,#14318f,#020a24 75%)}
 
 #game{width:100%;height:100%}
@@ -341,15 +390,15 @@ body.padon .ejs_virtualGamepad_parent,body.dsmode .ejs_virtualGamepad_parent{dis
 <div id="home">
  <div class="top">
   <div class="fn">
-   <button class="ico" id="fAdd" aria-label="Add games"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tip">Add games</span></button>
-   <button class="ico" id="fPlay" aria-label="Play a file"><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg><span class="tip">Play a file</span></button>
-   <button class="ico" id="fBios" aria-label="PlayStation BIOS"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/></svg><span class="tip">PS1 BIOS</span></button>
-   <button class="ico" id="fDesk" aria-label="Desktop consoles"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span class="tip">Desktop consoles</span></button>
-   <button class="ico" id="fSet" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span class="tip">Settings</span></button>
-   <button class="ico" id="fHelp" aria-label="Controls and help"><svg viewBox="0 0 24 24"><path d="M6 9h12a4 4 0 0 1 0 8c-2 0-3-2-6-2s-4 2-6 2a4 4 0 0 1 0-8z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="16" cy="12" r=".6"/><circle cx="17.5" cy="13.6" r=".6"/></svg><span class="tip">Controls</span></button>
+   <button class="ico" id="fAdd" aria-label="Add games"><i data-sp="add"></i><span class="tip">Add games</span></button>
+   <button class="ico" id="fPlay" aria-label="Play a file"><i data-sp="play"></i><span class="tip">Play a file</span></button>
+   <button class="ico" id="fBios" aria-label="PlayStation BIOS"><i data-sp="chip"></i><span class="tip">PS1 BIOS</span></button>
+   <button class="ico" id="fDesk" aria-label="Desktop consoles"><i data-sp="tv"></i><span class="tip">Desktop consoles</span></button>
+   <button class="ico" id="fSet" aria-label="Settings"><i data-sp="gear"></i><span class="tip">Settings</span></button>
+   <button class="ico" id="fHelp" aria-label="Controls and help"><i data-sp="pad"></i><span class="tip">Controls</span></button>
   </div>
   <div class="sp"></div>
-  <div class="me"><span class="clock" id="clock"></span><button class="chipme" id="meBtn" aria-label="Switch profile"><span class="av" id="meAv"></span><span id="meName"></span></button><img src="logo-192.png" alt=""></div>
+  <div class="me"><button id="lockBtn" hidden></button><span class="clock" id="clock"></span><button class="chipme" id="meBtn" aria-label="Switch profile"><span class="av" id="meAv"></span><span id="meName"></span></button><img src="logo-192.png" alt=""></div>
  </div>
  <div class="filters" id="filters" role="toolbar" aria-label="Filter by console"></div>
  <div class="rowwrap"><div class="cap" id="cap"></div><div id="row" role="listbox" aria-label="Games"></div></div>
@@ -358,6 +407,9 @@ body.padon .ejs_virtualGamepad_parent,body.dsmode .ejs_virtualGamepad_parent{dis
 
 <aside id="panel" aria-hidden="true"></aside>
 <div id="who" hidden><h1><img src="logo-192.png" alt="">Who's playing?</h1><div class="profs" id="profs"></div><p class="hint">Everyone shares the game library. Saves and progress are kept separate for each profile.</p></div>
+<div id="pin" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="pinT"><span id="pinIc"></span><h2 id="pinT"></h2><p id="pinS"></p><div id="pinD"></div>
+<div class="keys"><button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button><button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button><button data-d="C" aria-label="Delete">Del</button><button data-d="0">0</button><button data-d="OK">OK</button></div>
+<p id="pinE" role="alert"></p><div class="acts"><button class="btn sm" data-pin-cancel>Cancel</button></div></div></div>
 <div id="ask" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="askT"><h2 id="askT"></h2><p>Your progress is saved first, then the game shuts down completely.</p><div class="acts"><button class="btn" data-no>Cancel</button><button class="btn go" data-yes>Close game</button></div></div></div>
 <div id="drop">Drop games to add them</div>
 <div id="hints" aria-hidden="true"></div>
@@ -392,6 +444,35 @@ const ALL_SYS=[
  {id:'xbox',name:'Xbox',full:'Microsoft Xbox',ext:['iso','xiso'],c:['#43b02a','#0c3a08'],art:'Microsoft - Xbox',desk:'xemu'},
  {id:'x360',name:'Xbox 360',full:'Microsoft Xbox 360',ext:['iso','xex','zar'],c:['#9bd33a','#2b4a06'],art:'Microsoft - Xbox 360',desk:'xenia'}
 ];
+/* ---- pixel-art icons ---- */
+const PAL={W:'#ffffff',K:'#0a1336',O:'#ff5a1f',o:'#ffb38f',B:'#1d55e0',b:'#9fc0ff',S:'#9fd4ff',P:'#ffd23f',R:'#ff5a1f',Y:'#ffd23f',G:'#7dff9a',D:'#5b6378'};
+const PCLS={P:'pin',S:'scr',R:'pb',G:'led'};
+const SPRITES={
+ add:['..KKKKKKKK..','.KOOOOOOOOK.','KOOOOWWOOOOK','KOOOOWWOOOOK','KOOOOWWOOOOK','KOWWWWWWWWOK','KOWWWWWWWWOK','KOOOOWWOOOOK','KOOOOWWOOOOK','KOOOOWWOOOOK','.KOOOOOOOOK.','..KKKKKKKK..'],
+ play:['............','.KK.........','.KoKK.......','.KoOOKK.....','.KoOOOOKK...','.KoOOOOOOKK.','.KoOOOOOOKK.','.KoOOOOKK...','.KoOOKK.....','.KoKK.......','.KK.........','............'],
+ chip:['..P.P..P.P..','.KKKKKKKKKK.','PKBBBBBBBBKP','.KBbbBBBBBK.','PKBbBBBBBBKP','.KBBBBBBBBK.','PKBBBBBBBBKP','.KBBBBBBOBK.','PKBBBBBBBBKP','.KKKKKKKKKK.','..P.P..P.P..','............'],
+ tv:['...W....W...','....W..W....','.....WW.....','BBBBBBBBBBBB','BSSSSSSSBBBB','BSSSSSSSBOBB','BSSSSSSSBBBB','BSSSSSSSBOBB','BSSSSSSSBBBB','BBBBBBBBBBBB','.B........B.','............'],
+ gear:['.....WW.....','.WW.WWWW.WW.','.WWWWWWWWWW.','..WWWOOWWW..','.WWWO..OWWW.','WWWO....OWWW','WWWO....OWWW','.WWWO..OWWW.','..WWWOOWWW..','.WWWWWWWWWW.','.WW.WWWW.WW.','.....WW.....'],
+ pad:['............','............','..BBBBBBBB..','.BBBBBBBBBB.','BBWBBBBBBRBB','BWWWBBBBRBRB','BBWBBBBBBRBB','BBBBBBBBBBBB','BBBB....BBBB','.BB......BB.','............','............'],
+ cart:['............','..WWWWWWWW..','..WWWWWWWW..','..WKKKKKKW..','..WKYYYYKW..','..WKYYYYKW..','..WKKKKKKW..','..WWWWWWWW..','..WWWWWWWW..','..WKWKWKWW..','..WWWWWWWW..','............'],
+ disc:['....WWWW....','..WWWWWWWW..','.WWWbWWWWWW.','.WWbWWWWWWW.','WWWWWKKWWWWW','WWWWK..KWWWW','WWWWK..KWWWW','WWWWWKKWWWWW','.WWWWWWWWWW.','.WWWWWWWWbW.','..WWWWWWWW..','....WWWW....'],
+ hand:['...WWWWWW...','...WKKKKW...','...WKbbKW...','...WKbbKW...','...WKKKKW...','...WWWWWW...','...WKWWWW...','...KKKWOW...','...WKWOWW...','...WWWWWW...','...WWWWWW...','............'],
+ wide:['............','............','.WWWWWWWWWW.','WWWKKKKKKWWW','WKWKbbbbKWWW','KKKKbbbbKWOW','WKWKbbbbKOWW','WWWKKKKKKWWW','.WWWWWWWWWW.','............','............','............'],
+ dual:['..WWWWWWWW..','..WKKKKKKW..','..WKbbbbKW..','..WKKKKKKW..','..WWWWWWWW..','...KK..KK...','..WWWWWWWW..','..WKKKKKKW..','..WKbbbbKW..','..WKKKKKKW..','..WWWWWWWW..','............'],
+ cube:['.....WW.....','...WWWWWW...','.WWWWWWWWWW.','KKKKWWWWbbbb','KKKKKKbbbbbb','KKKKKKbbbbbb','KKKKKKbbbbbb','KKKKKKbbbbbb','.KKKKKbbbbb.','...KKKbbb...','.....Kb.....','............'],
+ wand:['....WWWW....','....WKKW....','....WWWW....','....WKWW....','....KKKW....','....WKWW....','....WWWW....','....WOOW....','....WWWW....','....WKKW....','....WWWW....','....WWWW....'],
+ joy:['...OOO......','...OOO......','....W.......','....W.......','....W.......','...WWW......','WWWWWWWWWWW.','WKKKKKKKKOW.','WKKKKKKKKKW.','WWWWWWWWWWW.','............','............'],
+ all:['............','.WWWW..WWWW.','.WOOW..WbbW.','.WOOW..WbbW.','.WWWW..WWWW.','............','............','.WWWW..WWWW.','.WbbW..WOOW.','.WbbW..WOOW.','.WWWW..WWWW.','............'],
+ lock:['............','...WWWWW....','..WW...WW...','..W.....W...','..W.....W...','.YYYYYYYYY..','.YYYYKYYYY..','.YYYKKKYYY..','.YYYYKYYYY..','.YYYYYYYYY..','............','............'],
+ unlock:['......WWWWW.','.....WW...WW','.....W.....W','.....W......','.....W......','.YYYYYYYYY..','.YYYYKYYYY..','.YYYKKKYYY..','.YYYYKYYYY..','.YYYYYYYYY..','............','............']
+};
+function SPR(name,extra=''){
+ const rows=SPRITES[name]||SPRITES.all;let r='';
+ rows.forEach((row,y)=>{let x=0;while(x<12){const c=row[x];if(c==='.'){x++;continue}let w=1;while(x+w<12&&row[x+w]===c)w++;
+  r+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${PAL[c]||'#fff'}"${PCLS[c]?` class="${PCLS[c]}"`:''}/>`;x+=w}});
+ return `<svg class="sp sp-${name}${extra?' '+extra:''}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+}
+
 const MAKERS=['Nintendo','Sony','Sega','Microsoft','Atari'];
 const MK={"nes": ["Nintendo", "cart"], "snes": ["Nintendo", "cart"], "n64": ["Nintendo", "cart"], "nds": ["Nintendo", "dual"], "gb": ["Nintendo", "hand"], "gba": ["Nintendo", "wide"], "gc": ["Nintendo", "cube"], "wii": ["Nintendo", "wand"], "3ds": ["Nintendo", "dual"], "psx": ["Sony", "disc"], "ps2": ["Sony", "disc"], "segaMD": ["Sega", "cart"], "xbox": ["Microsoft", "disc"], "x360": ["Microsoft", "disc"], "atari2600": ["Atari", "joy"], "atari5200": ["Atari", "joy"], "atari7800": ["Atari", "joy"], "lynx": ["Atari", "wide"], "jaguar": ["Atari", "cart"]};
 ALL_SYS.forEach(s=>{const m=MK[s.id]||['Other','cart'];s.maker=m[0];s.icon=m[1]});
@@ -469,13 +550,13 @@ const savesOf=k=>saves.filter(s=>s.game===k&&(s.profile||1)===pid).sort((a,b)=>b
 function draw(anim){
  const counts={};games.forEach(g=>counts[g.sys]=(counts[g.sys]||0)+1);
  const cnt=n=>n===1?'1 game':n+' games';let lastMk='';
- $('#filters').innerHTML=`<button class="pill" data-f="all" aria-pressed="${filter==='all'}" style="--c1:#ff7a3d;--c2:#1446c8"><span class="ci"><svg viewBox="0 0 24 24">${ICON.all}</svg></span><span><b>All games</b><small>${cnt(games.length)}</small></span></button>`+
+ $('#filters').innerHTML=`<button class="pill" data-f="all" aria-pressed="${filter==='all'}" style="--c1:#ff7a3d;--c2:#1446c8"><span class="ci">${SPR('all')}</span><span><b>All games</b><small>${cnt(games.length)}</small></span></button>`+
   PILLS.map((s,k)=>{const n=counts[s.id]||0,lab=s.maker!==lastMk?`<span class="mk" aria-hidden="true">${s.maker}</span>`:'';lastMk=s.maker;
-   return lab+`<button class="pill${n?'':' zero'}" style="--i:${k+1};--c1:${s.c[0]};--c2:${s.c[1]}" data-f="${s.id}" aria-pressed="${filter===s.id}" aria-label="${esc(s.full)}, ${cnt(n)}"><span class="ci"><svg viewBox="0 0 24 24">${ICON[s.icon]}</svg></span><span><b>${esc(s.name)}</b><small>${s.desk&&!DESK?'Desktop app':cnt(n)}</small></span></button>`}).join('');
+   return lab+`<button class="pill${n?'':' zero'}" style="--i:${k+1};--c1:${s.c[0]};--c2:${s.c[1]}" data-f="${s.id}" aria-pressed="${filter===s.id}" aria-label="${esc(s.full)}, ${cnt(n)}"><span class="ci">${SPR(s.icon)}</span><span><b>${esc(s.name)}</b><small>${s.desk&&!DESK?'Desktop app':cnt(n)}</small></span></button>`}).join('');
  const fp=$('#filters .pill[aria-pressed=true]');if(fp&&anim!=='keep')fp.scrollIntoView({block:'nearest',inline:'nearest'});
  const list=shown();sel=Math.min(sel,list.length);
  if(anim){replay($('#row'),'stag');clearTimeout(draw.t);draw.t=setTimeout(()=>$('#row').classList.remove('stag'),1400)}
- $('#row').innerHTML=`<button class="tile add${sel===0?' sel':''}" data-i="0" role="option" aria-selected="${sel===0}" aria-label="Add games"><div class="art"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><b>Add games</b></div></button>`+
+ $('#row').innerHTML=`<button class="tile add${sel===0?' sel':''}" data-i="0" role="option" aria-selected="${sel===0}" aria-label="Add games"><div class="art">${SPR('add')}<b>Add games</b></div></button>`+
   list.map((g,i)=>{const s=sysOf(g.sys),u=coverUrl(g);
    const bg=u?`background-image:url('${u}')`:`background:radial-gradient(circle at 80% 15%,#ffffff40 0,transparent 40%),linear-gradient(150deg,${s.c[0]},${s.c[1]})`;
    return `<button class="tile${sel===i+1?' sel':''}" style="--i:${i+1}" data-i="${i+1}" role="option" aria-selected="${sel===i+1}" aria-label="${esc(title(g.name))}"><div class="art" style="${bg}"><i>${esc(s.name)}</i>${u?'':`<b>${esc(title(g.name))}</b>`}</div></button>`}).join('');
@@ -529,7 +610,7 @@ function drawInfo(){
 /* ---- events: home ---- */
 $('#filters').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;filter=b.dataset.f;sel=shown().length?1:0;draw(true);place()});
 $('#row').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const i=+t.dataset.i;if(i===sel){activate()}else{snd('move');select(i)}});
-function activate(){if(sel===0){snd('select');$('#many').click();return}const g=shown()[sel-1];if(g)startGame(g.key,null)}
+function activate(){if(sel===0){snd('select');requireAdmin(()=>$('#many').click());return}const g=shown()[sel-1];if(g)startGame(g.key,null)}
 $('#info').addEventListener('click',async e=>{
  const a=e.target.closest('[data-a]'),rm=e.target.closest('[data-rm]'),sl=e.target.closest('[data-slot]');
  const g=sel>0?shown()[sel-1]:null;
@@ -538,8 +619,8 @@ $('#info').addEventListener('click',async e=>{
  if(sl&&g){startGame(g.key,+sl.dataset.slot);return}
  if(!a)return;
  const act=a.dataset.a;
- if(act==='add')$('#many').click();
- if(act==='file')$('#file').click();
+ if(act==='add')requireAdmin(()=>$('#many').click());
+ if(act==='file')requireAdmin(()=>$('#file').click());
  if(act==='start'&&g)startGame(g.key,null);
  if(act==='deskclose'&&deskRun){window.superheat.kill(deskRun.id)}
  if(act==='continue'&&g){const l=savesOf(g.key)[0];startGame(g.key,l?l.id:null)}
@@ -547,6 +628,7 @@ $('#info').addEventListener('click',async e=>{
  if(act==='close')askClose();
  if(act==='grab'&&g){const b=await snap();if(b){g.cover=b;g.coverAuto=false;await G.put(g).catch(()=>{});await refresh();toast('Cover art updated')}else toast('Could not capture the screen')}
  if(act==='remove'&&g){
+  if(!(await requireAdmin()))return;
   if(g.key===current){toast('Switch to another game before removing this one');return}
   if(!a.classList.contains('sure')){a.classList.add('sure');a.textContent='Tap again to remove';setTimeout(()=>{if(a.isConnected){a.classList.remove('sure');a.textContent='Remove'}},3000);return}
   for(const v of savesOf(g.key))await S.del(v.id);await G.del(g.key);sel=Math.max(0,sel-1);await refresh();toast('Removed from library');
@@ -565,8 +647,8 @@ async function addFiles(files,thenPlay){
  if(thenPlay&&last){startGame(last,null);return}
  if(added){toast(added+(added>1?' games':' game')+' added');const i=shown().findIndex(g=>g.key===last);if(i>=0)select(i+1)}
 }
-$('#fAdd').onclick=()=>$('#many').click();
-$('#fPlay').onclick=()=>$('#file').click();
+$('#fAdd').onclick=()=>requireAdmin(()=>$('#many').click());
+$('#fPlay').onclick=()=>requireAdmin(()=>$('#file').click());
 $('#file').onchange=e=>{if(e.target.files[0])addFiles([e.target.files[0]],true);e.target.value=''};
 $('#many').onchange=e=>{addFiles([...e.target.files],false);e.target.value=''};
 $('#cover').onchange=async e=>{const f=e.target.files[0],g=sel>0?shown()[sel-1]:null;e.target.value='';if(!f||!g)return;
@@ -577,7 +659,7 @@ let dragN=0;
 document.addEventListener('dragenter',e=>{e.preventDefault();if(++dragN===1&&!started)$('#drop').style.display='grid'});
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('#drop').style.display='none'}});
-document.addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#drop').style.display='none';const f=[...e.dataTransfer.files];if(f.length)addFiles(f,false)});
+document.addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#drop').style.display='none';const f=[...e.dataTransfer.files];if(f.length)requireAdmin(()=>addFiles(f,false))});
 
 /* ---- side panel ---- */
 async function openPanel(kind){
@@ -714,6 +796,7 @@ async function deskAction(e){
  if(f){const k=f.dataset.find,r=await window.superheat.findEmulator(k);if(r){deskCfg.emu[k]=r;if(deskCfg.managed)delete deskCfg.managed[k];await saveDesk();toast(EMU[k].name+' found')}else toast(EMU[k].name+' was not found. Use Browse to pick it.');openPanel('desk')}
  if(b){const k=b.dataset.browse,r=await window.superheat.pickEmulator();if(r){deskCfg.emu[k]=r;if(deskCfg.managed)delete deskCfg.managed[k];await saveDesk();openPanel('desk')}}
  if(d){const k=d.dataset.dir,r=await window.superheat.pickFolder();if(r){deskCfg.dir[k]=r;await saveDesk();openPanel('desk')}}
+ if(sc&&!(await requireAdmin()))return;
  if(sc){const id=sc.dataset.scan,s=sysOf(id);sc.disabled=true;sc.textContent='Scanning…';
   try{const list=await window.superheat.scan(deskCfg.dir[id],s.ext);let n=0;
    for(const it of list){const key=it.path+'|'+id;if(await G.get(key))continue;await G.put({key,name:it.name,sys:id,path:it.path,size:it.size,cover:null,added:Date.now(),lastBy:{}});n++}
@@ -738,11 +821,82 @@ async function artQueue(){
  }finally{artBusy=false}
 }
 
+/* ---- admin mode: Player 1 manages the library behind a PIN ---- */
+let admin={on:false,hash:'',salt:''},unlockUntil=0;
+const ADMIN_MIN=30;
+const adminName=()=>profiles[0]?profiles[0].name:'Player 1';
+const unlocked=()=>Date.now()<unlockUntil;
+async function hashPin(pin,salt){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin));return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+const pinUp=()=>!$('#pin').hidden;
+let pinVal='',pinDone=null,pinTyped=false;
+function pinShow(){$('#pinD').innerHTML=Array.from({length:6},(_,i)=>`<i class="${i<pinVal.length?'on':''}"></i>`).join('')}
+function pinAsk(title,sub){
+ return new Promise(res=>{
+  pinVal='';pinTyped=false;pinDone=v=>{$('#pin').hidden=true;pinDone=null;hints();res(v)};
+  $('#pinT').textContent=title;$('#pinS').textContent=sub||'';$('#pinE').textContent='';pinShow();
+  $('#pin').hidden=false;snd('open');hints();setTimeout(()=>focusEl($('#pin [data-d="1"]')),40);
+ });
+}
+function pinKey(d){
+ if(d==='C'){pinVal=pinVal.slice(0,-1)}else if(d==='OK'){pinSubmit();return}else if(pinVal.length<6){pinVal+=d}
+ $('#pinE').textContent='';pinShow();
+}
+function pinSubmit(){if(pinVal.length<4){$('#pinE').textContent='Enter 4 to 6 digits';snd('error');return}pinDone&&pinDone(pinVal)}
+$('#pin').addEventListener('click',e=>{const k=e.target.closest('[data-d]');if(k){pinKey(k.dataset.d);return}if(e.target.closest('[data-pin-cancel]'))pinDone&&pinDone(null)});
+function pinError(msg){snd('error');toast(msg)}
+async function saveAdmin(){await M.put('admin',admin);await M.put('adminUnlock',unlockUntil);drawLock()}
+async function checkPin(title,sub){
+ const p=await pinAsk(title,sub);if(p===null)return false;
+ if(await hashPin(p,admin.salt)!==admin.hash){pinError('Wrong PIN');return false}
+ return true;
+}
+async function enableAdmin(){
+ if(pid!==1){pinError('Switch to '+adminName()+' to turn on admin mode');return}
+ const a=await pinAsk('Create an admin PIN','4 to 6 digits. You need it to add or remove games, and to turn admin mode off.');
+ if(a===null){toast('Admin mode was not turned on');return}
+ const b=await pinAsk('Enter the PIN again','To make sure it is right.');
+ if(b===null){toast('Admin mode was not turned on');return}
+ if(a!==b){pinError("The PINs didn't match. Admin mode was not turned on.");return}
+ const salt=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ admin={on:true,salt,hash:await hashPin(a,salt)};unlockUntil=Date.now()+ADMIN_MIN*60e3;await saveAdmin();
+ snd('profile');toast('Admin mode is on. '+adminName()+' is the admin.');
+}
+async function disableAdmin(){
+ if(!(await checkPin('Enter the admin PIN','To turn admin mode off.')))return;
+ admin={on:false,hash:'',salt:''};unlockUntil=0;await saveAdmin();toast('Admin mode is off');
+}
+async function changePin(){
+ if(!(await checkPin('Enter your current PIN','To change the admin PIN.')))return;
+ const a=await pinAsk('Choose a new PIN','4 to 6 digits.');if(a===null)return;
+ const b=await pinAsk('Enter the new PIN again','');if(b===null)return;
+ if(a!==b){pinError("The PINs didn't match. Your PIN was not changed.");return}
+ admin.salt=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');admin.hash=await hashPin(a,admin.salt);await saveAdmin();toast('Admin PIN changed');
+}
+function lockNow(){unlockUntil=0;saveAdmin();toast('Locked: adding and removing games now needs the PIN')}
+// Run fn only if this profile may add or remove games right now.
+async function requireAdmin(fn){
+ if(!admin.on){fn&&fn();return true}
+ if(pid!==1){pinError('Only '+adminName()+' (admin) can add or remove games');return false}
+ if(unlocked()){fn&&fn();return true}
+ if(!(await checkPin('Admin PIN','Unlocks adding and removing games for '+ADMIN_MIN+' minutes.')))return false;
+ unlockUntil=Date.now()+ADMIN_MIN*60e3;await saveAdmin();toast('Unlocked for '+ADMIN_MIN+' minutes');
+ fn&&fn();return true;
+}
+function drawLock(){
+ const b=$('#lockBtn');if(!b)return;b.hidden=!admin.on;if(!admin.on)return;
+ if(pid&&pid!==1){b.innerHTML=SPR('lock')+'<span>Admin only</span>';b.setAttribute('aria-label','Only '+adminName()+' can add or remove games');b.classList.remove('open');return}
+ const u=unlocked(),m=Math.max(1,Math.ceil((unlockUntil-Date.now())/60e3));
+ b.innerHTML=SPR(u?'unlock':'lock')+`<span>${u?m+' min':'Locked'}</span>`;
+ b.setAttribute('aria-label',u?`Admin unlocked for ${m} more minutes. Lock now`:'Admin locked. Unlock with PIN');
+ b.classList.toggle('open',u);
+}
+setInterval(drawLock,20000);
+
 /* ---- profiles ---- */
 function drawMe(){const p=prof();$('#meAv').textContent=p.name.trim()[0]?p.name.trim()[0].toUpperCase():'?';$('#meAv').style.cssText=av(p);$('#meName').textContent=p.name}
 async function showWho(){
  const counts={};saves.forEach(v=>{const k=v.profile||1;counts[k]=(counts[k]||0)+1});
- $('#profs').innerHTML=profiles.map(p=>`<div class="prof" style="--i:${p.id-1}"><button class="pcard" data-p="${p.id}"><span class="av" style="${av(p)}">${initial(p)}</span><b>${esc(p.name)}</b><small>${p.id===pid?'Signed in':(counts[p.id]||0)+' save'+(counts[p.id]===1?'':'s')}</small></button><button class="ren" data-ren="${p.id}">Rename</button></div>`).join('');
+ $('#profs').innerHTML=profiles.map(p=>`<div class="prof" style="--i:${p.id-1}"><button class="pcard" data-p="${p.id}"><span class="av" style="${av(p)}">${initial(p)}</span><b>${esc(p.name)}</b>${admin.on&&p.id===1?'<span class="adm">ADMIN</span>':''}<small>${p.id===pid?'Signed in':(counts[p.id]||0)+' save'+(counts[p.id]===1?'':'s')}</small></button><button class="ren" data-ren="${p.id}">Rename</button></div>`).join('');
  $('#who').classList.remove('leaving');$('#who').hidden=false;hints();
  setTimeout(()=>focusEl($(`.pcard[data-p="${pid||1}"]`)||$('.pcard')),30);
 }
@@ -752,7 +906,7 @@ async function choose(id){
  if(started&&id!==pid){flush();await saveNow(true);try{sessionStorage.setItem('sh-profile',String(id))}catch(e){}M.put('lastProfile',id);setTimeout(()=>location.reload(),400);return}
  pid=id;M.put('lastProfile',id);try{sessionStorage.setItem('sh-profile',String(id))}catch(e){}
  const c=$(`.pcard[data-p="${id}"]`);c&&c.classList.add('go');$('#who').classList.add('leaving');
- drawMe();sel=shown().length?1:0;
+ drawMe();drawLock();sel=shown().length?1:0;
  setTimeout(()=>{$('#who').hidden=true;$('#who').classList.remove('leaving');draw(true);replay($('#home'),'enter');place();toast('Welcome, '+prof().name);focusEl($('#row .tile.sel'))},480);
 }
 function rename(id){
@@ -886,13 +1040,14 @@ const kindOf=id=>/054c|playstation|dualsense|dualshock|wireless controller|ps[34
 function hints(){
  const g=GLYPH[padKind],k=(x,l)=>`<span><kbd>${x}</kbd>${l}</span>`;
  const panel=$('#panel').classList.contains('open');
- if(askUp()){$('#hints').innerHTML=k(g.a,'Select')+k(g.b,'Cancel');return}
+ if(askUp()||pinUp()){$('#hints').innerHTML=k(g.a,'Select')+k(g.b,'Cancel');return}
  if(whoUp()){$('#hints').innerHTML=k(g.a,'Choose')+(padKind==='kb'?'':k(g.y,'Rename'))+(pid?k(g.b,'Back'):'');return}
  $('#hints').innerHTML=panel?k(g.a,'Select')+k(g.b,'Close'):
   ($('#home').hidden?k(g.home+(padKind==='kb'?'':' or Select+Start'),'Home'):
   k(g.a,sel===0&&navZone()==='row'?'Add games':'Select')+k(g.b,started?'Back to game':'Back')+k(g.lb+' / '+g.rb,'Console')+k(g.x,'Add games')+k(g.y,'Controls'));
 }
 function zones(){
+ if(pinUp())return[[...document.querySelectorAll('#pin [data-d="1"],#pin [data-d="2"],#pin [data-d="3"]')],[...document.querySelectorAll('#pin [data-d="4"],#pin [data-d="5"],#pin [data-d="6"]')],[...document.querySelectorAll('#pin [data-d="7"],#pin [data-d="8"],#pin [data-d="9"]')],[...document.querySelectorAll('#pin [data-d="C"],#pin [data-d="0"],#pin [data-d="OK"]')],[$('#pin [data-pin-cancel]')]];
  if(askUp())return[[...document.querySelectorAll('#ask .btn')]];
  if(whoUp())return[[...document.querySelectorAll('#who .pcard')],[...document.querySelectorAll('#who .ren')]].filter(z=>z.length);
  if($('#panel').classList.contains('open'))return[[...$('#panel').querySelectorAll('button,a')]];
@@ -904,11 +1059,12 @@ function where(){const zs=zones(),a=document.activeElement;for(let z=0;z<zs.leng
 function focusEl(el){if(!el)return;document.body.classList.add('nav');el.focus({preventScroll:false,focusVisible:true});el.scrollIntoView({block:'nearest',inline:'nearest'});hints()}
 function nav(dir){const b4=document.activeElement;navIn(dir);if(document.activeElement!==b4)snd('move')}
 function navIn(dir){
- if($('#home').hidden&&!whoUp()&&!askUp())return;
+ if($('#home').hidden&&!whoUp()&&!askUp()&&!pinUp())return;
  let [zs,z,i]=where();
- if(z<0&&(whoUp()||askUp())){focusEl(zs[0][0]);return}
+ if(z<0&&(whoUp()||askUp()||pinUp())){focusEl(zs[0][0]);return}
  if(z<0){const r=zs.findIndex(x=>x[0]&&x[0].closest('#row'));focusEl(r>=0?zs[r][Math.min(sel,zs[r].length-1)]:zs[0][0]);return}
  const zone=zs[z],inRow=zone[0].closest('#row'),inPanel=zone[0].closest('#panel');
+ if(zone[0].closest('#pin')&&(dir==='left'||dir==='right')){focusEl(zone[Math.max(0,Math.min(zone.length-1,i+(dir==='right'?1:-1)))]);return}
  if(zone[0].closest('#ask')){focusEl(zone[Math.max(0,Math.min(zone.length-1,i+(dir==='right'||dir==='down'?1:-1)))]);return}
  if(inPanel){if(dir==='down'||dir==='right')focusEl(zone[Math.min(i+1,zone.length-1)]);else focusEl(zone[Math.max(i-1,0)]);return}
  if(dir==='left'||dir==='right'){
@@ -925,6 +1081,7 @@ function navIn(dir){
 function press(){const a=document.activeElement;if(!a||a===document.body){nav('down');return}if(a.closest('#row')){activate();return}a.click()}
 function back(){
  snd('back');
+ if(pinUp()){pinDone&&pinDone(null);return}
  if(askUp()){cancelClose();return}
  if(whoUp()){if(pid){$('#who').hidden=true;hints();focusEl($('#row .tile.sel'))}return}
  if($('#panel').classList.contains('open')){closePanel();focusEl($('#row .tile.sel'));return}
@@ -933,8 +1090,13 @@ function back(){
 }
 function bumper(d){snd('filter');const ids=['all',...PILLS.map(s=>s.id)];filter=ids[(ids.indexOf(filter)+d+ids.length)%ids.length];sel=shown().length?1:0;draw(true);place();focusEl($('#row .tile.sel'))}
 const openHome=()=>$('#homeBtn').click();
-const homeUp=()=>!$('#home').hidden||whoUp()||askUp();
+const homeUp=()=>!$('#home').hidden||whoUp()||askUp()||pinUp();
 document.addEventListener('keydown',e=>{
+ if(pinUp()&&!e.target.closest('input')){
+  if(/^[0-9]$/.test(e.key)){e.preventDefault();pinTyped=true;pinKey(e.key);return}
+  if(e.key==='Backspace'){e.preventDefault();pinKey('C');return}
+  if(e.key==='Enter'&&pinTyped){e.preventDefault();pinSubmit();return}
+ }
  if(bootUp()){e.preventDefault();bootDone&&bootDone();return}
  if(e.target.closest&&e.target.closest('input'))return;
  if(padKind!=='kb'){padKind='kb';hints()}
@@ -946,7 +1108,7 @@ document.addEventListener('keydown',e=>{
  if($('#panel').classList.contains('open')||whoUp()||askUp())return;
  if(k==='q'||k==='Q'||k==='PageUp'){bumper(-1);return}
  if(k==='e'||k==='E'||k==='PageDown'){bumper(1);return}
- if(k==='+'||k==='='){$('#many').click();return}
+ if(k==='+'||k==='='){$('#fAdd').click();return}
  if(k==='?'||k==='/'){openPanel('help');return}
 });
 document.addEventListener('mousedown',()=>document.body.classList.remove('nav'));
@@ -971,11 +1133,11 @@ window.addEventListener('gamepaddisconnected',()=>{const any=navigator.getGamepa
    if(dirs[d]){if(!rep[k]){rep[k]=now+380;nav(d)}else if(now>rep[k]){rep[k]=now+120;nav(d)}}else rep[k]=0}
   if(e.a)press();
   if(e.b||e.home)back();
-  if(askUp())continue;
+  if(askUp()||pinUp())continue;
   if(whoUp()){if(e.y){const a=document.activeElement,c=a&&a.closest('.prof');if(c)rename(+c.querySelector('[data-p]').dataset.p)}continue}
   if(!$('#panel').classList.contains('open')){
    if(e.lb)bumper(-1);if(e.rb)bumper(1);
-   if(e.x)$('#many').click();if(e.y)openPanel('help');if(e.sel&&!b(9))showWho();
+   if(e.x)$('#fAdd').click();if(e.y)openPanel('help');if(e.sel&&!b(9))showWho();
    if(e.st){const g=sel>0?shown()[sel-1]:null;if(g)startGame(g.key,null)}
   }
  }
@@ -1063,6 +1225,9 @@ function settingsPanel(p){
  <h3 class="sh">Startup</h3>
  ${DESK?tg('autostart',sys2.autostart,'Start SuperHeat when the computer turns on')+tg('fullscreen',sys2.fullscreen,'Open in full screen','F11 switches any time'):'<p class="small">Startup options are in the SuperHeat desktop app.</p>'}
  ${DESK?'':`<h3 class="sh">Install</h3>${installUI()}`}
+ <h3 class="sh">Admin</h3>
+ ${tg('admin',admin.on,'Admin mode',admin.on?`${esc(adminName())} is the admin · ${unlocked()?'unlocked for '+Math.max(1,Math.ceil((unlockUntil-Date.now())/60e3))+' more min':'locked'}`:`Makes ${esc(adminName())} the admin: only they can add or remove games, after entering a PIN`)}
+ ${admin.on?`<div class="acts">${unlocked()?'<button class="btn sm" data-adm="lock">Lock now</button>':'<button class="btn sm" data-adm="unlock">Unlock for 30 minutes</button>'}<button class="btn sm" data-adm="pin">Change PIN</button></div>`:''}
  <h3 class="sh">Backup</h3>
  ${DESK?`<p class="small">One file holding every game in your library, all four profiles, every save (save slots and in-game saves), cover art and settings. PS2, GameCube, Wii, 3DS and Xbox games stay where they are on your disk; the backup remembers their locations.</p><div class="acts"><button class="btn go" data-exp>Export everything</button><button class="btn" data-imp>Import a backup</button></div>`:'<p class="small">Export and import are in the SuperHeat desktop app.</p>'}
  ${DESK?'<h3 class="sh">SuperHeat</h3><div class="acts"><button class="btn warn" data-quit>Quit SuperHeat</button></div>':''}`;
@@ -1075,6 +1240,9 @@ function reopenSettings(){
 }
 async function settingsAction(e){
  const t=e.target.closest('[data-tg]'),v=e.target.closest('[data-vol]'),tr=e.target.closest('[data-trk]');
+ const ad=e.target.closest('[data-adm]');
+ if(ad){const a=ad.dataset.adm;if(a==='lock')lockNow();if(a==='unlock')await requireAdmin();if(a==='pin')await changePin();reopenSettings();return}
+ if(t&&t.dataset.tg==='admin'){if(admin.on)await disableAdmin();else await enableAdmin();reopenSettings();return}
  if(t){const k=t.dataset.tg;
   if(k==='autostart'||k==='fullscreen'){sys2[k]=!sys2[k];try{sys2=await window.superheat.setSettings({[k]:sys2[k]})||sys2}catch(err){toast('Could not change that setting')}}
   else{cfg[k]=!cfg[k];await M.put('settings',cfg);applyAudio();musicTick();if(k==='sfx')snd('select')}
@@ -1129,6 +1297,7 @@ async function exportAll(btn){
  btn.disabled=false;btn.textContent=lab;
 }
 async function importAll(){
+ if(!(await requireAdmin()))return;
  if(!window.JSZip||!DESK)return;
  const data=await window.superheat.openBackup();if(!data)return;
  let zip,man;try{zip=await JSZip.loadAsync(data);man=JSON.parse(await zip.file('superheat.json').async('string'));if(man.app!=='SuperHeat')throw 0}catch(e){snd('error');toast('That file is not a SuperHeat backup');return}
@@ -1156,11 +1325,16 @@ async function importAll(){
 }
 setInterval(musicTick,400);
 
+document.querySelectorAll('[data-sp]').forEach(i=>{i.outerHTML=SPR(i.dataset.sp)});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.ico,.pill,#lockBtn,.tile.add');if(!b)return;b.classList.remove('tap');void b.offsetWidth;b.classList.add('tap');setTimeout(()=>b.classList.remove('tap'),650)},true);
+$('#pinIc').outerHTML=SPR('lock');
+$('#lockBtn').onclick=()=>{if(pid!==1){requireAdmin();return}if(unlocked())lockNow();else requireAdmin()};
 /* ---- clock + boot ---- */
 {const px=$('#pix');let h='';for(let i=0;i<22;i++){const z=4+Math.random()*10;h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${z.toFixed(0)}px;height:${z.toFixed(0)}px;--o:${(.15+Math.random()*.35).toFixed(2)};animation-duration:${(14+Math.random()*22).toFixed(1)}s;animation-delay:-${(Math.random()*30).toFixed(1)}s"></i>`}px.innerHTML=h}
 const tick=()=>$('#clock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});tick();setInterval(tick,15000);
 (async()=>{
  const dc=await M.get('desk');if(dc&&dc.emu)deskCfg=dc;
+ const ad=await M.get('admin');if(ad&&ad.on)admin=ad;unlockUntil=+(await M.get('adminUnlock'))||0;drawLock();
  const st=await M.get('settings');if(st)cfg=Object.assign(cfg,st);cfg.track=0;applyAudio();
  if(DESK&&window.superheat.getSettings){try{sys2=await window.superheat.getSettings()||sys2}catch(e){}}
  const ps=await M.get('profiles');if(Array.isArray(ps)&&ps.length===4)profiles=ps;
