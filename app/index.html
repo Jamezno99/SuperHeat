@@ -295,6 +295,7 @@ body.nav #panel :focus{outline:3px solid var(--orange);outline-offset:3px}
 .dk h3{margin:0 0 6px;font-size:18px;font-weight:900}.dk h3 small{display:block;font-size:13px;font-weight:600;color:var(--soft)}
 .path{font-size:13px;color:var(--soft);word-break:break-all;margin:0 0 8px}.path.ok{color:#9ff0c5}
 #panel .small{font-size:13px;color:var(--soft)}
+#panel .rdone{margin-top:16px;padding:14px;border-radius:12px;background:#ff5a1f22;border:1px solid #ff5a1f66;line-height:1.5}
 a.btn{text-decoration:none;color:#fff}
 #boot{position:fixed;inset:0;z-index:80;background:#000;container-type:size;cursor:pointer;overflow:hidden}
 #boot .tube{position:absolute;inset:0;background:radial-gradient(70% 80% at 50% 45%,#1446c8 0,#0b2a86 45%,#030b2c 100%);transform:scale(0,.004);opacity:0;animation:crt 1s cubic-bezier(.7,0,.3,1) .35s both}
@@ -446,6 +447,8 @@ body.padon .ejs_virtualGamepad_parent,body.dsmode .ejs_virtualGamepad_parent{dis
 
 <script src="lib/jszip.min.js"></script>
 <script src="lib/audio.js"></script>
+<script src="lib/pokerando-data.js"></script>
+<script src="lib/pokerando.js"></script>
 <script>
 {
 const DESK=!!(window.superheat&&window.superheat.launch);
@@ -628,10 +631,11 @@ function drawInfo(){
   <div class="acts">${run?'<button class="btn go" data-a="deskclose">Close game</button>':`<button class="btn go" data-a="start">${ready?'Start':'Install '+esc(e.name)}</button>`}<button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
   <p class="hint">${esc(e.name)} opens in its own window and keeps this game's saves itself, shared by every profile. Set up your controller in ${esc(e.name)} once.</p>`;return}
  $('#cap').textContent='';
+ if(!pokeCache.has(g.key))pokeOf(g).then(pk=>{const cur=sel>0?shown()[sel-1]:null;if(pk&&cur&&cur.key===g.key){const rm=info.querySelector('[data-a="cover"]');if(rm&&!info.querySelector('[data-a="rando"]')){const b=document.createElement('button');b.className='btn';b.dataset.a='rando';b.textContent='Randomize';rm.before(b)}}});
  info.innerHTML=`<h1>${esc(title(g.name))}</h1>
  <div class="meta"><span>${esc(s.full)}</span>${g.cover&&g.coverAuto?'<span>Cover captured from the game</span>':''}<span>${now?'Playing now':'Last played: '+esc(when(lastOf(g)))}</span><span>${sv.length} save${sv.length===1?'':'s'}</span><span>${sz(gsize(g))}</span></div>
  <div class="acts"><button class="btn go" data-a="start">${now?'Resume':sv.length?'Start new':'Start'}</button>${now?'<button class="btn" data-a="close">Close game</button>':''}${sv.length&&!now?'<button class="btn" data-a="continue">Continue from last save</button>':''}
- ${now?'<button class="btn" data-a="grab">Use this screen as cover</button>':''}<button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
+ ${now?'<button class="btn" data-a="grab">Use this screen as cover</button>':''}${pokeCache.get(g.key)?'<button class="btn" data-a="rando">Randomize</button>':''}<button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
  ${sv.length?`<p class="sub">Saved progress</p><div class="slots">${sv.map(v=>{let st='';if(v.shot){const u=URL.createObjectURL(v.shot);slotUrls.push(u);st=`style="background-image:url('${u}')"`}
   return `<div class="slot" style="--i:${sv.indexOf(v)}" role="button" tabindex="0" data-slot="${v.id}"><div class="sh" ${st}>${v.shot?'':'SAVE'}</div><div class="tx"><b>${v.auto?'Auto-save':'Save'}</b><small>${esc(when(v.time))}</small></div><button class="rm" data-rm="${v.id}" aria-label="Delete save">×</button></div>`}).join('')}</div>`:'<p class="hint">No saves yet. Use Save progress while playing; SuperHeat also auto-saves every two minutes.</p>'}`;
 }
@@ -653,6 +657,7 @@ $('#info').addEventListener('click',async e=>{
  if(act==='start'&&g)startGame(g.key,null);
  if(act==='deskclose'&&deskRun){window.superheat.kill(deskRun.id)}
  if(act==='continue'&&g){const l=savesOf(g.key)[0];startGame(g.key,l?l.id:null)}
+ if(act==='rando'&&g){if(await requireAdmin())openRando(g)}
  if(act==='cover')$('#cover').click();
  if(act==='close')askClose();
  if(act==='grab'&&g){const b=await snap();if(b){g.cover=b;g.coverAuto=false;await G.put(g).catch(()=>{});await refresh();toast('Cover art updated')}else toast('Could not capture the screen')}
@@ -691,10 +696,62 @@ document.addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('#drop').sty
 document.addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#drop').style.display='none';const f=[...e.dataTransfer.files];if(f.length)requireAdmin(()=>addFiles(f,false))});
 
 /* ---- side panel ---- */
+/* ---- Pokémon randomizer: makes a shuffled copy of a Gen 1–3 Pokémon game ---- */
+const pokeCache=new Map();
+async function pokeOf(g){
+ if(pokeCache.has(g.key))return pokeCache.get(g.key);
+ let pk=null;
+ if((g.sys==='gb'||g.sys==='gba')&&g.blob&&window.PokeRando){try{pk=PokeRando.detect(new Uint8Array(await g.blob.slice(0,0x150).arrayBuffer()))}catch(e){}}
+ pokeCache.set(g.key,pk);return pk;
+}
+let randoOpts={starters:true,wild:true,trainers:true,similar:true,noLegends:true},randoGame=null,randoDone=null;
+function randoPanel(p){
+ const g=randoGame,pk=pokeCache.get(g.key)||{name:''};
+ const tg=(k,label,sub)=>`<button class="tgl" data-rtg="${k}" aria-pressed="${!!randoOpts[k]}"><span><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span><i></i></button>`;
+ p.innerHTML=`<h2>Randomize <button class="btn sm" data-close>Close</button></h2>
+ <p>Makes a new, shuffled copy of <b>${esc(title(g.name))}</b> and adds it to your library. The original game and its saves aren't changed.</p>
+ <p class="small">Detected: Pokémon ${esc(pk.name.replace(/ \((U|E|U\/E)\)/,'').replace(/ 1\.\d$/,''))}</p>
+ <h3 class="sh">What to shuffle</h3>
+ ${tg('starters','Starter Pokémon',pk.name.startsWith('Yellow')?'Your first Pokémon and your rival\'s':'The three you choose from')}
+ ${tg('wild','Wild Pokémon','Grass, caves, water, fishing')}
+ ${tg('trainers','Trainer teams','Every trainer, gym leader and the Elite Four')}
+ <h3 class="sh">Rules</h3>
+ ${tg('similar','Keep strength similar','Swaps each Pokémon for one with similar base stats')}
+ ${tg('noLegends','No legendary Pokémon')}
+ <h3 class="sh">Seed</h3>
+ <p class="small">The same seed and settings always make the same game. Leave it blank for a new random one.</p>
+ <input id="rseed" inputmode="numeric" maxlength="9" placeholder="Random" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid #ffffff33;background:#00000033;color:#fff">
+ <div class="acts" style="margin-top:16px"><button class="btn go" data-rgo ${['starters','wild','trainers'].some(k=>randoOpts[k])?'':'disabled'}>Create randomized copy</button></div>
+ ${randoDone?`<div class="rdone"><b>${esc(randoDone.title)}</b> is in your library.${randoDone.starters.length?`<br>Starters: ${randoDone.starters.map(esc).join(', ')}`:''}<br><span class="small">Seed ${randoDone.seed} · ${randoDone.wild} wild areas · ${randoDone.trainers} trainers</span><div class="acts" style="margin-top:10px"><button class="btn sm go" data-rplay>Play it</button></div></div>`:''}
+ <p class="small" style="margin-top:18px">Works with the English versions of Red, Blue, Yellow, Gold, Silver, Crystal, Ruby, Sapphire, Emerald, FireRed and LeafGreen. Based on Universal Pokémon Randomizer.${DESK?' For more options and newer games, use <b>Universal Pokémon Randomizer</b> in Desktop consoles.':''}</p>`;
+}
+function openRando(g){randoGame=g;randoDone=null;openPanel('rando')}
+async function randoAction(e){
+ const p=$('#panel');if(!randoGame||!p.querySelector('[data-rgo]'))return;
+ const t=e.target.closest('[data-rtg]');
+ if(t){const k=t.dataset.rtg;randoOpts[k]=!randoOpts[k];t.setAttribute('aria-pressed',randoOpts[k]);snd('select');
+  const go=p.querySelector('[data-rgo]');go.disabled=!['starters','wild','trainers'].some(k=>randoOpts[k]);return}
+ if(e.target.closest('[data-rplay]')&&randoDone){const k=randoDone.key;closePanel();startGame(k,null);return}
+ const go=e.target.closest('[data-rgo]');if(!go||go.disabled)return;
+ if(!(await requireAdmin()))return;
+ const raw=($('#rseed').value||'').replace(/\D/g,''),seed=raw?+raw:Math.floor(Math.random()*1e9);
+ go.disabled=true;go.textContent='Shuffling…';
+ try{
+  const g=randoGame,src=new Uint8Array(await g.blob.arrayBuffer());
+  const res=PokeRando.randomize(src,Object.assign({},randoOpts,{seed}));
+  const ext=(g.name.match(/\.[^.]+$/)||[''])[0],base=title(g.name).replace(/ \(Randomized #\d+\)$/,'');
+  const name=`${base} (Randomized #${seed})${ext}`,key=name+'|'+g.sys;
+  await G.put({key,name,sys:g.sys,blob:new Blob([res.rom]),cover:g.cover||null,coverAuto:g.coverAuto||null,added:Date.now(),last:0,lastBy:{},rando:{from:g.key,seed,starters:res.starters}});
+  randoDone={key,title:title(name),seed,starters:res.starters,wild:res.wild,trainers:res.trainers};
+  snd('select');await refresh();const i=shown().findIndex(x=>x.key===key);if(i>=0)select(i+1);
+  p.classList.add('still');randoPanel(p);p.querySelector('[data-rplay]').focus();
+ }catch(err){go.disabled=false;go.textContent='Create randomized copy';toast(err.message||'Could not randomize this game')}
+}
 async function openPanel(kind){
  const p=$('#panel');p.classList.remove('still');snd('open');ctlCap=null;
  if(kind==='players'){playersPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='controls'){if(!ctlMap)await loadControls();controlsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
+ if(kind==='rando'){randoPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='settings'){settingsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='desk'){await deskPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='bios'){const b=await G.get('__bios');
@@ -713,7 +770,7 @@ async function openPanel(kind){
  [...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();
 }
 const closePanel=()=>{$('#panel').classList.remove('open');$('#panel').setAttribute('aria-hidden','true');hints()};
-$('#panel').addEventListener('click',e=>{deskAction(e);settingsAction(e);controlsAction(e);playersAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
+$('#panel').addEventListener('click',e=>{randoAction(e);deskAction(e);settingsAction(e);controlsAction(e);playersAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
 $('#fBios').onclick=()=>openPanel('bios');$('#fSet').onclick=()=>openPanel('settings');$('#fPlayers').onclick=()=>openPanel('players');$('#fDesk').onclick=()=>openPanel('desk');$('#fHelp').onclick=()=>openPanel('help');
 
 /* ---- saves ---- */
@@ -803,7 +860,11 @@ async function deskPanel(p){
   <div class="acts">${canInstall?(managed&&exe?`<button class="btn sm" data-inst="${k}">Update</button><button class="btn sm warn" data-uninst="${k}">Remove</button>`:`<button class="btn sm go" data-inst="${k}"${busy?' disabled':''}>${busy?'Installing…':exe?'Install built-in copy':'Install'}</button>`):''}
   <button class="btn sm" data-find="${k}">Use my own copy</button><button class="btn sm" data-browse="${k}">Browse…</button></div>
   ${cons.map(c=>`<p class="small" style="margin:12px 0 4px"><b>${esc(c.full)} games folder</b><br><span class="path">${deskCfg.dir[c.id]?esc(deskCfg.dir[c.id]):'No folder chosen'}</span></p>
-  <div class="acts"><button class="btn sm" data-dir="${c.id}">Choose folder</button>${deskCfg.dir[c.id]?`<button class="btn sm go" data-scan="${c.id}">Scan for games</button>`:''}</div>`).join('')}</div>`}).join('');
+  <div class="acts"><button class="btn sm" data-dir="${c.id}">Choose folder</button>${deskCfg.dir[c.id]?`<button class="btn sm go" data-scan="${c.id}">Scan for games</button>`:''}</div>`).join('')}</div>`}).join('')+
+ (window.superheat.installRandomizer?`<h3 class="sh">Tools</h3><div class="dk" data-emu="upr"><h3>Universal Pokémon Randomizer <small>Pokémon games from Game Boy to 3DS</small></h3>
+  <p class="path ${deskCfg.rando?'ok':''}">${emuBusy.upr?esc(emuBusy.upr):deskCfg.rando?'Installed and ready':'Not installed yet'}</p>
+  <p class="small">The full randomizer, with many more options than SuperHeat's built-in one. It opens in its own window: load a Pokémon game file, choose your settings, save the new game, then add that file to SuperHeat. It needs Java, which SuperHeat downloads for it if your computer doesn't have it.</p>
+  <div class="acts">${deskCfg.rando?`<button class="btn sm go" data-upr-open>Open</button><button class="btn sm" data-upr-inst>Update</button><button class="btn sm warn" data-upr-rm>Remove</button>`:`<button class="btn sm go" data-upr-inst${emuBusy.upr?' disabled':''}>${emuBusy.upr?'Installing…':'Install'}</button>`}</div></div>`:'');
 }
 const saveDesk=()=>M.put('desk',deskCfg);
 const emuBusy={};
@@ -820,6 +881,15 @@ async function installEmu(k){
 }
 async function deskAction(e){
  if(!DESK)return;
+ if(e.target.closest('[data-upr-inst]')){
+  if(emuBusy.upr)return;emuBusy.upr=PHASE.finding;openPanel('desk');
+  try{deskCfg.rando=await window.superheat.installRandomizer();await saveDesk();toast('Universal Pokémon Randomizer installed')}
+  catch(err){toast('Could not install the randomizer: '+String(err.message||err).replace(/^Error invoking remote method '[^']+': (Error: )?/,''))}
+  delete emuBusy.upr;openPanel('desk');return}
+ if(e.target.closest('[data-upr-open]')&&deskCfg.rando){
+  try{await window.superheat.launchRandomizer(deskCfg.rando.java,deskCfg.rando.jar);toast('Opening Universal Pokémon Randomizer…')}
+  catch(err){toast(String(err.message||err).replace(/^Error invoking remote method '[^']+': (Error: )?/,''))}return}
+ if(e.target.closest('[data-upr-rm]')){await window.superheat.removeRandomizer();delete deskCfg.rando;await saveDesk();toast('Universal Pokémon Randomizer removed');openPanel('desk');return}
  const f=e.target.closest('[data-find]'),b=e.target.closest('[data-browse]'),d=e.target.closest('[data-dir]'),sc=e.target.closest('[data-scan]');
  const ins=e.target.closest('[data-inst]'),un=e.target.closest('[data-uninst]'),all=e.target.closest('[data-install-all]');
  if(ins){installEmu(ins.dataset.inst);return}

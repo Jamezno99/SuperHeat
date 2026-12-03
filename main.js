@@ -302,3 +302,28 @@ ipcMain.handle('emu-remove', async (_e, key) => {
   return true;
 });
 ipcMain.handle('emu-root', () => EMU_ROOT());
+ipcMain.handle('rando-install', async () => {
+  if (installing.has('upr')) throw new Error('Already installing');
+  installing.add('upr');
+  try {
+    return await emuInstall.installRandomizer({
+      root: EMU_ROOT(), platform: process.platform, arch: process.arch, fetchFn: net.fetch, sevenZip: sevenZipPath(),
+      onProgress: (p) => { if (win && !win.isDestroyed()) win.webContents.send('emu-progress', 'upr', p); }
+    });
+  } finally { installing.delete('upr'); }
+});
+ipcMain.handle('rando-launch', async (_e, java, jar) => {
+  if (typeof java !== 'string' || typeof jar !== 'string' || !/PokeRandoZX\.jar$/i.test(jar)) throw new Error('Bad request');
+  if (!(await exists(jar))) throw new Error('Universal Pokémon Randomizer is not installed');
+  if (path.isAbsolute(java) && !(await exists(java))) throw new Error('Java not found');
+  // the randomizer asks to be started this way (it is what its own launcher does)
+  const child = spawn(java, ['-Xmx2048M', '-jar', jar, 'please-use-the-launcher'], { cwd: path.dirname(jar), stdio: 'ignore', detached: true });
+  await new Promise((res, rej) => { child.once('spawn', res); child.once('error', () => rej(new Error('Could not start Java'))); });
+  child.unref();
+  return true;
+});
+ipcMain.handle('rando-remove', async () => {
+  await fsp.rm(path.join(EMU_ROOT(), 'upr'), { recursive: true, force: true });
+  await fsp.rm(path.join(EMU_ROOT(), 'java'), { recursive: true, force: true });
+  return true;
+});

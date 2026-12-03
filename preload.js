@@ -19,5 +19,8 @@ contextBridge.exposeInMainWorld('superheat', {
   quit: () => ipcRenderer.invoke('quit'),
   installEmulator: (key) => ipcRenderer.invoke('emu-install', key),
   removeEmulator: (key) => ipcRenderer.invoke('emu-remove', key),
+  installRandomizer: () => ipcRenderer.invoke('rando-install'),
+  launchRandomizer: (java, jar) => ipcRenderer.invoke('rando-launch', java, jar),
+  removeRandomizer: () => ipcRenderer.invoke('rando-remove'),
   onEmuProgress: (cb) => ipcRenderer.on('emu-progress', (_e, key, p) => cb(key, p))
 });

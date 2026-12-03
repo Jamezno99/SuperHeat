@@ -179,4 +179,57 @@ async function installEmulator(key, opts) {
   return exe;
 }
 
-module.exports = { SOURCES, scoreAsset, pickDownload, unpack, findProgram, installEmulator, walk };
+
+// ---- Universal Pokémon Randomizer ZX (a Java program) ----
+// Uses Java if the computer already has it; otherwise downloads a private Java runtime
+// (Eclipse Temurin) into SuperHeat's folder, so nothing is installed system-wide.
+async function haveJava() {
+  try { await run('java', ['-version']); return 'java'; } catch (e) { return null; }
+}
+function jreAssetFor(platform, arch) {
+  const a = arch === 'arm64' ? 'aarch64' : 'x64';
+  if (platform === 'win32') return new RegExp(`^OpenJDK\\d+U-jre_${a}_windows_hotspot_.*\\.zip$`, 'i');
+  if (platform === 'darwin') return new RegExp(`^OpenJDK\\d+U-jre_${a}_mac_hotspot_.*\\.tar\\.gz$`, 'i');
+  return new RegExp(`^OpenJDK\\d+U-jre_${a}_linux_hotspot_.*\\.tar\\.gz$`, 'i');
+}
+async function installRandomizer(opts) {
+  const { root, platform, arch, fetchFn, sevenZip, onProgress = () => {} } = opts;
+  const dir = path.join(root, 'upr'), tmp = path.join(root, '_download_upr');
+  await fsp.mkdir(tmp, { recursive: true });
+  try {
+    onProgress({ phase: 'finding' });
+    const ua = (await releaseAssets('Ajarmar/universal-pokemon-randomizer-zx', fetchFn)).find((a) => /^PokeRandoZX.*\.zip$/i.test(a.name));
+    if (!ua) throw new Error('Could not find the Universal Pokémon Randomizer download');
+    const zip = await download(ua.url, path.join(tmp, ua.name), fetchFn, (p, got) => onProgress({ phase: 'downloading', pct: p * 0.3, bytes: got }));
+    onProgress({ phase: 'unpacking' });
+    await fsp.rm(dir, { recursive: true, force: true });
+    await unpack(zip, dir, platform, sevenZip);
+    const jar = (await walk(dir, 3)).find((f) => /^PokeRandoZX\.jar$/i.test(path.basename(f)));
+    if (!jar) throw new Error('Installed Universal Pokémon Randomizer, but could not find PokeRandoZX.jar');
+    let java = await haveJava();
+    if (!java) {
+      onProgress({ phase: 'finding' });
+      const want = jreAssetFor(platform, arch);
+      const ja = (await releaseAssets('adoptium/temurin21-binaries', fetchFn)).find((a) => want.test(a.name));
+      if (!ja) throw new Error('Could not find a Java download for this computer');
+      const jf = await download(ja.url, path.join(tmp, ja.name), fetchFn, (p, got) => onProgress({ phase: 'downloading', pct: 0.3 + p * 0.7, bytes: got }));
+      onProgress({ phase: 'unpacking' });
+      const jdir = path.join(root, 'java');
+      await fsp.rm(jdir, { recursive: true, force: true });
+      await unpack(jf, jdir, platform, sevenZip);
+      const exe = platform === 'win32' ? 'javaw.exe' : 'java';
+      java = (await walk(jdir, 5)).find((f) => path.basename(f) === exe && path.basename(path.dirname(f)) === 'bin');
+      if (!java) throw new Error('Downloaded Java, but could not find it');
+      if (platform !== 'win32') await fsp.chmod(java, 0o755).catch(() => {});
+      if (platform === 'darwin') await run('xattr', ['-dr', 'com.apple.quarantine', jdir]).catch(() => {});
+    } else if (platform === 'win32') {
+      java = 'javaw'; // no console window
+    }
+    onProgress({ phase: 'done' });
+    return { java, jar };
+  } finally {
+    await fsp.rm(tmp, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+module.exports = { SOURCES, scoreAsset, pickDownload, unpack, findProgram, installEmulator, walk, installRandomizer, jreAssetFor };

@@ -64,6 +64,8 @@ Open **Desktop consoles** (the monitor icon on the home screen) and click **Inst
 - Neon Drive, an original 80s synthwave menu theme synthesized live, plus menu sound effects.
 - Settings to start SuperHeat when the computer turns on and to open it in full screen, for a console-like setup.
 - Export and import: one `.superheat` backup file with every game, profile, save, cover and setting.
+- Pokémon randomizer: select an English Pokémon Red, Blue, Yellow, Gold, Silver, Crystal, Ruby, Sapphire, Emerald, FireRed or LeafGreen game and press **Randomize**. SuperHeat adds a shuffled copy to your library: new starters, wild Pokémon and trainer teams, with options to keep strength similar and leave out legendaries. The original game isn't changed. Works on phones too.
+- Universal Pokémon Randomizer (desktop app): one-click install from **Desktop consoles**, for many more options and Pokémon games up to the 3DS. SuperHeat downloads Java for it if your computer doesn't have it.
 
 Play games you own. SuperHeat does not include any games or BIOS files.
 
@@ -91,4 +93,4 @@ The repository must be public for free GitHub Pages hosting.
 
 ## Credits
 
-SuperHeat runs [EmulatorJS](https://github.com/EmulatorJS/EmulatorJS) with [libretro](https://www.libretro.com) cores (FCEUmm, Snes9x, Mupen64Plus-Next, melonDS, PCSX ReARMed, Gambatte, mGBA, Genesis Plus GX, Stella, a5200, ProSystem, Handy and Virtual Jaguar). Licensed under the GPL-3.0; see `LICENSE`.
+SuperHeat runs [EmulatorJS](https://github.com/EmulatorJS/EmulatorJS) with [libretro](https://www.libretro.com) cores (FCEUmm, Snes9x, Mupen64Plus-Next, melonDS, PCSX ReARMed, Gambatte, mGBA, Genesis Plus GX, Stella, a5200, ProSystem, Handy and Virtual Jaguar). The Pokémon randomizer reads each game's data the way [Universal Pokémon Randomizer ZX](https://github.com/Ajarmar/universal-pokemon-randomizer-zx) (GPL-3.0) does and uses its table locations; species data comes from the [pret/pokeemerald](https://github.com/pret/pokeemerald) disassembly. Licensed under the GPL-3.0; see `LICENSE`.
