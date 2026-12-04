@@ -39,6 +39,8 @@ jobs:
 
   release:
     needs: build
+    # Release even if the Mac build couldn't get a GitHub Mac machine; Windows and Linux must have built.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -48,6 +50,16 @@ jobs:
         with:
           path: out
           merge-multiple: true
+      - name: Check the builds
+        id: check
+        run: |
+          ls -la out
+          ls out/*.exe >/dev/null 2>&1 || { echo "::error::The Windows build is missing"; exit 1; }
+          ls out/*.AppImage >/dev/null 2>&1 || { echo "::error::The Linux build is missing"; exit 1; }
+          if ls out/*.dmg >/dev/null 2>&1; then echo "mac=yes" >> "$GITHUB_OUTPUT"; else
+            echo "mac=no" >> "$GITHUB_OUTPUT"
+            echo "::warning::No Mac build this time (GitHub had no free Mac machine). Run the workflow again later to add it to this release."
+          fi
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.v.outputs.version }}
@@ -57,7 +69,7 @@ jobs:
           body: |
             ## Download SuperHeat
             - **Windows:** `SuperHeat-Setup-${{ steps.v.outputs.version }}.exe` (installer) or `SuperHeat-Portable-${{ steps.v.outputs.version }}.exe` (no install)
-            - **Mac:** `SuperHeat-${{ steps.v.outputs.version }}-mac.dmg`
+            - **Mac:** ${{ steps.check.outputs.mac == 'yes' && format('`SuperHeat-{0}-mac.dmg`', steps.v.outputs.version) || 'coming soon (the Mac build will be added to this release shortly)' }}
             - **Linux:** `.AppImage` (any distro) or `.deb` (Ubuntu, Debian)
 
             SuperHeat is not code-signed yet, so Windows and macOS show a warning the first time. See the README for the one-time steps.
