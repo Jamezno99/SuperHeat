@@ -1,0 +1,51 @@
+name: Build SuperHeat OS (Raspberry Pi 5)
+
+# Run it by hand from the Actions tab after a release has finished building.
+# It takes about an hour and adds SuperHeat-OS-<version>.img.xz to that release.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Get SuperHeat for Raspberry Pi from the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v${{ steps.v.outputs.version }}" --repo "$GITHUB_REPOSITORY" \
+            --pattern 'SuperHeat-*-linux-arm64.deb' --dir os/stage-superheat/01-superheat/files
+          echo "${{ steps.v.outputs.version }}" > os/stage-superheat/02-console/files/version
+          ls -la os/stage-superheat/01-superheat/files
+          # Windows checkouts drop the executable flag; pi-gen only runs scripts that have it
+          chmod +x os/stage-superheat/prerun.sh os/stage-superheat/*/*.sh os/stage-superheat/02-console/files/superheat-update os/stage-superheat/02-console/files/superheat-usb
+      - uses: usimd/pi-gen-action@v1
+        id: build
+        with:
+          image-name: SuperHeat-OS-${{ steps.v.outputs.version }}
+          stage-list: stage0 stage1 stage2 ./os/stage-superheat
+          pi-gen-version: arm64
+          release: trixie
+          username: superheat
+          password: superheat
+          hostname: superheat
+          locale: en_US.UTF-8
+          timezone: America/Chicago
+          keyboard-keymap: us
+          keyboard-layout: English (US)
+          wpa-country: US
+          disable-first-boot-user-rename: 1
+          enable-ssh: 0
+          compression: xz
+          increase-runner-disk-size: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.version }}
+          files: ${{ steps.build.outputs.image-path }}
