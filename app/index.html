@@ -40,6 +40,17 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 .ico .tip{z-index:20;position:absolute;top:56px;left:50%;transform:translateX(-50%);background:#000c;border-radius:8px;padding:3px 10px;font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:3}
 .ico:hover .tip,.ico:focus-visible .tip{opacity:1}
 .top .sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;margin-left:6px;height:44px;padding:0 12px;border-radius:22px;background:#ffffff12;border:1px solid #ffffff22;min-width:0;width:min(280px,30vw);transition:background .2s,border-color .2s,width .25s}
+.search:focus-within{background:#ffffff22;border-color:var(--orange);width:min(340px,40vw)}
+.search svg{width:18px;height:18px;flex:none;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;opacity:.8}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:700 15px Archivo,sans-serif}
+.search input::placeholder{color:#ffffff90}.search input::-webkit-search-cancel-button{filter:invert(1)}
+.search kbd{font:800 11px Archivo,sans-serif;padding:2px 7px;border-radius:6px;background:#ffffff22;color:#ffffffc0}
+.search:focus-within kbd,body.padon .search kbd{display:none}
+@media (max-width:700px){.top{flex-wrap:wrap}.search{order:5;flex:1 1 100%;width:auto;margin:10px 0 0;height:40px}.search:focus-within{width:auto}.search kbd{display:none}}
+.tile .fav{position:absolute;right:8px;top:8px;width:26px;height:26px;z-index:2;filter:drop-shadow(0 2px 3px #0009)}
+.tile .fav svg{width:100%;height:100%}
+.info .pt{color:#ffd166}
 .me{display:flex;align-items:center;gap:12px;font-weight:800}
 .me img{width:44px;height:44px;border-radius:12px;box-shadow:0 0 0 2px #fff6}
 .clock{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
@@ -242,6 +253,10 @@ svg.sp{image-rendering:pixelated;overflow:visible}
 body.nav #pin :focus{outline:3px solid #fff;outline-offset:3px}
 #lockBtn{display:flex;align-items:center;gap:6px;border:0;border-radius:999px;background:var(--glass);padding:6px 12px 6px 8px;cursor:pointer;font-weight:800;font-size:13px;color:#fff}
 #lockBtn svg.sp{width:20px;height:20px}
+#updBtn{border:0;border-radius:999px;padding:8px 14px;cursor:pointer;font:800 13px Archivo,sans-serif;color:#fff;background:linear-gradient(135deg,var(--orange),#c2410c);box-shadow:0 0 0 0 #ff5a1f88;animation:updPulse 2.4s ease-out infinite}
+@keyframes updPulse{70%{box-shadow:0 0 0 12px #ff5a1f00}100%{box-shadow:0 0 0 0 #ff5a1f00}}
+#panel .upd{margin-top:8px;padding:14px;border-radius:12px;background:#ff5a1f1f;border:1px solid #ff5a1f55;line-height:1.5}
+#panel .upd .bar{height:8px;border-radius:4px;background:#ffffff22;overflow:hidden;margin-top:10px}#panel .upd .bar i{display:block;height:100%;background:var(--orange);transition:width .2s}
 #lockBtn.open{background:#ff5a1f33;box-shadow:inset 0 0 0 1px #ff5a1f88}
 .pcard .adm{display:inline-block;margin-top:2px;font-size:11px;font-weight:900;letter-spacing:.06em;background:var(--orange);color:#fff;border-radius:6px;padding:1px 7px}
 body.dsmode .stagep{background:radial-gradient(80% 70% at 50% 40%,#14318f,#020a24 75%)}
@@ -296,6 +311,9 @@ body.nav #panel :focus{outline:3px solid var(--orange);outline-offset:3px}
 .dk h3{margin:0 0 6px;font-size:18px;font-weight:900}.dk h3 small{display:block;font-size:13px;font-weight:600;color:var(--soft)}
 .path{font-size:13px;color:var(--soft);word-break:break-all;margin:0 0 8px}.path.ok{color:#9ff0c5}
 #panel .small{font-size:13px;color:var(--soft)}
+#panel .chrow{display:flex;gap:8px;align-items:center}#panel .chrow .tgl{flex:1}
+#panel .chin{display:block;width:100%;margin:0 0 10px;font:600 16px Archivo,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid #ffffff33;background:#00000033;color:#fff;resize:vertical}
+#panel textarea.chin{font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase}#panel textarea.chin::placeholder{text-transform:none;font-family:Archivo,sans-serif}
 #panel .rdone{margin-top:16px;padding:14px;border-radius:12px;background:#ff5a1f22;border:1px solid #ff5a1f66;line-height:1.5}
 a.btn{text-decoration:none;color:#fff}
 #boot{position:fixed;inset:0;z-index:80;background:#000;container-type:size;cursor:pointer;overflow:hidden}
@@ -466,6 +484,7 @@ body.padon .ph .shl,body.padon .ph .shr,body.padon .ph .lp,body.padon .ph .rp,bo
  <div class="pbar">
   <button class="btn sm" id="homeBtn"><img src="logo-64.png" alt="" style="width:22px;height:22px;border-radius:6px">Home <span style="opacity:.6;font-weight:600">(Esc)</span></button>
   <span class="t" id="ptitle"></span>
+  <button class="btn sm" id="cheatBtn">Cheats</button>
   <button class="btn sm go" id="saveNow" disabled>Save progress</button>
   <button class="btn sm ghost" id="closeBtn">Close game</button>
  </div>
@@ -483,8 +502,9 @@ body.padon .ph .shl,body.padon .ph .shr,body.padon .ph .lp,body.padon .ph .rp,bo
    <button class="ico" id="fSet" aria-label="Settings"><i data-sp="gear"></i><span class="tip">Settings</span></button>
    <button class="ico" id="fHelp" aria-label="Controls and help"><i data-sp="pad"></i><span class="tip">Controls</span></button>
   </div>
+  <label class="search" id="searchBox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="q" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
   <div class="sp"></div>
-  <div class="me"><button id="lockBtn" hidden></button><span class="clock" id="clock"></span><button class="chipme" id="meBtn" aria-label="Switch profile"><span class="av" id="meAv"></span><span id="meName"></span></button><img src="logo-192.png" alt=""></div>
+  <div class="me"><button id="updBtn" hidden></button><button id="lockBtn" hidden></button><span class="clock" id="clock"></span><button class="chipme" id="meBtn" aria-label="Switch profile"><span class="av" id="meAv"></span><span id="meName"></span></button><img src="logo-192.png" alt=""></div>
  </div>
  <div class="filters" id="filters" role="toolbar" aria-label="Filter by console"></div>
  <div class="rowwrap"><div class="cap" id="cap"></div><div id="row" role="listbox" aria-label="Games"></div></div>
@@ -509,7 +529,7 @@ body.padon .ph .shl,body.padon .ph .shr,body.padon .ph .lp,body.padon .ph .rp,bo
 <script>
 {
 const DESK=!!(window.superheat&&window.superheat.launch);
-const GITHUB_REPO='';/* set to "owner/SuperHeat" once the repo exists */
+const GITHUB_REPO='Jamezno99/SuperHeat';
 const RELEASES=GITHUB_REPO?'https://github.com/'+GITHUB_REPO+'/releases':'#';
 const ALL_SYS=[
  {id:'nes',name:'NES',full:'Nintendo Entertainment System',ext:['nes','fds','unf','unif'],c:['#ff5a1f','#a3200a'],art:'Nintendo - Nintendo Entertainment System'},
@@ -552,6 +572,7 @@ const SPRITES={
  joy:['...OOO......','...OOO......','....W.......','....W.......','....W.......','...WWW......','WWWWWWWWWWW.','WKKKKKKKKOW.','WKKKKKKKKKW.','WWWWWWWWWWW.','............','............'],
  all:['............','.WWWW..WWWW.','.WOOW..WbbW.','.WOOW..WbbW.','.WWWW..WWWW.','............','............','.WWWW..WWWW.','.WbbW..WOOW.','.WbbW..WOOW.','.WWWW..WWWW.','............'],
  players:['............','..QQ....UU..','.QQQQ..UUUU.','.QQQQ..UUUU.','..QQ....UU..','............','.QQQQ..UUUU.','QQQQQQUUUUUU','QQQQQQUUUUUU','QQQQQQUUUUUU','............','............'],
+ star:['.....KK.....','....KYYK....','....KYYK....','KKKKKYYKKKKK','KYYYYYYYYYYK','.KYYYYYYYYK.','..KYYYYYYK..','..KYYYYYYK..','.KYYYKKYYYK.','.KYYK..KYYK.','KYKK....KKYK','KK........KK'],
  lock:['............','...WWWWW....','..WW...WW...','..W.....W...','..W.....W...','.YYYYYYYYY..','.YYYYKYYYY..','.YYYKKKYYY..','.YYYYKYYYY..','.YYYYYYYYY..','............','............'],
  unlock:['......WWWWW.','.....WW...WW','.....W.....W','.....W......','.....W......','.YYYYYYYYY..','.YYYYKYYYY..','.YYYKKKYYY..','.YYYYKYYYY..','.YYYYYYYYY..','............','............']
 };
@@ -632,7 +653,13 @@ async function refresh(){
  const b=await G.get('__bios');bios=b?b.blob:null;
  draw();
 }
-const shown=()=>games.filter(g=>filter==='all'||g.sys===filter).sort((a,b)=>(b.key===current)-(a.key===current)||lastOf(b)-lastOf(a)||(b.added||0)-(a.added||0));
+const isFav=g=>!!(g.favBy&&g.favBy[pid]);
+const playOf=g=>((g.playBy&&g.playBy[pid])||0)+(g.key===current&&playLive?playLive:0);
+let query='';
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function matchQ(g){if(!query)return true;const t=norm(title(g.name)+' '+sysOf(g.sys).name+' '+sysOf(g.sys).full);return norm(query).split(' ').every(w=>t.includes(w))}
+function playText(sec){if(!sec)return 'Not played yet';if(sec<60)return 'Played less than a minute';const m=Math.floor(sec/60),h=Math.floor(m/60);return 'Played '+(h?h+' h'+(m%60?' '+(m%60)+' min':''):m+' min')}
+const shown=()=>games.filter(g=>(filter==='all'||(filter==='fav'?isFav(g):g.sys===filter))&&matchQ(g)).sort((a,b)=>(b.key===current)-(a.key===current)||lastOf(b)-lastOf(a)||(b.added||0)-(a.added||0));
 const savesOf=k=>saves.filter(s=>s.game===k&&(s.profile||1)===pid).sort((a,b)=>b.time-a.time);
 
 /* ---- drawing ---- */
@@ -640,6 +667,7 @@ function draw(anim){
  const counts={};games.forEach(g=>counts[g.sys]=(counts[g.sys]||0)+1);
  const cnt=n=>n===1?'1 game':n+' games';let lastMk='';
  $('#filters').innerHTML=`<button class="pill" data-f="all" aria-pressed="${filter==='all'}" style="--c1:#ff7a3d;--c2:#1446c8"><span class="ci">${SPR('all')}</span><span><b>All games</b><small>${cnt(games.length)}</small></span></button>`+
+  `<button class="pill${games.some(isFav)?'':' zero'}" data-f="fav" aria-pressed="${filter==='fav'}" style="--c1:#ffd166;--c2:#c2410c" aria-label="Favorites, ${cnt(games.filter(isFav).length)}"><span class="ci">${SPR('star')}</span><span><b>Favorites</b><small>${cnt(games.filter(isFav).length)}</small></span></button>`+
   PILLS.map((s,k)=>{const n=counts[s.id]||0,lab=s.maker!==lastMk?`<span class="mk" aria-hidden="true">${s.maker}</span>`:'';lastMk=s.maker;
    return lab+`<button class="pill${n?'':' zero'}" style="--i:${k+1};--c1:${s.c[0]};--c2:${s.c[1]}" data-f="${s.id}" aria-pressed="${filter===s.id}" aria-label="${esc(s.full)}, ${cnt(n)}"><span class="ci">${SPR(s.icon)}</span><span><b>${esc(s.name)}</b><small>${s.desk&&!DESK?'Desktop app':cnt(n)}</small></span></button>`}).join('');
  const fp=$('#filters .pill[aria-pressed=true]');if(fp&&anim!=='keep')fp.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -648,7 +676,7 @@ function draw(anim){
  $('#row').innerHTML=`<button class="tile add${sel===0?' sel':''}" data-i="0" role="option" aria-selected="${sel===0}" aria-label="Add games"><div class="art">${SPR('add')}<b>Add games</b></div></button>`+
   list.map((g,i)=>{const s=sysOf(g.sys),u=coverUrl(g);
    const bg=u?`background-image:url('${u}')`:`background:radial-gradient(circle at 80% 15%,#ffffff40 0,transparent 40%),linear-gradient(150deg,${s.c[0]},${s.c[1]})`;
-   return `<button class="tile${sel===i+1?' sel':''}" style="--i:${i+1}" data-i="${i+1}" role="option" aria-selected="${sel===i+1}" aria-label="${esc(title(g.name))}"><div class="art" style="${bg}"><i>${esc(s.name)}</i>${u?'':`<b>${esc(title(g.name))}</b>`}</div></button>`}).join('');
+   return `<button class="tile${sel===i+1?' sel':''}" style="--i:${i+1}" data-i="${i+1}" role="option" aria-selected="${sel===i+1}" aria-label="${esc(title(g.name))}${isFav(g)?', favorite':''}"><div class="art" style="${bg}">${isFav(g)?'<span class="fav" aria-hidden="true">'+SPR('star')+'</span>':''}<i>${esc(s.name)}</i>${u?'':`<b>${esc(title(g.name))}</b>`}</div></button>`}).join('');
  drawInfo();
 }
 function place(){
@@ -673,6 +701,11 @@ function drawInfo(){
   <p class="hint" style="font-size:15px;max-width:60ch">${esc(s.full)} games are too demanding to run in a web browser. The SuperHeat desktop app launches ${esc(e.name)} for them straight from this home screen, with the same library, box art and controller navigation.</p>
   ${GITHUB_REPO?`<div class="acts"><a class="btn go" href="${RELEASES}" target="_blank" rel="noopener">Get the desktop app</a></div>`:''}`;
   return}
+ if(!g&&(query||filter==='fav')&&!list.length){
+  $('#cap').textContent=query?'Search':'Favorites';
+  info.innerHTML=query?`<h1>No games match “${esc(query)}”</h1><div class="meta"><span>Searching ${filter==='all'?'all games':filter==='fav'?'your favorites':esc(sysOf(filter).full)}</span></div><div class="acts"><button class="btn" data-a="clearq">Clear search</button></div>`
+   :`<h1>No favorites yet</h1><p class="hint">Select a game and press <b>Favorite</b> to keep it here. Each profile has its own favorites.</p>`;
+  return}
  if(!g){
   $('#cap').textContent=games.length?'Library':'Welcome to SuperHeat';
   info.innerHTML=`<h1>${games.length?'Add more games':'Build your library'}</h1>
@@ -684,19 +717,26 @@ function drawInfo(){
  const s=sysOf(g.sys),sv=savesOf(g.key),now=g.key===current;
  if(g.path){const e=EMU[s.desk],run=deskRun&&deskRun.key===g.key,ready=!!deskCfg.emu[s.desk];$('#cap').textContent='';
   info.innerHTML=`<h1>${esc(title(g.name))}</h1>
-  <div class="meta"><span>${esc(s.full)}</span><span>Plays in ${esc(e.name)}</span>${g.cover&&g.coverAuto==='art'?'<span>Box art found online</span>':''}<span>${run?'Running now':'Last played: '+esc(when(lastOf(g)))}</span><span>${sz(gsize(g))}</span></div>
-  <div class="acts">${run?'<button class="btn go" data-a="deskclose">Close game</button>':`<button class="btn go" data-a="start">${ready?'Start':'Install '+esc(e.name)}</button>`}<button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
+  <div class="meta"><span>${esc(s.full)}</span><span>Plays in ${esc(e.name)}</span>${g.cover&&g.coverAuto==='art'?'<span>Box art found online</span>':''}<span>${run?'Running now':'Last played: '+esc(when(lastOf(g)))}</span>${playOf(g)?`<span class="pt">${esc(playText(playOf(g)))}</span>`:''}<span>${sz(gsize(g))}</span></div>
+  <div class="acts">${run?'<button class="btn go" data-a="deskclose">Close game</button>':`<button class="btn go" data-a="start">${ready?'Start':'Install '+esc(e.name)}</button>`}<button class="btn" data-a="fav" aria-pressed="${isFav(g)}">${isFav(g)?'★ Favorite':'☆ Favorite'}</button><button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
   <p class="hint">${esc(e.name)} opens in its own window and keeps this game's saves itself, shared by every profile. Set up your controller in ${esc(e.name)} once.</p>`;return}
  $('#cap').textContent='';
  if(!pokeCache.has(g.key))pokeOf(g).then(pk=>{const cur=sel>0?shown()[sel-1]:null;if(pk&&cur&&cur.key===g.key){const rm=info.querySelector('[data-a="cover"]');if(rm&&!info.querySelector('[data-a="rando"]')){const b=document.createElement('button');b.className='btn';b.dataset.a='rando';b.textContent='Randomize';rm.before(b)}}});
  info.innerHTML=`<h1>${esc(title(g.name))}</h1>
- <div class="meta"><span>${esc(s.full)}</span>${g.cover&&g.coverAuto?'<span>Cover captured from the game</span>':''}<span>${now?'Playing now':'Last played: '+esc(when(lastOf(g)))}</span><span>${sv.length} save${sv.length===1?'':'s'}</span><span>${sz(gsize(g))}</span></div>
+ <div class="meta"><span>${esc(s.full)}</span>${g.cover&&g.coverAuto?'<span>Cover captured from the game</span>':''}<span>${now?'Playing now':'Last played: '+esc(when(lastOf(g)))}</span>${playOf(g)?`<span class="pt">${esc(playText(playOf(g)))}</span>`:''}<span>${sv.length} save${sv.length===1?'':'s'}</span><span>${sz(gsize(g))}</span></div>
  <div class="acts"><button class="btn go" data-a="start">${now?'Resume':sv.length?'Start new':'Start'}</button>${now?'<button class="btn" data-a="close">Close game</button>':''}${sv.length&&!now?'<button class="btn" data-a="continue">Continue from last save</button>':''}
- ${now?'<button class="btn" data-a="grab">Use this screen as cover</button>':''}${pokeCache.get(g.key)?'<button class="btn" data-a="rando">Randomize</button>':''}<button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
+ <button class="btn" data-a="fav" aria-pressed="${isFav(g)}">${isFav(g)?'★ Favorite':'☆ Favorite'}</button><button class="btn" data-a="cheats">Cheats${(g.cheats||[]).some(c=>c.on)?' ('+g.cheats.filter(c=>c.on).length+' on)':''}</button>${now?'<button class="btn" data-a="grab">Use this screen as cover</button>':''}${pokeCache.get(g.key)?'<button class="btn" data-a="rando">Randomize</button>':''}<button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
  ${sv.length?`<p class="sub">Saved progress</p><div class="slots">${sv.map(v=>{let st='';if(v.shot){const u=URL.createObjectURL(v.shot);slotUrls.push(u);st=`style="background-image:url('${u}')"`}
   return `<div class="slot" style="--i:${sv.indexOf(v)}" role="button" tabindex="0" data-slot="${v.id}"><div class="sh" ${st}>${v.shot?'':'SAVE'}</div><div class="tx"><b>${v.auto?'Auto-save':'Save'}</b><small>${esc(when(v.time))}</small></div><button class="rm" data-rm="${v.id}" aria-label="Delete save">×</button></div>`}).join('')}</div>`:'<p class="hint">No saves yet. Use Save progress while playing; SuperHeat also auto-saves every two minutes.</p>'}`;
 }
 
+/* ---- search ---- */
+function setQuery(v){query=v.trim();if($('#q').value!==v)$('#q').value=v;sel=shown().length?1:0;draw('keep');place()}
+$('#q').addEventListener('input',e=>setQuery(e.target.value));
+$('#q').addEventListener('keydown',e=>{
+ if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if($('#q').value)setQuery('');else $('#q').blur()}
+ if(e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();e.stopPropagation();$('#q').blur();const t=$('#row .tile.sel')||$('#row .tile');t&&t.focus({preventScroll:true})}
+});
 /* ---- events: home ---- */
 $('#filters').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;filter=b.dataset.f;sel=shown().length?1:0;draw(true);place()});
 $('#row').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const i=+t.dataset.i;if(i===sel){activate()}else{snd('move');select(i)}});
@@ -714,6 +754,10 @@ $('#info').addEventListener('click',async e=>{
  if(act==='start'&&g)startGame(g.key,null);
  if(act==='deskclose'&&deskRun){window.superheat.kill(deskRun.id)}
  if(act==='continue'&&g){const l=savesOf(g.key)[0];startGame(g.key,l?l.id:null)}
+ if(act==='fav'&&g){g.favBy=Object.assign({},g.favBy,{[pid]:!isFav(g)});if(!g.favBy[pid])delete g.favBy[pid];await G.put(g);snd('select');toast(isFav(g)?'Added to favorites':'Removed from favorites');
+  const keep=g.key;draw('keep');const i=shown().findIndex(x=>x.key===keep);select(i>=0?i+1:Math.min(sel,shown().length));const b=$('#info [data-a="fav"]');b&&b.focus();return}
+ if(act==='clearq'){setQuery('');$('#q').focus();return}
+ if(act==='cheats'&&g){openCheats(g);return}
  if(act==='rando'&&g){if(await requireAdmin())openRando(g)}
  if(act==='cover')$('#cover').click();
  if(act==='close')askClose();
@@ -894,10 +938,81 @@ async function to3dsAction(e){
  }catch(err){snd('error');toast('Could not make the zip: '+String(err.message||err).slice(0,80))}
  to3ds.busy=false;if(p.querySelector('[data-3go]'))await redraw();
 }
+/* ---- cheats: per-game codes, applied through the emulator's cheat engine ---- */
+const CHEAT_KINDS={nes:'Game Genie codes, like SXIOPO',snes:'Game Genie or Pro Action Replay codes, like 7E0DBE09',n64:'GameShark codes, like 8033B21E 0008',psx:'GameShark codes, like 800B1234 0063',
+ gb:'GameShark or Game Genie codes, like 010F48DA',gba:'GameShark, Action Replay or CodeBreaker codes, like 82003E3C 0063',nds:'Action Replay codes',atari2600:'',atari5200:'',atari7800:'',lynx:'',jaguar:''};
+let cheatGame=null;
+function openCheats(g){cheatGame=g.key;openPanel('cheats')}
+const cheatCode=s=>s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).join('+');
+function applyCheats(g){const gm=window.EJS_emulator&&window.EJS_emulator.gameManager;if(!gm||!g)return;
+ try{gm.resetCheat();(g.cheats||[]).forEach((c,i)=>{if(c.on)gm.setCheat(i,1,cheatCode(c.code))})}catch(e){}}
+async function cheatsPanel(p){
+ const g=await G.get(cheatGame);if(!g){p.innerHTML='<h2>Cheats <button class="btn sm" data-close>Close</button></h2><p>That game is no longer in the library.</p>';return}
+ const list=g.cheats||[],kind=CHEAT_KINDS[g.sys],live=g.key===current&&started;
+ p.innerHTML=`<h2>Cheats <button class="btn sm" data-close>Close</button></h2>
+ <p><b>${esc(title(g.name))}</b>${live?' · changes apply right away':' · cheats turn on when the game starts'}</p>
+ ${list.length?list.map((c,i)=>`<div class="chrow"><button class="tgl" data-ch="${i}" aria-pressed="${!!c.on}"><span><b>${esc(c.name||'Cheat '+(i+1))}</b><small>${esc(c.code.split(/\r?\n/).filter(Boolean).slice(0,2).join(' · '))}${c.code.split(/\r?\n/).filter(Boolean).length>2?' …':''}</small></span><i></i></button><button class="btn sm warn" data-chdel="${i}" aria-label="Delete ${esc(c.name||'cheat')}">Delete</button></div>`).join('')
+  :'<p class="small">No cheats for this game yet.</p>'}
+ <h3 class="sh">Add a cheat</h3>
+ <input id="chName" maxlength="60" placeholder="Name, like Infinite lives" class="chin">
+ <textarea id="chCode" rows="3" placeholder="${kind?esc(kind[0].toUpperCase()+kind.slice(1)):'Cheat code'}. For codes with several lines, put each on its own line." class="chin" spellcheck="false" autocapitalize="characters"></textarea>
+ <div class="acts"><button class="btn go" data-chadd>Add cheat</button></div>
+ <p class="small">Find codes for your game by searching its name plus “${g.sys==='nes'||g.sys==='snes'?'Game Genie codes':g.sys==='gba'||g.sys==='nds'?'Action Replay codes':'GameShark codes'}”. A code made for a different version or region of the game may do nothing, or make the game misbehave: switch it off if that happens. ${kind===''?'This console\'s emulator may not support cheats.':''}</p>`;
+}
+async function cheatsAction(e){
+ const p=$('#panel');if(!p.querySelector('[data-chadd]'))return;
+ const g=await G.get(cheatGame);if(!g)return;g.cheats=g.cheats||[];
+ const redraw=async(focus)=>{const y=p.scrollTop;p.classList.add('still');await cheatsPanel(p);p.scrollTop=y;const f=focus&&p.querySelector(focus);f&&f.focus()};
+ const t=e.target.closest('[data-ch]');
+ if(t){const i=+t.dataset.ch,c=g.cheats[i];c.on=!c.on;await G.put(g);snd('select');
+  if(g.key===current&&started){try{window.EJS_emulator.gameManager.setCheat(i,c.on?1:0,cheatCode(c.code))}catch(x){}}
+  toast((c.name||'Cheat')+(c.on?' on':' off'));await redraw(`[data-ch="${i}"]`);refreshInfo();return}
+ const d=e.target.closest('[data-chdel]');
+ if(d){const i=+d.dataset.chdel;
+  if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='Tap again';setTimeout(()=>{if(d.isConnected){d.classList.remove('sure');d.textContent='Delete'}},3000);return}
+  g.cheats.splice(i,1);await G.put(g);
+  if(g.key===current&&started)applyCheats(g);toast('Cheat deleted');await redraw('#chName');refreshInfo();return}
+ if(e.target.closest('[data-chadd]')){
+  const name=$('#chName').value.trim(),code=$('#chCode').value.trim().toUpperCase();
+  if(!code){toast('Type or paste a cheat code first');$('#chCode').focus();return}
+  if(!/^[0-9A-Z :+\-\r\n]+$/.test(code)){toast('Cheat codes use only letters, numbers and spaces');$('#chCode').focus();return}
+  g.cheats.push({name:name||('Cheat '+(g.cheats.length+1)),code,on:true});await G.put(g);snd('select');
+  if(g.key===current&&started){try{window.EJS_emulator.gameManager.setCheat(g.cheats.length-1,1,cheatCode(code))}catch(x){}}
+  toast('Cheat added and switched on');await redraw('#chName');refreshInfo();return}
+}
+async function refreshInfo(){games=(await G.all()).filter(g=>g.sys!=='bios');drawInfo()}
+/* ---- desktop updates ---- */
+const upd={current:'',info:null,checking:false,busy:'',pct:0,error:''};
+function updWhat(i){return i.kind==='mac'?'SuperHeat downloads the new version and opens it. Drag SuperHeat into Applications to replace the old one.'
+ :i.kind==='portable'?'SuperHeat downloads the new version next to this one and restarts into it. You can delete the old file afterwards.'
+ :i.kind==='appimage'?'SuperHeat downloads the new AppImage next to this one and restarts into it.':'SuperHeat downloads the update, installs it and restarts. Your games and saves stay.'}
+function updButton(){const b=$('#updBtn');if(!b)return;const on=!!(upd.info&&upd.info.newer);b.hidden=!on;if(on)b.textContent=upd.busy?'Updating…':'Update to '+upd.info.latest}
+async function checkUpdate(manual){
+ if(!DESK||!window.superheat.checkUpdate||upd.checking)return;
+ upd.checking=true;upd.error='';if(manual)reopenSettingsIfOpen();
+ try{upd.info=await window.superheat.checkUpdate();upd.current=upd.info.current;
+  if(upd.info.newer){if(!manual)toast('SuperHeat '+upd.info.latest+' is available');}else if(manual)toast('SuperHeat is up to date')}
+ catch(err){upd.error='Could not check for updates: '+String(err.message||err).replace(/^Error invoking remote method '[^']+': (Error: )?/,'');if(manual)toast(upd.error)}
+ upd.checking=false;updButton();reopenSettingsIfOpen();
+}
+async function installUpdate(){
+ if(upd.busy||!upd.info||!upd.info.asset)return;
+ try{flush();if(started)await saveNow(true)}catch(e){}
+ upd.busy='Downloading…';upd.pct=0;updButton();reopenSettingsIfOpen();
+ try{const r=await window.superheat.installUpdate();
+  if(r.done==='opened'){upd.busy='';toast('Opened the new version. Drag SuperHeat into Applications.')}
+  else{upd.busy='Restarting into SuperHeat '+upd.info.latest+'…';toast('Restarting to finish the update')}}
+ catch(err){upd.busy='';upd.error='Update failed: '+String(err.message||err).replace(/^Error invoking remote method '[^']+': (Error: )?/,'');toast(upd.error)}
+ updButton();reopenSettingsIfOpen();
+}
+function reopenSettingsIfOpen(){const p=$('#panel');if(p.classList.contains('open')&&p.querySelector('[data-upd],[data-upd-check]')){const y=p.scrollTop;p.classList.add('still');settingsPanel(p);p.scrollTop=y}}
+if(DESK&&window.superheat.onUpdateProgress)window.superheat.onUpdateProgress(p=>{if(p.phase==='downloading'){upd.pct=p.pct;upd.busy='Downloading… '+Math.round(p.pct*100)+'%'}else if(p.phase==='installing')upd.busy='Installing…';
+ const bar=$('#panel .upd .bar i');if(bar){bar.style.width=Math.round(upd.pct*100)+'%';const t=bar.closest('.upd');}reopenSettingsIfOpen()});
 async function openPanel(kind){
  const p=$('#panel');p.classList.remove('still');snd('open');ctlCap=null;
  if(kind==='players'){playersPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='controls'){if(!ctlMap)await loadControls();controlsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
+ if(kind==='cheats'){await cheatsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='to3ds'){await to3dsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='rando'){randoPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='settings'){settingsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
@@ -918,7 +1033,7 @@ async function openPanel(kind){
  [...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();
 }
 const closePanel=()=>{$('#panel').classList.remove('open');$('#panel').setAttribute('aria-hidden','true');hints()};
-$('#panel').addEventListener('click',e=>{to3dsAction(e);randoAction(e);deskAction(e);settingsAction(e);controlsAction(e);playersAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
+$('#panel').addEventListener('click',e=>{cheatsAction(e);to3dsAction(e);randoAction(e);deskAction(e);settingsAction(e);controlsAction(e);playersAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
 $('#fBios').onclick=()=>openPanel('bios');$('#fSet').onclick=()=>openPanel('settings');$('#fPlayers').onclick=()=>openPanel('players');$('#fDesk').onclick=()=>openPanel('desk');$('#fHelp').onclick=()=>openPanel('help');
 
 /* ---- saves ---- */
@@ -937,6 +1052,8 @@ async function saveNow(auto){const em=window.EJS_emulator;if(!started||!em||!em.
 async function loadSlot(id){const v=await S.get(id),em=window.EJS_emulator;if(!v||!em||!em.gameManager)return;
  try{em.gameManager.loadState(new Uint8Array(await v.state.arrayBuffer()));toast('Save loaded')}catch(e){toast('That save could not be loaded')}}
 $('#saveNow').onclick=()=>saveNow(false);
+$('#updBtn').onclick=()=>openPanel('settings').then(()=>{const b=$('#panel [data-upd-go]');b&&b.scrollIntoView({block:'center'});b&&b.focus()});
+$('#cheatBtn').onclick=()=>{if(!current)return;openHome();setTimeout(()=>openCheats({key:current}),300)};
 
 /* ---- automatic cover art: capture the game's title screen ---- */
 async function looksGood(blob){try{const bm=await createImageBitmap(blob);const c=document.createElement('canvas');c.width=32;c.height=24;const x=c.getContext('2d');x.drawImage(bm,0,0,32,24);
@@ -986,12 +1103,12 @@ async function launchDesk(g){
  if(!DESK){toast(s.full+' games need the SuperHeat desktop app');return}
  if(!exe){if(window.superheat.installEmulator){toast('Installing '+e.name+'…');if(await installEmu(s.desk))launchDesk(await G.get(g.key)||g)}else{toast('Set up '+e.name+' first');openPanel('desk')}return}
  if(deskRun){toast('Close the game that is running first');return}
- try{const id=await window.superheat.launch(exe,e.args(g.path));deskRun={id,key:g.key};snd('start');musicTick();
+ try{const id=await window.superheat.launch(exe,e.args(g.path));deskRun={id,key:g.key,t0:Date.now()};snd('start');musicTick();
   g.lastBy=Object.assign({},g.lastBy,{[pid]:Date.now()});await G.put(g).catch(()=>{});
   toast('Starting '+title(g.name)+' in '+e.name);await refresh();
  }catch(err){toast('Could not start '+e.name+': '+String(err.message||err).slice(0,80))}
 }
-if(DESK)window.superheat.onExit(id=>{if(deskRun&&deskRun.id===id){deskRun=null;toast('Game closed');refresh()}});
+if(DESK)window.superheat.onExit(async id=>{if(deskRun&&deskRun.id===id){const r=deskRun;deskRun=null;await addPlay(r.key,Math.round((Date.now()-r.t0)/1000));toast('Game closed');refresh()}});
 async function deskPanel(p){
  if(!DESK){p.innerHTML=`<h2>Desktop consoles <button class="btn sm" data-close>Close</button></h2>
   <p>PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 are too demanding for a web browser. The SuperHeat desktop app launches the dedicated emulators for them (PCSX2, Dolphin, Azahar, xemu and Xenia) straight from this home screen.</p>
@@ -1323,7 +1440,14 @@ function buildDS(){
 }
 
 /* ---- play ---- */
-const flush=()=>{pullControls();try{window.EJS_emulator.gameManager.saveSaveFiles()}catch(e){}};
+const flush=()=>{pullControls();flushPlay();try{window.EJS_emulator.gameManager.saveSaveFiles()}catch(e){}};
+/* ---- play time: counts only while the game is on screen and running ---- */
+var playLive=0;
+async function addPlay(key,sec){if(!key||sec<1)return;const g=await G.get(key);if(!g)return;g.playBy=Object.assign({},g.playBy);g.playBy[pid]=(g.playBy[pid]||0)+sec;await G.put(g);const m=games.find(x=>x.key===key);if(m)m.playBy=g.playBy}
+function flushPlay(){if(!playLive||!current)return;const s=playLive;playLive=0;addPlay(current,s).catch(()=>{playLive+=s})}
+setInterval(()=>{const em=window.EJS_emulator;
+ if(started&&em&&em.started&&!em.paused&&!document.hidden&&$('#home').hidden)playLive+=5;
+ if(playLive>=60)flushPlay()},5000);
 function showHome(on){
  const h=$('#home');clearTimeout(showHome.t);
  document.body.classList.toggle('ingame',!on&&started);
@@ -1352,7 +1476,7 @@ async function startGame(key,slot){
   EJS_player:'#game',EJS_core:g.sys,EJS_gameName:title(g.name)+' ['+g.sys+']'+(pid>1?' P'+pid:''),EJS_gameID:key,
   EJS_gameUrl:new File([g.blob],g.name),EJS_pathtodata:'data/',EJS_DEBUG_XX:true,EJS_CacheLimit:1,
   EJS_startOnLoaded:true,EJS_color:'#ff5a1f',EJS_backgroundColor:'#020a24',EJS_language:'en-US',EJS_disableAutoLang:false,
-  EJS_onGameStart:()=>{setTimeout(assignSeats,300);$('#saveNow').disabled=false;if(!g.cover||g.coverAuto==='pending')autoCover(key,0);setInterval(()=>saveNow(true),120000);if(pendingSlot){const id=pendingSlot;pendingSlot=null;setTimeout(()=>loadSlot(id),600)}},
+  EJS_onGameStart:()=>{setTimeout(assignSeats,300);setTimeout(()=>applyCheats(g),1500);$('#saveNow').disabled=false;if(!g.cover||g.coverAuto==='pending')autoCover(key,0);setInterval(()=>saveNow(true),120000);if(pendingSlot){const id=pendingSlot;pendingSlot=null;setTimeout(()=>loadSlot(id),600)}},
   EJS_onSaveState:async d=>{saveSlot(d&&d.state,await snap(),false)},
   EJS_onLoadState:()=>{const l=savesOf(current)[0];if(l)loadSlot(l.id);else toast('No saves yet for this game')}
  });
@@ -1441,7 +1565,8 @@ document.addEventListener('keydown',e=>{
  if(k==='q'||k==='Q'||k==='PageUp'){bumper(-1);return}
  if(k==='e'||k==='E'||k==='PageDown'){bumper(1);return}
  if(k==='+'||k==='='){$('#fAdd').click();return}
- if(k==='?'||k==='/'){openPanel('help');return}
+ if(k==='/'||(k==='f'&&(e.ctrlKey||e.metaKey))){e.preventDefault();$('#q').focus();$('#q').select();return}
+ if(k==='?'){openPanel('help');return}
 });
 document.addEventListener('mousedown',()=>document.body.classList.remove('nav'));
 const held={},rep={};
@@ -1645,7 +1770,7 @@ async function playersAction(e){
 }
 
 /* ---- settings, sound and backup ---- */
-let cfg={music:true,track:0,mvol:6,sfx:true,svol:7},sys2={autostart:false,fullscreen:false};
+let cfg={music:true,track:0,mvol:6,sfx:true,svol:7,autoUpdate:true},sys2={autostart:false,fullscreen:false};
 const A=window.SHAudio||{sfx(){},play(){},stop(){},playing:()=>-1,setMusicVolume(){},setSfxVolume(){},unlock(){},tracks:[]};
 function snd(n){if(cfg.sfx)A.sfx(n)}
 function applyAudio(){A.setMusicVolume(cfg.mvol/10*0.9);A.setSfxVolume(cfg.sfx?cfg.svol/10:0)}
@@ -1676,6 +1801,12 @@ function settingsPanel(p){
  <h3 class="sh">Admin</h3>
  ${tg('admin',admin.on,'Admin mode',admin.on?`${esc(adminName())} is the admin · ${unlocked()?'unlocked for '+Math.max(1,Math.ceil((unlockUntil-Date.now())/60e3))+' more min':'locked'}`:`Makes ${esc(adminName())} the admin: only they can add or remove games, after entering a PIN`)}
  ${admin.on?`<div class="acts">${unlocked()?'<button class="btn sm" data-adm="lock">Lock now</button>':'<button class="btn sm" data-adm="unlock">Unlock for 30 minutes</button>'}<button class="btn sm" data-adm="pin">Change PIN</button></div>`:''}
+ ${DESK&&window.superheat.checkUpdate?`<h3 class="sh">Updates</h3>
+ <p class="small">You have SuperHeat ${esc(upd.current||'')}.${upd.info&&!upd.info.newer?' That\'s the latest version.':''}</p>
+ ${tg('autoUpdate',cfg.autoUpdate!==false,'Check for updates automatically','When SuperHeat starts, it looks for a new version on GitHub')}
+ ${upd.info&&upd.info.newer?`<div class="upd" data-upd><b>SuperHeat ${esc(upd.info.latest)} is available</b>${upd.busy?`<br>${esc(upd.busy)}<div class="bar"><i style="width:${Math.round((upd.pct||0)*100)}%"></i></div>`:`<br><span class="small">${upd.info.asset?updWhat(upd.info):'Download it from the Releases page.'}</span><div class="acts" style="margin-top:10px">${upd.info.asset?'<button class="btn go" data-upd-go>Update now</button>':''}<button class="btn sm" data-upd-page>What's new</button></div>`}</div>`
+  :`<div class="acts"><button class="btn" data-upd-check ${upd.checking?'disabled':''}>${upd.checking?'Checking…':'Check for updates'}</button></div>`}
+ ${upd.error?`<p class="small" style="color:#ffb4a2">${esc(upd.error)}</p>`:''}`:''}
  <h3 class="sh">Modded 3DS</h3>
  <p class="small">Download your DS and Game Boy games as one zip, laid out for a modded 3DS's SD card, with a step-by-step guide.</p><div class="acts"><button class="btn" data-3ds>Copy games to a 3DS</button></div>
  <h3 class="sh">Backup</h3>
@@ -1700,6 +1831,9 @@ async function settingsAction(e){
   reopenSettings()}
  if(v){const k=v.dataset.vol;cfg[k]=Math.max(0,Math.min(10,cfg[k]+(+v.dataset.d)));await M.put('settings',cfg);applyAudio();reopenSettings()}
  if(tr){cfg.track=+tr.dataset.trk;cfg.music=true;await M.put('settings',cfg);snd('select');A.stop(0.2);setTimeout(musicTick,250);reopenSettings()}
+ if(e.target.closest('[data-upd-check]')){await checkUpdate(true);return}
+ if(e.target.closest('[data-upd-go]')){installUpdate();return}
+ if(e.target.closest('[data-upd-page]')&&upd.info){window.superheat.openExternal?window.superheat.openExternal(upd.info.page):window.open(upd.info.page,'_blank');return}
  if(e.target.closest('[data-exp]'))exportAll(e.target.closest('[data-exp]'));
  if(e.target.closest('[data-3ds]')){to3ds.pick=null;openPanel('to3ds')}
  if(e.target.closest('[data-imp]'))importAll();
@@ -1791,6 +1925,7 @@ const tick=()=>$('#clock').textContent=new Date().toLocaleTimeString([],{hour:'n
  const se=await M.get('seats');if(se)seats=Object.assign(seats,se);
  const ad=await M.get('admin');if(ad&&ad.on)admin=ad;unlockUntil=+(await M.get('adminUnlock'))||0;drawLock();
  const st=await M.get('settings');if(st)cfg=Object.assign(cfg,st);cfg.track=0;applyAudio();
+ if(DESK&&window.superheat.appVersion){window.superheat.appVersion().then(v=>upd.current=v).catch(()=>{});if(cfg.autoUpdate!==false)setTimeout(()=>checkUpdate(false),8000)}
  if(DESK&&window.superheat.getSettings){try{sys2=await window.superheat.getSettings()||sys2}catch(e){}}
  const ps=await M.get('profiles');if(Array.isArray(ps)&&ps.length===4)profiles=ps;
  let sp=null;try{sp=+sessionStorage.getItem('sh-profile')||null}catch(e){}

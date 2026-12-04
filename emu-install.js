@@ -232,4 +232,4 @@ async function installRandomizer(opts) {
   }
 }
 
-module.exports = { SOURCES, scoreAsset, pickDownload, unpack, findProgram, installEmulator, walk, installRandomizer, jreAssetFor };
+module.exports = { SOURCES, scoreAsset, pickDownload, unpack, findProgram, installEmulator, walk, installRandomizer, jreAssetFor, download };

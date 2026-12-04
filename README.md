@@ -65,6 +65,10 @@ Open **Desktop consoles** (the monitor icon on the home screen) and click **Inst
 - Settings to start SuperHeat when the computer turns on and to open it in full screen, for a console-like setup.
 - Export and import: one `.superheat` backup file with every game, profile, save, cover and setting.
 - Pokémon randomizer: select an English Pokémon Red, Blue, Yellow, Gold, Silver, Crystal, Ruby, Sapphire, Emerald, FireRed or LeafGreen game and press **Randomize**. SuperHeat adds a shuffled copy to your library: new starters, wild Pokémon and trainer teams, with options to keep strength similar and leave out legendaries. The original game isn't changed. Works on phones too.
+- Favorites and search: star games for each profile and find them under **Favorites**, or type in the search box (press `/` on a keyboard) to filter the library.
+- Play time: SuperHeat counts how long each profile has played each game, including PS2, GameCube, Wii, 3DS and Xbox games.
+- Cheats: add Game Genie, Action Replay or GameShark codes to any game and switch them on or off, before or while playing.
+- Automatic updates (desktop app): SuperHeat checks GitHub for a new version when it starts and updates itself in one click. You can turn this off in Settings.
 - Copy games to a 3DS: Settings → **Copy games to a 3DS** downloads your DS, Game Boy and GBA games as one zip laid out for a modded 3DS's SD card (for TWiLight Menu++), with DS games trimmed and a step-by-step guide.
 - Universal Pokémon Randomizer (desktop app): one-click install from **Desktop consoles**, for many more options and Pokémon games up to the 3DS. SuperHeat downloads Java for it if your computer doesn't have it.
 

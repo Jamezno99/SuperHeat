@@ -264,6 +264,61 @@ ipcMain.handle('set-settings', async (_e, patch) => {
   saveSettings();
   return settings;
 });
+/* ---- updates: SuperHeat checks its own GitHub releases ---- */
+const REPO = 'Jamezno99/SuperHeat';
+const verParts = (v) => String(v).replace(/^v/i, '').split(/[.-]/).map((x) => parseInt(x, 10) || 0);
+function newer(a, b) { const x = verParts(a), y = verParts(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
+function installKind() {
+  if (process.platform === 'win32') return process.env.PORTABLE_EXECUTABLE_FILE ? 'portable' : 'installer';
+  if (process.platform === 'darwin') return 'mac';
+  return process.env.APPIMAGE ? 'appimage' : 'other';
+}
+const ASSET_FOR = {
+  portable: /^SuperHeat-Portable-[\d.]+\.exe$/i,
+  installer: /^SuperHeat-Setup-[\d.]+\.exe$/i,
+  mac: /^SuperHeat-[\d.]+-mac\.dmg$/i,
+  appimage: process.arch === 'arm64' ? /^SuperHeat-[\d.]+-linux-arm64\.AppImage$/i : /^SuperHeat-[\d.]+-linux-x86_64\.AppImage$/i
+};
+let lastRelease = null;
+ipcMain.handle('update-check', async () => {
+  const r = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'SuperHeat' } });
+  if (!r.ok) throw new Error(r.status === 404 ? 'No releases yet' : 'GitHub said ' + r.status);
+  const rel = await r.json();
+  const kind = installKind(), want = ASSET_FOR[kind];
+  const asset = want ? (rel.assets || []).find((a) => want.test(a.name)) : null;
+  lastRelease = { tag: rel.tag_name, asset, page: rel.html_url };
+  return { current: app.getVersion(), latest: String(rel.tag_name || '').replace(/^v/i, ''), newer: newer(rel.tag_name, app.getVersion()),
+    page: rel.html_url, kind, asset: asset ? { name: asset.name, size: asset.size } : null, notes: String(rel.body || '').slice(0, 2000) };
+});
+ipcMain.handle('update-install', async () => {
+  const rel = lastRelease;
+  if (!rel || !rel.asset) throw new Error('Check for updates first');
+  const kind = installKind(), a = rel.asset;
+  const send = (p) => { if (win && !win.isDestroyed()) win.webContents.send('update-progress', p); };
+  let dest;
+  if (kind === 'portable') dest = path.join(path.dirname(process.env.PORTABLE_EXECUTABLE_FILE), a.name);
+  else if (kind === 'appimage') dest = path.join(path.dirname(process.env.APPIMAGE), a.name);
+  else if (kind === 'mac') dest = path.join(app.getPath('downloads'), a.name);
+  else dest = path.join(app.getPath('temp'), 'superheat-update', a.name);
+  await fsp.mkdir(path.dirname(dest), { recursive: true });
+  const part = dest + '.download';
+  await emuInstall.download(a.browser_download_url, part, net.fetch, (p) => send({ phase: 'downloading', pct: p }));
+  const st = await fsp.stat(part);
+  if (a.size && st.size !== a.size) { await fsp.rm(part, { force: true }); throw new Error('The download was incomplete. Try again.'); }
+  await fsp.rm(dest, { force: true }).catch(() => {});
+  await fsp.rename(part, dest);
+  send({ phase: 'installing' });
+  if (kind === 'mac') { await shell.openPath(dest); return { done: 'opened', file: dest }; }
+  if (kind === 'appimage') await fsp.chmod(dest, 0o755);
+  // installer: silent install, then the installer starts the new version (--force-run)
+  const args = kind === 'installer' ? ['/S', '--updated', '--force-run'] : [];
+  const child = spawn(dest, args, { detached: true, stdio: 'ignore' });
+  await new Promise((res, rej) => { child.once('spawn', res); child.once('error', () => rej(new Error('Could not start the update'))); });
+  child.unref();
+  setTimeout(() => app.quit(), 600);
+  return { done: 'restarting', file: dest, old: kind === 'portable' ? process.env.PORTABLE_EXECUTABLE_FILE : kind === 'appimage' ? process.env.APPIMAGE : null };
+});
+ipcMain.handle('app-version', () => app.getVersion());
 ipcMain.handle('save-file', async (_e, data, name, label, ext) => {
   ext = String(ext || '').replace(/[^a-z0-9]/gi, '').slice(0, 10) || 'bin';
   const r = await dialog.showSaveDialog(win, {
