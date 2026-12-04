@@ -912,7 +912,7 @@ $('#info').addEventListener('click',async e=>{
  if(act==='cols'&&g){colGame=g.key;openPanel('cols');return}
  if(act==='colmanage'){colGame=null;openPanel('cols');return}
  if(act==='patch'&&g){if(await requireAdmin()){patchSt={game:g.key,file:null,bytes:null,name:'',err:null,done:null,busy:false};openPanel('patch')}return}
- if(act==='rando'&&g){if(await requireAdmin())openRando(g)}
+ if(act==='rando'&&g){const pk=pokeCache.get(g.key);if(pk&&pk.why){randoWhy=g;openPanel('randowhy');return}if(await requireAdmin())openRando(g)}
  if(act==='cover')$('#cover').click();
  if(act==='close')askClose();
  if(act==='grab'&&g){const b=await snap();if(b){g.cover=b;g.coverAuto=false;await G.put(g).catch(()=>{});await refresh();toast('Cover art updated')}else toast('Could not capture the screen')}
@@ -953,10 +953,34 @@ document.addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#drop').style
 /* ---- side panel ---- */
 /* ---- Pokémon randomizer: makes a shuffled copy of a Gen 1–3 Pokémon game ---- */
 const pokeCache=new Map();
+/* a game's ROM bytes, taken out of a .zip if it was added zipped */
+async function romOf(g){
+ const raw=new Uint8Array(await g.blob.arrayBuffer());
+ if(raw[0]===0x50&&raw[1]===0x4B&&raw[2]===3&&raw[3]===4&&window.JSZip){
+  const exts=sysOf(g.sys).ext.filter(x=>!['zip','7z'].includes(x)),z=await JSZip.loadAsync(raw);
+  const e=Object.values(z.files).find(f=>!f.dir&&exts.includes((f.name.split('.').pop()||'').toLowerCase()));
+  if(!e)throw new Error('No '+sysOf(g.sys).name+' game inside that zip');
+  return {bytes:await e.async('uint8array'),ext:'.'+e.name.split('.').pop().toLowerCase(),zipped:true};
+ }
+ return {bytes:raw,ext:(g.name.match(/\.[^.]+$/)||[''])[0].toLowerCase(),zipped:false};
+}
+const REGION={E:'USA',P:'Europe',D:'German',F:'French',I:'Italian',S:'Spanish',J:'Japanese',K:'Korean'};
 async function pokeOf(g){
  if(pokeCache.has(g.key))return pokeCache.get(g.key);
  let pk=null;
- if((g.sys==='gb'||g.sys==='gba')&&g.blob&&window.PokeRando){try{pk=PokeRando.detect(new Uint8Array(await g.blob.slice(0,0x150).arrayBuffer()))}catch(e){}}
+ if((g.sys==='gb'||g.sys==='gba')&&g.blob&&window.PokeRando){try{
+  let h=new Uint8Array(await g.blob.slice(0,0x150).arrayBuffer());
+  const is7z=h[0]===0x37&&h[1]===0x7A&&h[2]===0xBC&&h[3]===0xAF;
+  if(h[0]===0x50&&h[1]===0x4B&&h[2]===3&&h[3]===4)h=(await romOf(g)).bytes.subarray(0,0x150);
+  pk=is7z?null:PokeRando.detect(h);
+  if(!pk){
+   const asc=(a,b)=>String.fromCharCode(...h.subarray(a,b)).replace(/[^\x20-\x7e]/g,'').trim();
+   const hdr=g.sys==='gba'?asc(0xa0,0xac):asc(0x134,0x144);
+   if(/pok[eé]mon/i.test(g.name)||/POKEMON/.test(hdr)){
+    const code=g.sys==='gba'?asc(0xac,0xb0):'';
+    pk={why:is7z?'7z':'version',code,region:REGION[code.slice(3)]||'',hdr}}
+  }
+ }catch(e){}}
  pokeCache.set(g.key,pk);return pk;
 }
 let randoOpts={starters:true,wild:true,trainers:true,similar:true,noLegends:true},randoGame=null,randoDone=null;
@@ -980,6 +1004,12 @@ function randoPanel(p){
  ${randoDone?`<div class="rdone"><b>${esc(randoDone.title)}</b> is in your library.${randoDone.starters.length?`<br>Starters: ${randoDone.starters.map(esc).join(', ')}`:''}<br><span class="small">Seed ${randoDone.seed} · ${randoDone.wild} wild areas · ${randoDone.trainers} trainers</span><div class="acts" style="margin-top:10px"><button class="btn sm go" data-rplay>Play it</button></div></div>`:''}
  <p class="small" style="margin-top:18px">Works with the English versions of Red, Blue, Yellow, Gold, Silver, Crystal, Ruby, Sapphire, Emerald, FireRed and LeafGreen. Based on Universal Pokémon Randomizer.${DESK?' For more options and newer games, use <b>Universal Pokémon Randomizer</b> in Desktop consoles.':''}</p>`;
 }
+var randoWhy=null;
+function randoWhyPanel(p){const g=randoWhy,pk=(g&&pokeCache.get(g.key))||{};
+ p.innerHTML=`<h2>Can't randomize this one <button class="btn sm" data-close>Close</button></h2>
+ ${pk.why==='7z'?`<p><b>${esc(title(g.name))}</b> is packed in a .7z file, which SuperHeat can play but can't change. Unpack it (or re-zip it as a .zip) and add it again, and Randomize will work.</p>`
+ :`<p>SuperHeat's randomizer knows the English (USA) releases of Red, Blue, Yellow, Gold, Silver, Crystal, Ruby, Sapphire, Emerald, FireRed and LeafGreen. <b>${esc(title(g.name))}</b> doesn't match any of them${pk.code?` (game code <b>${esc(pk.code)}</b>${pk.region?', the '+esc(pk.region)+' version':''})`:''}.</p>
+ <p class="small">${pk.region&&pk.region!=='USA'?'Other regions keep their data in different places, so they need their own support.':'It may be a ROM hack, a translation or a different revision.'} For a USA copy the button randomizes right away. On the desktop app, the Universal Pokémon Randomizer (Desktop consoles → Tools) handles many more versions.</p>`}`}
 function openRando(g){randoGame=g;randoDone=null;openPanel('rando')}
 async function randoAction(e){
  const p=$('#panel');if(!randoGame||!p.querySelector('[data-rgo]'))return;
@@ -992,9 +1022,9 @@ async function randoAction(e){
  const raw=($('#rseed').value||'').replace(/\D/g,''),seed=raw?+raw:Math.floor(Math.random()*1e9);
  go.disabled=true;go.textContent='Shuffling…';
  try{
-  const g=randoGame,src=new Uint8Array(await g.blob.arrayBuffer());
+  const g=randoGame,rom=await romOf(g),src=rom.bytes;
   const res=PokeRando.randomize(src,Object.assign({},randoOpts,{seed}));
-  const ext=(g.name.match(/\.[^.]+$/)||[''])[0],base=title(g.name).replace(/ \(Randomized #\d+\)$/,'');
+  const ext=rom.ext,base=title(g.name).replace(/ \(Randomized #\d+\)$/,'');
   const name=`${base} (Randomized #${seed})${ext}`,key=name+'|'+g.sys;
   await G.put({key,name,sys:g.sys,blob:new Blob([res.rom]),cover:g.cover||null,coverAuto:g.coverAuto||null,added:Date.now(),last:0,lastBy:{},rando:{from:g.key,seed,starters:res.starters}});
   randoDone={key,title:title(name),seed,starters:res.starters,wild:res.wild,trainers:res.trainers};
@@ -1218,8 +1248,8 @@ async function patchAction(e){
  patchSt.name=($('#ptName').value||'').trim().slice(0,80)||patchSt.name;patchSt.busy=true;redraw();
  await new Promise(r=>setTimeout(r,30));
  try{
-  const res=RomPatch.apply(new Uint8Array(await g.blob.arrayBuffer()),patchSt.bytes,{force});
-  const ext=(g.name.match(/\.[^.]+$/)||[''])[0].toLowerCase(),name=patchSt.name.replace(/[\\/:*?"<>|]/g,'_')+ext,key=name+'|'+g.sys;
+  const rom=await romOf(g),res=RomPatch.apply(rom.bytes,patchSt.bytes,{force});
+  const ext=rom.ext,name=patchSt.name.replace(/[\\/:*?"<>|]/g,'_')+ext,key=name+'|'+g.sys;
   const old=await G.get(key);
   await G.put({key,name,sys:g.sys,blob:new Blob([res.rom]),cover:old&&old.cover||g.cover||null,coverAuto:old?old.coverAuto:g.coverAuto||null,added:Date.now(),last:old?old.last:0,lastBy:old?old.lastBy:{},playBy:old?old.playBy:undefined,patch:{from:g.key,file:patchSt.file,kind:res.kind}});
   patchSt.done={key,title:title(name),checked:res.checked,kind:res.kind,header:res.header};patchSt.err=null;snd('profile');
@@ -1390,6 +1420,7 @@ async function openPanel(kind){
  if(kind==='patch'){patchPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-pt-pick]').focus();hints();return}
  if(kind==='saves'){savesPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');(p.querySelector('[data-sv-load]')||p.querySelector('[data-close]')).focus();hints();return}
  if(kind==='year'){yearPick=null;await yearPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
+ if(kind==='randowhy'){randoWhyPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='rando'){randoPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='settings'){settingsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='desk'){await deskPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
