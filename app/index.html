@@ -262,6 +262,13 @@ body.nav #pin :focus{outline:3px solid #fff;outline-offset:3px}
 #updBtn{border:0;border-radius:999px;padding:8px 14px;cursor:pointer;font:800 13px Archivo,sans-serif;color:#fff;background:linear-gradient(135deg,var(--orange),#c2410c);box-shadow:0 0 0 0 #ff5a1f88;animation:updPulse 2.4s ease-out infinite}
 @keyframes updPulse{70%{box-shadow:0 0 0 12px #ff5a1f00}100%{box-shadow:0 0 0 0 #ff5a1f00}}
 #panel .upd{margin-top:8px;padding:14px;border-radius:12px;background:#ff5a1f1f;border:1px solid #ff5a1f55;line-height:1.5}
+#panel .cin{background:#ffffff14;border:1px solid #ffffff33;border-radius:10px;color:#fff;font:600 15px Archivo,sans-serif;padding:10px 12px;min-width:0;flex:1}#panel .cin:focus{outline:3px solid var(--orange);outline-offset:1px}
+#panel .svgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:14px}#panel .svgrid .slot{width:auto}
+#panel .yr-big{margin:6px 0 14px}#panel .yr-big b{display:block;font-size:54px;line-height:1;font-weight:900;background:linear-gradient(90deg,var(--orange),#ffd166);-webkit-background-clip:text;background-clip:text;color:transparent}#panel .yr-big span{color:var(--soft);font-weight:700}
+#panel .yr-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}#panel .yr-stats div{background:#ffffff10;border-radius:12px;padding:12px}#panel .yr-stats b{display:block;font-size:26px;font-weight:900}#panel .yr-stats span{font-size:13px;color:var(--soft)}
+#panel .yr-top{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}#panel .yr-top li{display:flex;align-items:center;gap:12px;background:#ffffff0d;border-radius:12px;padding:8px 10px}#panel .yr-top .n{font-weight:900;font-size:20px;width:22px;text-align:center;color:var(--orange)}#panel .yr-top .c{width:44px;height:44px;border-radius:8px;background:#071a55 center/cover;flex:none}#panel .yr-top b{display:block}#panel .yr-top small{color:var(--soft)}
+#panel .yr-bars{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;height:120px;align-items:end;margin:10px 0 6px}#panel .yr-bars div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}#panel .yr-bars i{display:block;width:100%;min-height:3px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#ffd166,var(--orange))}#panel .yr-bars small{font-size:11px;color:var(--soft)}
+#panel .btn[aria-pressed=true]{background:var(--orange);color:#fff}
 #panel .cxbar{background:#ffffff10;border:1px solid #ffffff22;border-radius:12px;padding:12px 14px;margin:10px 0}#panel .cxbar .bar{height:8px;border-radius:4px;background:#ffffff22;overflow:hidden;margin-top:10px}#panel .cxbar .bar i{display:block;height:100%;background:var(--orange);transition:width .2s}
 #panel .upd .bar{height:8px;border-radius:4px;background:#ffffff22;overflow:hidden;margin-top:10px}#panel .upd .bar i{display:block;height:100%;background:var(--orange);transition:width .2s}
 #lockBtn.open{background:#ff5a1f33;box-shadow:inset 0 0 0 1px #ff5a1f88}
@@ -528,7 +535,7 @@ body[data-theme=ultra] .info .desc a{color:#7cffb0}
  <div class="pbar">
   <button class="btn sm" id="homeBtn"><img src="logo-64.png" alt="" style="width:22px;height:22px;border-radius:6px">Home <span style="opacity:.6;font-weight:600">(Esc)</span></button>
   <span class="t" id="ptitle"></span>
-  <button class="btn sm" id="cheatBtn">Cheats</button>
+  <button class="btn sm" id="savesBtn">Saves</button><button class="btn sm" id="cheatBtn">Cheats</button>
   <button class="btn sm go" id="saveNow" disabled>Save progress</button>
   <button class="btn sm ghost" id="closeBtn">Close game</button>
  </div>
@@ -565,13 +572,14 @@ body[data-theme=ultra] .info .desc a{color:#7cffb0}
 <div id="drop">Drop games to add them</div>
 <div id="hints" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
-<input type="file" id="file" hidden><input type="file" id="many" multiple hidden><input type="file" id="bios" hidden><input type="file" id="cover" accept="image/*" hidden><input type="file" id="cxiFile" hidden>
+<input type="file" id="file" hidden><input type="file" id="many" multiple hidden><input type="file" id="bios" hidden><input type="file" id="cover" accept="image/*" hidden><input type="file" id="cxiFile" hidden><input type="file" id="patchFile" hidden>
 
 <script src="lib/jszip.min.js"></script>
 <script src="lib/audio.js"></script>
 <script src="lib/pokerando-data.js"></script>
 <script src="lib/pokerando.js"></script>
 <script src="lib/cxi.js"></script>
+<script src="lib/patcher.js"></script>
 <script>
 {
 const DESK=!!(window.superheat&&window.superheat.launch);
@@ -619,6 +627,7 @@ const SPRITES={
  all:['............','.WWWW..WWWW.','.WOOW..WbbW.','.WOOW..WbbW.','.WWWW..WWWW.','............','............','.WWWW..WWWW.','.WbbW..WOOW.','.WbbW..WOOW.','.WWWW..WWWW.','............'],
  players:['............','..QQ....UU..','.QQQQ..UUUU.','.QQQQ..UUUU.','..QQ....UU..','............','.QQQQ..UUUU.','QQQQQQUUUUUU','QQQQQQUUUUUU','QQQQQQUUUUUU','............','............'],
  star:['.....KK.....','....KYYK....','....KYYK....','KKKKKYYKKKKK','KYYYYYYYYYYK','.KYYYYYYYYK.','..KYYYYYYK..','..KYYYYYYK..','.KYYYKKYYYK.','.KYYK..KYYK.','KYKK....KKYK','KK........KK'],
+ shelf:['............','.OO.bb......','.OO.bb..YY..','.OO.bb..YY..','.OO.bb.YY...','.OO.bb.YY.W.','.OO.bb.YY.WW','.OO.bb.YY.WW','.OO.bb.YY.WW','KKKKKKKKKKKK','.K........K.','............'],
  lock:['............','...WWWWW....','..WW...WW...','..W.....W...','..W.....W...','.YYYYYYYYY..','.YYYYKYYYY..','.YYYKKKYYY..','.YYYYKYYYY..','.YYYYYYYYY..','............','............'],
  unlock:['......WWWWW.','.....WW...WW','.....W.....W','.....W......','.....W......','.YYYYYYYYY..','.YYYYKYYYY..','.YYYKKKYYY..','.YYYYKYYYY..','.YYYYYYYYY..','............','............']
 };
@@ -702,17 +711,21 @@ function detect(f){
  toast('Pick a console filter first, then add '+f.name);return null;
 }
 async function refresh(){
- games=(await G.all()).filter(g=>g.sys!=='bios');saves=await S.all();
+ games=(await G.all()).filter(g=>g.sys!=='bios');saves=await S.all();cols=(await M.get('collections:'+pid))||[];if(filter.startsWith('c:')&&!colOf(filter))filter='all';
  const b=await G.get('__bios');bios=b?b.blob:null;
  draw();
 }
 const isFav=g=>!!(g.favBy&&g.favBy[pid]);
+var cols=[];const COLC=[['#29d3c2','#0b5f8a'],['#b76bff','#3d1a8f'],['#ff6b8b','#8f1a3d'],['#7bd88f','#1d6b3a'],['#ffb347','#8a4b0b'],['#6bb6ff','#1a3d8f']];
+const colOf=f=>typeof f==='string'&&f.startsWith('c:')?cols.find(c=>c.id===f.slice(2)):null;
+const inCol=(g,c)=>!!c&&c.keys.includes(g.key);
+async function saveCols(){await M.put('collections:'+pid,cols)}
 const playOf=g=>((g.playBy&&g.playBy[pid])||0)+(g.key===current&&playLive?playLive:0);
 let query='';
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function matchQ(g){if(!query)return true;const t=norm(title(g.name)+' '+sysOf(g.sys).name+' '+sysOf(g.sys).full);return norm(query).split(' ').every(w=>t.includes(w))}
 function playText(sec){if(!sec)return 'Not played yet';if(sec<60)return 'Played less than a minute';const m=Math.floor(sec/60),h=Math.floor(m/60);return 'Played '+(h?h+' h'+(m%60?' '+(m%60)+' min':''):m+' min')}
-const shown=()=>games.filter(g=>(filter==='all'||(filter==='fav'?isFav(g):g.sys===filter))&&matchQ(g)).sort((a,b)=>(b.key===current)-(a.key===current)||sortCmp(a,b));
+const shown=()=>games.filter(g=>(filter==='all'||(filter==='fav'?isFav(g):filter.startsWith('c:')?inCol(g,colOf(filter)):g.sys===filter))&&matchQ(g)).sort((a,b)=>(b.key===current)-(a.key===current)||sortCmp(a,b));
 function sortCmp(a,b){const s=cfg.sort||'recent';
  if(s==='az')return title(a.name).localeCompare(title(b.name),undefined,{numeric:true,sensitivity:'base'});
  if(s==='most')return playOf(b)-playOf(a)||lastOf(b)-lastOf(a);
@@ -799,6 +812,7 @@ function draw(anim){
  const cnt=n=>n===1?'1 game':n+' games';let lastMk='';
  $('#filters').innerHTML=`<button class="pill" data-f="all" aria-pressed="${filter==='all'}" style="--c1:#ff7a3d;--c2:#1446c8"><span class="ci">${SPR('all')}</span><span><b>All games</b><small>${cnt(games.length)}</small></span></button>`+
   `<button class="pill${games.some(isFav)?'':' zero'}" data-f="fav" aria-pressed="${filter==='fav'}" style="--c1:#ffd166;--c2:#c2410c" aria-label="Favorites, ${cnt(games.filter(isFav).length)}"><span class="ci">${SPR('star')}</span><span><b>Favorites</b><small>${cnt(games.filter(isFav).length)}</small></span></button>`+
+  cols.map((c,k)=>{const n=games.filter(g=>inCol(g,c)).length,cc=COLC[k%COLC.length];return `<button class="pill${n?'':' zero'}" data-f="c:${esc(c.id)}" aria-pressed="${filter==='c:'+c.id}" style="--c1:${cc[0]};--c2:${cc[1]}" aria-label="Collection ${esc(c.name)}, ${cnt(n)}"><span class="ci">${SPR('shelf')}</span><span><b>${esc(c.name)}</b><small>${cnt(n)}</small></span></button>`}).join('')+
   PILLS.map((s,k)=>{const n=counts[s.id]||0,lab=s.maker!==lastMk?`<span class="mk" aria-hidden="true">${s.maker}</span>`:'';lastMk=s.maker;
    return lab+`<button class="pill${n?'':' zero'}" style="--i:${k+1};--c1:${s.c[0]};--c2:${s.c[1]}" data-f="${s.id}" aria-pressed="${filter===s.id}" aria-label="${esc(s.full)}, ${cnt(n)}"><span class="ci">${SPR(s.icon)}</span><span><b>${esc(s.name)}</b><small>${s.desk&&!DESK?'Desktop app':cnt(n)}</small></span></button>`}).join('');
  const fp=$('#filters .pill[aria-pressed=true]');if(fp&&anim!=='keep')fp.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -832,9 +846,10 @@ function drawInfo(){
   <p class="hint" style="font-size:15px;max-width:60ch">${esc(s.full)} games are too demanding to run in a web browser. The SuperHeat desktop app launches ${esc(e.name)} for them straight from this home screen, with the same library, box art and controller navigation.</p>
   ${GITHUB_REPO?`<div class="acts"><a class="btn go" href="${RELEASES}" target="_blank" rel="noopener">Get the desktop app</a></div>`:''}`;
   return}
- if(!g&&(query||filter==='fav')&&!list.length){
-  $('#cap').textContent=query?'Search':'Favorites';
-  info.innerHTML=query?`<h1>No games match “${esc(query)}”</h1><div class="meta"><span>Searching ${filter==='all'?'all games':filter==='fav'?'your favorites':esc(sysOf(filter).full)}</span></div><div class="acts"><button class="btn" data-a="clearq">Clear search</button></div>`
+ if(!g&&(query||filter==='fav'||colOf(filter))&&!list.length){
+  $('#cap').textContent=query?'Search':colOf(filter)?'Collection':'Favorites';
+  info.innerHTML=query?`<h1>No games match “${esc(query)}”</h1><div class="meta"><span>Searching ${filter==='all'?'all games':filter==='fav'?'your favorites':colOf(filter)?esc(colOf(filter).name):esc(sysOf(filter).full)}</span></div><div class="acts"><button class="btn" data-a="clearq">Clear search</button></div>`
+   :colOf(filter)?`<h1>${esc(colOf(filter).name)} is empty</h1><p class="hint">Select a game and press <b>Collections</b> to put it here.</p><div class="acts"><button class="btn" data-a="colmanage">Manage collections</button></div>`
    :`<h1>No favorites yet</h1><p class="hint">Select a game and press <b>Favorite</b> to keep it here. Each profile has its own favorites.</p>`;
   return}
  if(!g){
@@ -857,7 +872,7 @@ function drawInfo(){
  info.innerHTML=`<h1>${esc(title(g.name))}</h1>
  <div class="meta"><span>${esc(s.full)}</span>${detailsMeta(g)}${g.cover&&g.coverAuto?'<span>Cover captured from the game</span>':''}<span>${now?'Playing now':'Last played: '+esc(when(lastOf(g)))}</span>${playOf(g)?`<span class="pt">${esc(playText(playOf(g)))}</span>`:''}<span>${sv.length} save${sv.length===1?'':'s'}</span><span>${sz(gsize(g))}</span></div>
  ${detailsDesc(g)}<div class="acts"><button class="btn go" data-a="start">${now?'Resume':sv.length?'Start new':'Start'}</button>${now?'<button class="btn" data-a="close">Close game</button>':''}${sv.length&&!now?'<button class="btn" data-a="continue">Continue from last save</button>':''}
- <button class="btn" data-a="fav" aria-pressed="${isFav(g)}">${isFav(g)?'★ Favorite':'☆ Favorite'}</button><button class="btn" data-a="cheats">Cheats${(g.cheats||[]).some(c=>c.on)?' ('+g.cheats.filter(c=>c.on).length+' on)':''}</button>${now?'<button class="btn" data-a="grab">Use this screen as cover</button>':''}${pokeCache.get(g.key)?'<button class="btn" data-a="rando">Randomize</button>':''}<button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
+ <button class="btn" data-a="fav" aria-pressed="${isFav(g)}">${isFav(g)?'★ Favorite':'☆ Favorite'}</button><button class="btn" data-a="cols">Collections${cols.some(c=>inCol(g,c))?' ('+cols.filter(c=>inCol(g,c)).length+')':''}</button>${g.blob?'<button class="btn" data-a="patch">Apply a patch</button>':''}<button class="btn" data-a="cheats">Cheats${(g.cheats||[]).some(c=>c.on)?' ('+g.cheats.filter(c=>c.on).length+' on)':''}</button>${now?'<button class="btn" data-a="grab">Use this screen as cover</button>':''}${pokeCache.get(g.key)?'<button class="btn" data-a="rando">Randomize</button>':''}<button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
  ${sv.length?`<p class="sub">Saved progress</p><div class="slots">${sv.map(v=>{let st='';if(v.shot){const u=URL.createObjectURL(v.shot);slotUrls.push(u);st=`style="background-image:url('${u}')"`}
   return `<div class="slot" style="--i:${sv.indexOf(v)}" role="button" tabindex="0" data-slot="${v.id}"><div class="sh" ${st}>${v.shot?'':'SAVE'}</div><div class="tx"><b>${v.auto?'Auto-save':'Save'}</b><small>${esc(when(v.time))}</small></div><button class="rm" data-rm="${v.id}" aria-label="Delete save">×</button></div>`}).join('')}</div>`:'<p class="hint">No saves yet. Use Save progress while playing; SuperHeat also auto-saves every two minutes.</p>'}`;
 }
@@ -894,6 +909,9 @@ $('#info').addEventListener('click',async e=>{
   const keep=g.key;draw('keep');const i=shown().findIndex(x=>x.key===keep);select(i>=0?i+1:Math.min(sel,shown().length));const b=$('#info [data-a="fav"]');b&&b.focus();return}
  if(act==='clearq'){setQuery('');$('#q').focus();return}
  if(act==='cheats'&&g){openCheats(g);return}
+ if(act==='cols'&&g){colGame=g.key;openPanel('cols');return}
+ if(act==='colmanage'){colGame=null;openPanel('cols');return}
+ if(act==='patch'&&g){if(await requireAdmin()){patchSt={game:g.key,file:null,bytes:null,name:'',err:null,done:null,busy:false};openPanel('patch')}return}
  if(act==='rando'&&g){if(await requireAdmin())openRando(g)}
  if(act==='cover')$('#cover').click();
  if(act==='close')askClose();
@@ -1136,6 +1154,146 @@ async function cxiWebFile(f){
  catch(err){snd('error');toast('Could not convert: '+cxiErr(err))}
  cxiConv.busy=null;await cxiRedraw();
 }
+/* ---- collections: each profile's own shelves ---- */
+var colGame=null,colEdit=null;
+function colsPanel(p){
+ const g=colGame?games.find(x=>x.key===colGame):null;
+ p.innerHTML=`<h2>Collections <button class="btn sm" data-close>Close</button></h2>
+ <p>${g?`Choose the shelves for <b>${esc(title(g.name))}</b>.`:'Your own shelves of games.'} ${esc(prof().name)}'s collections show up next to Favorites, and each profile has its own.</p>
+ ${cols.length?cols.map((c,k)=>{const n=games.filter(x=>inCol(x,c)).length;
+  if(colEdit===c.id)return `<div class="tgl" style="cursor:default"><span style="flex:1"><input class="cin" id="colRen" maxlength="28" value="${esc(c.name)}" aria-label="Collection name"></span><span class="acts" style="flex:none;margin:0"><button class="btn sm go" data-col-save="${esc(c.id)}">Save</button><button class="btn sm warn" data-col-del="${esc(c.id)}">Delete</button></span></div>`;
+  return g?`<div class="tgl" style="cursor:default;padding-right:8px"><button class="tgl" data-col-tg="${esc(c.id)}" aria-pressed="${inCol(g,c)}" style="margin:0;border:0;background:none;padding:0;flex:1"><span><b>${esc(c.name)}</b><small>${n===1?'1 game':n+' games'}</small></span><i></i></button><button class="btn sm" data-col-ed="${esc(c.id)}" aria-label="Rename or delete ${esc(c.name)}">Edit</button></div>`
+   :`<div class="tgl" style="cursor:default"><span><b>${esc(c.name)}</b><small>${n===1?'1 game':n+' games'}</small></span><span class="acts" style="flex:none;margin:0"><button class="btn sm" data-col-ed="${esc(c.id)}">Edit</button></span></div>`}).join('')
+  :'<p class="small">No collections yet. Make one below, like “Couch co-op” or “Finish these”.</p>'}
+ <h3 class="sh">New collection</h3>
+ <div class="acts" style="align-items:center"><input class="cin" id="colNew" maxlength="28" placeholder="Name" aria-label="New collection name"><button class="btn go" data-col-new>${g?'Create and add':'Create'}</button></div>`;
+}
+async function colsAction(e){
+ const p=$('#panel');if(!p.querySelector('#colNew'))return;
+ const redraw=(focus)=>{const y=p.scrollTop;p.classList.add('still');colsPanel(p);p.scrollTop=y;const f=focus&&p.querySelector(focus);f&&f.focus();draw('keep')};
+ const t=e.target.closest('[data-col-tg]');
+ if(t){const c=cols.find(x=>x.id===t.dataset.colTg);if(!c)return;const i=c.keys.indexOf(colGame);i>=0?c.keys.splice(i,1):c.keys.push(colGame);await saveCols();snd('select');redraw(`[data-col-tg="${c.id}"]`);refreshInfo();return}
+ if(e.target.closest('[data-col-new]')){const v=$('#colNew').value.trim().slice(0,28);if(!v){$('#colNew').focus();return}
+  if(cols.length>=20){toast('That\'s the most collections a profile can have');return}
+  const c={id:Date.now().toString(36),name:v,keys:colGame?[colGame]:[]};cols.push(c);await saveCols();snd('profile');toast(colGame?'Added to '+v:'Made '+v);redraw('#colNew');refreshInfo();return}
+ const ed=e.target.closest('[data-col-ed]');if(ed){colEdit=ed.dataset.colEd;redraw('#colRen');return}
+ const sv=e.target.closest('[data-col-save]');if(sv){const c=cols.find(x=>x.id===sv.dataset.colSave),v=$('#colRen').value.trim().slice(0,28);if(c&&v)c.name=v;colEdit=null;await saveCols();redraw();refreshInfo();return}
+ const dl=e.target.closest('[data-col-del]');if(dl){if(!dl.classList.contains('sure')){dl.classList.add('sure');dl.textContent='Delete it?';return}
+  cols=cols.filter(x=>x.id!==dl.dataset.colDel);colEdit=null;if(colOf(filter)===undefined&&filter.startsWith('c:'))filter='all';await saveCols();snd('select');toast('Collection deleted. The games are still in your library.');redraw();refreshInfo();return}
+}
+
+/* ---- ROM hack patcher (.ips / .ups / .bps) ---- */
+var patchSt=null;
+function patchPanel(p){
+ const st=patchSt,g=st&&games.find(x=>x.key===st.game);if(!g){p.innerHTML='<h2>Apply a patch <button class="btn sm" data-close>Close</button></h2><p>That game is no longer in the library.</p>';return}
+ const base=title(g.name);
+ p.innerHTML=`<h2>Apply a patch <button class="btn sm" data-close>Close</button></h2>
+ <p>Patches turn <b>${esc(base)}</b> into a fan translation, ROM hack or bug-fix version. SuperHeat makes a new copy in your library, so the original stays as it is.</p>
+ <p class="small">Works with <b>.ips</b>, <b>.ups</b> and <b>.bps</b> patch files, also inside a .zip. Sites like romhacking.net list which version of a game a patch needs.</p>
+ ${st.done?`<div class="cxbar"><b>Added ${esc(st.done.title)}</b><br><span class="small">${st.done.checked?'Checked: the result matches what the patch expected.':st.done.kind==='ips'?'.ips patches can\'t be checked, so if the game misbehaves, the patch may need another version of the game.':'Applied anyway, so it may not work properly.'}${st.done.header?' A 512-byte copier header was removed first.':''}</span></div>
+  <div class="acts"><button class="btn go" data-pt-play>Play it</button><button class="btn" data-pt-pick>Apply another patch</button></div>`
+ :`<div class="acts"><button class="btn ${st.file?'':'go'}" data-pt-pick ${st.busy?'disabled':''}>${st.file?'Choose a different patch':'Choose a patch file'}</button></div>
+ ${st.file?`<h3 class="sh">Patch</h3><p><b>${esc(st.file)}</b> <span class="small">· ${esc(st.kind.toUpperCase())} · ${(st.bytes.length/1024).toFixed(st.bytes.length<10240?1:0)} KB</span></p>
+  <h3 class="sh">Name of the new game</h3><div class="acts"><input class="cin" id="ptName" maxlength="80" value="${esc(st.name)}" aria-label="Name of the patched game" style="flex:1;min-width:220px"></div>
+  ${st.err?`<p class="small" style="color:#ffb4a2;margin-top:12px">${esc(st.err.msg)}</p>`:''}
+  <div class="acts" style="margin-top:14px">${st.err&&st.err.code==='wrongrom'?'<button class="btn warn" data-pt-go="force">Apply anyway</button>':`<button class="btn go" data-pt-go ${st.busy?'disabled':''}>${st.busy?'Patching…':'Apply patch'}</button>`}</div>`:''}`}`;
+}
+async function patchFile(f){
+ if(!f||!patchSt)return;
+ try{let bytes=new Uint8Array(await f.arrayBuffer()),name=f.name;
+  if(/\.zip$/i.test(name)&&window.JSZip){const z=await JSZip.loadAsync(bytes),e=Object.values(z.files).find(x=>!x.dir&&/\.(ips|ups|bps)$/i.test(x.name));if(!e)throw new Error('No .ips, .ups or .bps patch inside that zip');bytes=await e.async('uint8array');name=e.name.split('/').pop()}
+  const k=RomPatch.kind(bytes);if(!k)throw new Error("That isn't an .ips, .ups or .bps patch");
+  const g=games.find(x=>x.key===patchSt.game),pn=title(name.replace(/\.(ips|ups|bps)$/i,''));
+  Object.assign(patchSt,{file:name,bytes,kind:k,err:null,done:null,name:`${title(g.name)} (${pn})`.slice(0,80)});snd('select');
+ }catch(err){snd('error');toast(String(err.message||err).slice(0,120))}
+ const p=$('#panel');if(p.querySelector('[data-pt-pick]')){p.classList.add('still');patchPanel(p);const b=p.querySelector('[data-pt-go]');b&&b.focus()}
+}
+async function patchAction(e){
+ const p=$('#panel');if(!p.querySelector('[data-pt-pick]')||!patchSt)return;
+ const redraw=()=>{p.classList.add('still');patchPanel(p)};
+ if(e.target.closest('[data-pt-pick]')){patchSt.done=null;$('#patchFile').click();return}
+ if(e.target.closest('[data-pt-play]')&&patchSt.done){const k=patchSt.done.key;closePanel();startGame(k,null);return}
+ const go=e.target.closest('[data-pt-go]');if(!go||go.disabled||!patchSt.bytes)return;
+ const force=go.dataset.ptGo==='force',g=await G.get(patchSt.game);if(!g||!g.blob)return;
+ patchSt.name=($('#ptName').value||'').trim().slice(0,80)||patchSt.name;patchSt.busy=true;redraw();
+ await new Promise(r=>setTimeout(r,30));
+ try{
+  const res=RomPatch.apply(new Uint8Array(await g.blob.arrayBuffer()),patchSt.bytes,{force});
+  const ext=(g.name.match(/\.[^.]+$/)||[''])[0].toLowerCase(),name=patchSt.name.replace(/[\\/:*?"<>|]/g,'_')+ext,key=name+'|'+g.sys;
+  const old=await G.get(key);
+  await G.put({key,name,sys:g.sys,blob:new Blob([res.rom]),cover:old&&old.cover||g.cover||null,coverAuto:old?old.coverAuto:g.coverAuto||null,added:Date.now(),last:old?old.last:0,lastBy:old?old.lastBy:{},playBy:old?old.playBy:undefined,patch:{from:g.key,file:patchSt.file,kind:res.kind}});
+  patchSt.done={key,title:title(name),checked:res.checked,kind:res.kind,header:res.header};patchSt.err=null;snd('profile');
+  await refresh();const i=shown().findIndex(x=>x.key===key);if(i>=0)select(i+1);
+ }catch(err){snd('error');patchSt.err={code:err.code,msg:err.code==='wrongrom'?`This patch was made for a different version of ${title(g.name)} (it expects ${err.want}, this copy is ${err.have}). Look for the version the patch names, often “(USA)” or “(Rev 1)”. Applying it anyway usually gives a broken game.`:String(err.message||err)}}
+ patchSt.busy=false;redraw();const f=p.querySelector('[data-pt-play],[data-pt-go]');f&&f.focus();
+}
+
+/* ---- saves screen while playing: every save with its picture ---- */
+function savesPanel(p){
+ const g=games.find(x=>x.key===current),sv=current?savesOf(current):[];
+ slotUrls.forEach(u=>URL.revokeObjectURL(u));slotUrls=[];
+ p.innerHTML=`<h2>Saves <button class="btn sm" data-close>Close</button></h2>
+ <p>${g?esc(title(g.name)):'No game running'}. Pick a save to go back to that moment.</p>
+ <div class="acts"><button class="btn go" data-sv-new ${current&&started?'':'disabled'}>Save now</button></div>
+ ${sv.length?`<div class="svgrid">${sv.map(v=>{let st='';if(v.shot){const u=URL.createObjectURL(v.shot);slotUrls.push(u);st=`style="background-image:url('${u}')"`}
+  return `<div class="slot" role="button" tabindex="0" data-sv-load="${v.id}" aria-label="${v.auto?'Auto-save':'Save'}, ${esc(when(v.time))}"><div class="sh" ${st}>${v.shot?'':'SAVE'}</div><div class="tx"><b>${v.auto?'Auto-save':'Save'}</b><small>${esc(when(v.time))}</small></div><button class="rm" data-sv-rm="${v.id}" aria-label="Delete save">×</button></div>`}).join('')}</div>`
+ :'<p class="hint">No saves for this game yet.</p>'}
+ <p class="small">Shortcuts: <b>Select + Y</b> or <b>F7</b> opens this screen. SuperHeat also auto-saves every two minutes.</p>`;
+}
+async function savesAction(e){
+ const p=$('#panel');if(!p.querySelector('[data-sv-new]'))return;
+ const redraw=()=>{const y=p.scrollTop;p.classList.add('still');savesPanel(p);p.scrollTop=y};
+ const rm=e.target.closest('[data-sv-rm]');
+ if(rm){e.stopPropagation();if(!rm.classList.contains('sure')){rm.classList.add('sure');rm.textContent='Delete';setTimeout(()=>{if(rm.isConnected){rm.classList.remove('sure');rm.textContent='×'}},3000);return}
+  await S.del(+rm.dataset.svRm);saves=await S.all();redraw();return}
+ if(e.target.closest('[data-sv-new]')){await saveNow(false);redraw();const f=p.querySelector('[data-sv-load]');f&&f.focus();return}
+ const l=e.target.closest('[data-sv-load]');if(l&&current){panelBack=false;closePanel();startGame(current,+l.dataset.svLoad)}
+}
+function openSaves(){if(!current||!started)return;openHome();setTimeout(()=>{openPanel('saves');panelBack=true},300)}
+
+/* ---- year in review ---- */
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+async function logPlay(key,sec){const k='playlog:'+pid,log=(await M.get(k))||{},d=dayKey();log[d]=log[d]||{};log[d][key]=(log[d][key]||0)+sec;await M.put(k,log)}
+var yearPick=null;
+const hrs=s=>s<3600?Math.max(1,Math.round(s/60))+' min':(s/3600).toFixed(s<36000?1:0).replace(/\.0$/,'')+' h';
+async function yearPanel(p){
+ const log=(await M.get('playlog:'+pid))||{},now=new Date().getFullYear();
+ const years=[...new Set([now,...Object.keys(log).map(d=>+d.slice(0,4))])].sort((a,b)=>b-a);
+ const y=yearPick||now,days=Object.keys(log).filter(d=>+d.slice(0,4)===y).sort();
+ const per={},month=Array(12).fill(0);let total=0,best=null;
+ for(const d of days){let t=0;for(const[k,sec]of Object.entries(log[d])){per[k]=(per[k]||0)+sec;t+=sec}month[+d.slice(5,7)-1]+=t;total+=t;if(!best||t>best.t)best={d,t}}
+ let streak=0,run=0,prev=null;for(const d of days){const t=new Date(d+'T12:00');run=prev&&(t-prev)/864e5<1.5?run+1:1;streak=Math.max(streak,run);prev=t}
+ const gm=k=>games.find(g=>g.key===k),nm=k=>{const g=gm(k);return g?title(g.name):title(String(k).split('|')[0])};
+ const top=Object.entries(per).sort((a,b)=>b[1]-a[1]);
+ const bySys={};for(const[k,sec]of top){const g=gm(k);const sid=g?g.sys:String(k).split('|').pop();bySys[sid]=(bySys[sid]||0)+sec}
+ const topSys=Object.entries(bySys).sort((a,b)=>b[1]-a[1])[0];
+ const added=games.filter(g=>g.added&&new Date(g.added).getFullYear()===y).length;
+ const mx=Math.max(...month,1),MN=['J','F','M','A','M','J','J','A','S','O','N','D'];
+ const fmtDay=d=>new Date(d+'T12:00').toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});
+ slotUrls.forEach(u=>URL.revokeObjectURL(u));slotUrls=[];
+ const cov=g=>{const u=g&&coverUrl(g);if(u)return `style="background-image:url('${u}')"`;const s=g?sysOf(g.sys):null;return s?`style="background:linear-gradient(150deg,${s.c[0]},${s.c[1]})"`:''};
+ const allTime=games.filter(g=>playOf(g)).sort((a,b)=>playOf(b)-playOf(a));
+ p.innerHTML=`<h2>${esc(prof().name)}'s ${y} <button class="btn sm" data-close>Close</button></h2>
+ ${years.length>1?`<div class="acts" style="margin-bottom:6px">${years.map(v=>`<button class="btn sm" data-yr="${v}" aria-pressed="${v===y}">${v}</button>`).join('')}</div>`:''}
+ ${total?`<div class="yr-big"><b>${esc(hrs(total))}</b><span>of play in ${y}</span></div>
+ <div class="yr-stats">
+  <div><b>${days.length}</b><span>day${days.length===1?'':'s'} played</span></div>
+  <div><b>${top.length}</b><span>game${top.length===1?'':'s'} played</span></div>
+  <div><b>${streak}</b><span>day streak, longest</span></div>
+  <div><b>${added}</b><span>game${added===1?'':'s'} added</span></div>
+ </div>
+ <h3 class="sh">Top games</h3>
+ <ol class="yr-top">${top.slice(0,5).map(([k,sec],i)=>`<li><span class="n">${i+1}</span><span class="c" ${cov(gm(k))}></span><span class="t"><b>${esc(nm(k))}</b><small>${esc(hrs(sec))}${gm(k)?' · '+esc(sysOf(gm(k).sys).name):''}</small></span></li>`).join('')}</ol>
+ ${topSys?`<p class="small">Most-played console: <b>${esc(sysOf(topSys[0]).full||topSys[0])}</b> (${esc(hrs(topSys[1]))})</p>`:''}
+ ${best?`<p class="small">Biggest day: <b>${esc(fmtDay(best.d))}</b>, ${esc(hrs(best.t))}</p>`:''}
+ <h3 class="sh">Month by month</h3>
+ <div class="yr-bars" role="img" aria-label="Play time per month">${month.map((t,i)=>`<div title="${esc(new Date(y,i,1).toLocaleDateString([],{month:'long'}))}: ${t?esc(hrs(t)):'none'}"><i style="height:${Math.round(t/mx*100)}%"></i><small>${MN[i]}</small></div>`).join('')}</div>`
+ :`<p>No play recorded for ${y} yet. Each minute you play from now on counts toward ${esc(prof().name)}'s year.</p>`}
+ ${allTime.length?`<h3 class="sh">All-time favorites</h3><p class="small">From every session since you started using SuperHeat. Day-by-day tracking began in version 1.5.</p>
+ <ol class="yr-top">${allTime.slice(0,3).map((g,i)=>`<li><span class="n">${i+1}</span><span class="c" ${cov(g)}></span><span class="t"><b>${esc(title(g.name))}</b><small>${esc(hrs(playOf(g)))}</small></span></li>`).join('')}</ol>`:''}`;
+}
+async function yearAction(e){const p=$('#panel');if(!p.querySelector('.yr-big,.yr-top')&&!p.querySelector('[data-yr]')&&!/'s \d{4}/.test((p.querySelector('h2')||{}).textContent||''))return;
+ const b=e.target.closest('[data-yr]');if(!b)return;yearPick=+b.dataset.yr;p.classList.add('still');await yearPanel(p);const f=p.querySelector(`[data-yr="${yearPick}"]`);f&&f.focus()}
 /* ---- cheats: per-game codes, applied through the emulator's cheat engine ---- */
 const CHEAT_KINDS={nes:'Game Genie codes, like SXIOPO',snes:'Game Genie or Pro Action Replay codes, like 7E0DBE09',n64:'GameShark codes, like 8033B21E 0008',psx:'GameShark codes, like 800B1234 0063',
  gb:'GameShark or Game Genie codes, like 010F48DA',gba:'GameShark, Action Replay or CodeBreaker codes, like 82003E3C 0063',nds:'Action Replay codes',atari2600:'',atari5200:'',atari7800:'',lynx:'',jaguar:''};
@@ -1221,12 +1379,17 @@ async function setTheme(id,quiet){const p=prof();if(!p)return;p.theme=id;await M
   if(on)img.animate([{filter:'none'},{filter:'drop-shadow(0 0 14px #13d468) hue-rotate(90deg)'},{filter:'none'}],{duration:900})}
 })}
 async function openPanel(kind){
+ panelBack=false;
  const p=$('#panel');p.classList.remove('still');snd('open');ctlCap=null;
  if(kind==='players'){playersPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='controls'){if(!ctlMap)await loadControls();controlsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='cheats'){await cheatsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='to3ds'){await to3dsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='cxi'){await cxiPanel(p);p.insertAdjacentHTML('beforeend','<i data-cxhere hidden></i>');[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
+ if(kind==='cols'){colEdit=null;colsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');(p.querySelector('[data-col-tg]')||p.querySelector('#colNew')).focus();hints();return}
+ if(kind==='patch'){patchPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-pt-pick]').focus();hints();return}
+ if(kind==='saves'){savesPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');(p.querySelector('[data-sv-load]')||p.querySelector('[data-close]')).focus();hints();return}
+ if(kind==='year'){yearPick=null;await yearPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='rando'){randoPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='settings'){settingsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='desk'){await deskPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
@@ -1241,15 +1404,18 @@ async function openPanel(kind){
   <p><b>Consoles</b>: ${SYS.filter(s=>!s.desk).map(s=>esc(s.full)).join(', ')} play right inside SuperHeat. ${DESK?'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 launch their desktop emulators: set them up under Desktop consoles.':'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 need the <a href="'+RELEASES+'">SuperHeat desktop app</a>.'}</p>
   <p><b>Profiles</b>: up to four players share the library with separate saves. Pick the profile chip at the top right (or press View / Share on a controller) to switch.</p>
   <p><b>Shortcuts while playing</b> (hold Select, the View / Share button, then press):</p>
-  <ul class="keys"><li>Save progress<kbd>Select + R1</kbd></li><li>Load your last save<kbd>Select + L1</kbd></li><li>Fast-forward (hold)<kbd>Select + R2</kbd></li><li>Pause and open Home<kbd>Select + Start</kbd></li><li>Save / load on a keyboard<kbd>F5 / F9</kbd></li></ul>
+  <ul class="keys"><li>Save progress<kbd>Select + R1</kbd></li><li>Load your last save<kbd>Select + L1</kbd></li><li>Saves screen, with pictures<kbd>Select + Y</kbd></li><li>Fast-forward (hold)<kbd>Select + R2</kbd></li><li>Pause and open Home<kbd>Select + Start</kbd></li><li>Save / load on a keyboard<kbd>F5 / F9</kbd></li><li>Saves screen on a keyboard<kbd>F7</kbd></li></ul>
   <p><b>During a game</b>: press Esc, your controller's Xbox / PS button, or Select + Start together to pause and open Home. Choose Resume (or press B / ○) to jump back in, or Close game to save and shut it down completely.</p>
   <p>Saves made inside a game (like saving at an inn) are kept automatically. SuperHeat also auto-saves every two minutes. Everything stays in this browser on this device.</p>
   <p>SuperHeat runs <a href="https://github.com/EmulatorJS/EmulatorJS">EmulatorJS</a> and libretro cores (GPL-3.0). Play games you own.</p>`;
  [...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();
 }
-const closePanel=()=>{$('#panel').classList.remove('open');$('#panel').setAttribute('aria-hidden','true');hints()};
+var panelBack=false;
+const closePanel=()=>{$('#panel').classList.remove('open');$('#panel').setAttribute('aria-hidden','true');hints();if(panelBack){panelBack=false;if(started&&!$('#home').hidden)showHome(false)}};
+$('#panel').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='colNew'){e.preventDefault();$('#panel [data-col-new]').click()}if(e.key==='Enter'&&e.target.id==='colRen'){e.preventDefault();$('#panel [data-col-save]').click()}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-sv-load]')){e.preventDefault();e.target.click()}});
+$('#patchFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';patchFile(f)});
 $('#cxiFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';cxiWebFile(f)});
-$('#panel').addEventListener('click',e=>{cheatsAction(e);to3dsAction(e);cxiAction(e);randoAction(e);deskAction(e);settingsAction(e);controlsAction(e);playersAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
+$('#panel').addEventListener('click',e=>{colsAction(e);patchAction(e);savesAction(e);yearAction(e);cheatsAction(e);to3dsAction(e);cxiAction(e);randoAction(e);deskAction(e);settingsAction(e);controlsAction(e);playersAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
 $('#fBios').onclick=()=>openPanel('bios');$('#fSet').onclick=()=>openPanel('settings');$('#fPlayers').onclick=()=>openPanel('players');$('#fDesk').onclick=()=>openPanel('desk');$('#fHelp').onclick=()=>openPanel('help');
 
 /* ---- saves ---- */
@@ -1269,6 +1435,7 @@ async function loadSlot(id){const v=await S.get(id),em=window.EJS_emulator;if(!v
  try{em.gameManager.loadState(new Uint8Array(await v.state.arrayBuffer()));toast('Save loaded')}catch(e){toast('That save could not be loaded')}}
 $('#saveNow').onclick=()=>saveNow(false);
 $('#updBtn').onclick=()=>openPanel('settings').then(()=>{const b=$('#panel [data-upd-go]');b&&b.scrollIntoView({block:'center'});b&&b.focus()});
+$('#savesBtn').onclick=openSaves;
 $('#cheatBtn').onclick=()=>{if(!current)return;openHome();setTimeout(()=>openCheats({key:current}),300)};
 
 /* ---- automatic cover art: capture the game's title screen ---- */
@@ -1659,7 +1826,7 @@ function buildDS(){
 const flush=()=>{pullControls();flushPlay();try{window.EJS_emulator.gameManager.saveSaveFiles()}catch(e){}};
 /* ---- play time: counts only while the game is on screen and running ---- */
 var playLive=0;
-async function addPlay(key,sec){if(!key||sec<1)return;const g=await G.get(key);if(!g)return;g.playBy=Object.assign({},g.playBy);g.playBy[pid]=(g.playBy[pid]||0)+sec;await G.put(g);const m=games.find(x=>x.key===key);if(m)m.playBy=g.playBy}
+async function addPlay(key,sec){if(!key||sec<1)return;const g=await G.get(key);if(!g)return;g.playBy=Object.assign({},g.playBy);g.playBy[pid]=(g.playBy[pid]||0)+sec;await G.put(g);logPlay(key,sec).catch(()=>{});const m=games.find(x=>x.key===key);if(m)m.playBy=g.playBy}
 function flushPlay(){if(!playLive||!current)return;const s=playLive;playLive=0;addPlay(current,s).catch(()=>{playLive+=s})}
 setInterval(()=>{const em=window.EJS_emulator;
  if(started&&em&&em.started&&!em.paused&&!document.hidden&&$('#home').hidden)playLive+=5;
@@ -1772,7 +1939,7 @@ document.addEventListener('keydown',e=>{
  if(bootUp()){e.preventDefault();bootDone&&bootDone();return}
  if(e.target.closest&&e.target.closest('input'))return;
  if(padKind!=='kb'){padKind='kb';hints()}
- if(!homeUp()){if(e.key==='Escape'&&started){e.preventDefault();openHome()}else if(started&&e.key==='F5'){e.preventDefault();saveNow(false)}else if(started&&e.key==='F9'){e.preventDefault();quickLoad()}return}
+ if(!homeUp()){if(e.key==='Escape'&&started){e.preventDefault();openHome()}else if(started&&e.key==='F5'){e.preventDefault();saveNow(false)}else if(started&&e.key==='F9'){e.preventDefault();quickLoad()}else if(started&&e.key==='F7'){e.preventDefault();openSaves()}return}
  const k=e.key;
  if(k==='ArrowRight'||k==='ArrowLeft'||k==='ArrowUp'||k==='ArrowDown'){e.preventDefault();nav(k.slice(5).toLowerCase());return}
  if(k==='Enter'||k===' '){e.preventDefault();press();return}
@@ -1794,6 +1961,7 @@ function gameHotkeys(id,b,e){
  const sel=b(8);
  if(sel&&e.rb){saveNow(false);return}
  if(sel&&e.lb){quickLoad();return}
+ if(sel&&e.y){openSaves();return}
  const ff=sel&&b(7);
  if(ff!==!!ffBy[id]){ffBy[id]=ff;setFF(ff);if(ff)toast('Fast-forward')}
 }
@@ -2147,6 +2315,8 @@ function settingsPanel(p){
  const tg=(k,on,label,sub)=>`<button class="tgl" data-tg="${k}" aria-pressed="${!!on}"><span><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span><i></i></button>`;
  const vol=(k,v,label)=>`<div class="vol"><span>${label}</span><button class="btn sm" data-vol="${k}" data-d="-1" aria-label="${label} down">−</button><b>${v}</b><button class="btn sm" data-vol="${k}" data-d="1" aria-label="${label} up">+</button></div>`;
  p.innerHTML=`<h2>Settings <button class="btn sm" data-close>Close</button></h2>
+ <h3 class="sh">Your year</h3>
+ <p class="small">${esc(prof().name)}'s Year in Review: hours played, top games, streaks and more.</p><div class="acts"><button class="btn go" data-year>Year in Review</button><button class="btn" data-colmanage>Collections</button></div>
  <h3 class="sh">Theme</h3>
  <p class="small">${esc(prof().name)}'s theme. Each profile keeps its own.</p>
  <div class="themes">${THEMES.map(([id,n,d])=>`<button class="thm" data-theme-pick="${id}" aria-pressed="${(prof().theme||'classic')===id}"><span class="sw th-${id}"></span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
@@ -2208,6 +2378,8 @@ async function settingsAction(e){
  if(e.target.closest('[data-upd-page]')&&upd.info){window.superheat.openExternal?window.superheat.openExternal(upd.info.page):window.open(upd.info.page,'_blank');return}
  if(e.target.closest('[data-exp]'))exportAll(e.target.closest('[data-exp]'));
  if(e.target.closest('[data-3ds]')){to3ds.pick=null;openPanel('to3ds')}
+ if(e.target.closest('[data-year]')){openPanel('year')}
+ if(e.target.closest('[data-colmanage]')){colGame=null;openPanel('cols')}
  if(e.target.closest('[data-cxi]')){openPanel('cxi')}
  if(e.target.closest('[data-imp]'))importAll();
  if(e.target.closest('[data-quit]')){snd('off');setTimeout(()=>window.superheat.quit(),400)}

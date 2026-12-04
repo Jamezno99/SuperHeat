@@ -74,6 +74,10 @@ Open **Desktop consoles** (the monitor icon on the home screen) and click **Inst
 - Controller shortcuts while playing: hold Select (View / Share) and press R1 to save, L1 to load your last save, or hold R2 to fast-forward. On a keyboard, F5 saves and F9 loads.
 - Automatic updates (desktop app): SuperHeat checks GitHub for a new version when it starts and updates itself in one click. You can turn this off in Settings.
 - Copy games to a 3DS: Settings → **Copy games to a 3DS** downloads your DS, Game Boy and GBA games as one zip laid out for a modded 3DS's SD card (for TWiLight Menu++), with DS games trimmed and a step-by-step guide.
+- Saves screen: press **Saves** while playing (or Select + Y, or F7) to see every save with a picture of that moment, load one, or save again.
+- ROM hack patcher: **Apply a patch** on a game's page takes an .ips, .ups or .bps file (or a .zip holding one) and adds the patched game as a new copy, checking that the patch matches your version of the game.
+- Collections: make your own shelves, like "Couch co-op" or "Finish these". Each profile has its own; they appear next to Favorites.
+- Year in Review: Settings → **Year in Review** shows each profile's hours played, top games, longest streak, biggest day and a month-by-month chart.
 - Convert 3DS games: Settings → **Convert .cxi games** turns a .cxi into a .3ds card image (desktop and web) or an installable .cia (desktop app, using the open-source [makerom](https://github.com/3DSGuy/Project_CTR), downloaded on first use).
 - Universal Pokémon Randomizer (desktop app): one-click install from **Desktop consoles**, for many more options and Pokémon games up to the 3DS. SuperHeat downloads Java for it if your computer doesn't have it.
 
