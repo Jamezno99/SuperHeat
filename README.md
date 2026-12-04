@@ -68,6 +68,9 @@ Open **Desktop consoles** (the monitor icon on the home screen) and click **Inst
 - Favorites and search: star games for each profile and find them under **Favorites**, or type in the search box (press `/` on a keyboard) to filter the library.
 - Play time: SuperHeat counts how long each profile has played each game, including PS2, GameCube, Wii, 3DS and Xbox games.
 - Cheats: add Game Genie, Action Replay or GameShark codes to any game and switch them on or off, before or while playing.
+- Themes: Classic Waves, Sunset Grid, Embers and Starfield, each with an animated background. Every profile keeps its own theme (Settings → Theme). There's also a hidden one.
+- Game details: release year, genre, publisher and developer from the libretro database, plus a short description from Wikipedia. Sort the library by recent, A–Z, most played or newest.
+- Controller shortcuts while playing: hold Select (View / Share) and press R1 to save, L1 to load your last save, or hold R2 to fast-forward. On a keyboard, F5 saves and F9 loads.
 - Automatic updates (desktop app): SuperHeat checks GitHub for a new version when it starts and updates itself in one click. You can turn this off in Settings.
 - Copy games to a 3DS: Settings → **Copy games to a 3DS** downloads your DS, Game Boy and GBA games as one zip laid out for a modded 3DS's SD card (for TWiLight Menu++), with DS games trimmed and a step-by-step guide.
 - Universal Pokémon Randomizer (desktop app): one-click install from **Desktop consoles**, for many more options and Pokémon games up to the 3DS. SuperHeat downloads Java for it if your computer doesn't have it.

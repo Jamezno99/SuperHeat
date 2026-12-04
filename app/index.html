@@ -47,7 +47,13 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 .search input::placeholder{color:#ffffff90}.search input::-webkit-search-cancel-button{filter:invert(1)}
 .search kbd{font:800 11px Archivo,sans-serif;padding:2px 7px;border-radius:6px;background:#ffffff22;color:#ffffffc0}
 .search:focus-within kbd,body.padon .search kbd{display:none}
-@media (max-width:700px){.top{flex-wrap:wrap}.search{order:5;flex:1 1 100%;width:auto;margin:10px 0 0;height:40px}.search:focus-within{width:auto}.search kbd{display:none}}
+@media (max-width:700px){.top{flex-wrap:wrap}.search{order:5;flex:1 1 60%;width:auto;margin:10px 0 0;height:40px}.search:focus-within{width:auto}.search kbd{display:none}}
+.sortb{display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:22px;border:1px solid #ffffff22;background:#ffffff12;color:#fff;font:800 13px Archivo,sans-serif;cursor:pointer;white-space:nowrap}
+.sortb:hover,.sortb:focus-visible{background:#ffffff22;border-color:var(--orange)}
+.sortb svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:700px){.sortb{order:6;height:40px;margin-top:10px}.search{flex:1 1 0}}
+.info .desc{max-width:70ch;font-size:15px;line-height:1.5;color:#ffffffd8;margin:4px 0 12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.info .desc a{color:var(--orange);font-weight:700;font-size:13px}
 .tile .fav{position:absolute;right:8px;top:8px;width:26px;height:26px;z-index:2;filter:drop-shadow(0 2px 3px #0009)}
 .tile .fav svg{width:100%;height:100%}
 .info .pt{color:#ffd166}
@@ -306,7 +312,7 @@ body.nav #panel :focus{outline:3px solid var(--orange);outline-offset:3px}
 #ask h2{margin:0 0 6px;font-size:26px;font-weight:900;line-height:1.15;text-wrap:balance}
 #ask p{margin:0 0 20px;color:var(--soft)}
 .pbar .btn.ghost{background:transparent;box-shadow:inset 0 0 0 2px #ffffff40}
-/* ---- CRT boot screen ---- */
+/* ---- CRT boot screen (script) ---- */
 .dk{background:var(--glass);border-radius:14px;padding:14px;margin:12px 0}
 .dk h3{margin:0 0 6px;font-size:18px;font-weight:900}.dk h3 small{display:block;font-size:13px;font-weight:600;color:var(--soft)}
 .path{font-size:13px;color:var(--soft);word-break:break-all;margin:0 0 8px}.path.ok{color:#9ff0c5}
@@ -449,6 +455,49 @@ body.padon .ph .shl,body.padon .ph .shr,body.padon .ph .lp,body.padon .ph .rp,bo
  .ph .lp,.ph .rp{min-height:0}.ph .pdp,.ph .pst{--s:min(30vh,150px)}.ph .fbox{--s:min(36vh,170px)}
  .ph .spk{display:none}
 }
+
+/* ---- themes (saved per profile) ---- */
+.bg{transition:background .8s}
+body[data-theme=synth] .bg{background:linear-gradient(180deg,#04061f 0%,#0b1a6b 34%,#2a2fb8 50%,#ff5a1f 62%,#1a0c3a 62.2%,#060a2a 100%)}
+body[data-theme=ember] .bg{background:radial-gradient(90% 60% at 50% 110%,#ff5a1f55 0,#7a1e0866 30%,transparent 60%),radial-gradient(120% 90% at 30% 0%,#163a9e 0,#0a1d5c 45%,#040b26 100%)}
+body[data-theme=stars] .bg{background:radial-gradient(60% 50% at 50% 45%,#1d4fd166 0,transparent 70%),radial-gradient(40% 30% at 80% 20%,#ff5a1f22 0,transparent 70%),#030820}
+body[data-theme=synth] .pix,body[data-theme=stars] .pix{display:none}
+/* the white can: brushed white metal, green and blue */
+body[data-theme=ultra]{--orange:#13b85a;--orange2:#0b7d3c;--blue:#0a84ff;--soft:#3c5670;--glass:#0d22361a;--glass2:#0d223620}
+body[data-theme=ultra] .bg{background:
+ linear-gradient(180deg,#c9d2d9 0,#f4f7f9 26px,#e2e8ec 30px,#fbfcfd 34px,#eef2f5 38px,transparent 44px),
+ repeating-linear-gradient(90deg,#ffffff00 0 2px,#c5d0d81a 2px 3px,#ffffff00 3px 7px),
+ linear-gradient(100deg,#e9eef2 0%,#ffffff 22%,#dfe6eb 38%,#fbfdfe 55%,#d8e0e6 74%,#f6f9fb 100%)}
+body[data-theme=ultra] #home{color:#0d2236}
+body[data-theme=ultra] .pix i{background:#0a84ff55}body[data-theme=ultra] .pix i:nth-child(3n){background:#13b85a66}
+body[data-theme=ultra] .info .desc{color:#1d3550}body[data-theme=ultra] .info .pt{color:#0b8a43}
+body[data-theme=ultra] .pill{background:linear-gradient(180deg,#ffffffd9,#ffffff99);box-shadow:inset 0 0 0 1px #0d223626,0 6px 16px -10px #0d223666;color:#0d2236}
+body[data-theme=ultra] .pill small{color:#4d6378}
+body[data-theme=ultra] .pill[aria-pressed=true]{background:#0d2236;color:#fff;box-shadow:0 0 0 3px #13b85a,0 8px 24px -8px #13b85a99}
+body[data-theme=ultra] .pill[aria-pressed=true] small{color:#9fe8be}
+body[data-theme=ultra] .mk{color:#0d223680;border-color:#0d223633}
+body[data-theme=ultra] .btn{background:#0d22361c;color:#0d2236}
+body[data-theme=ultra] .btn.go{background:linear-gradient(135deg,#17d468,#0aa04c);color:#fff;box-shadow:0 3px 0 #0b7d3c}
+body[data-theme=ultra] .btn.warn{color:#b3261e}
+body[data-theme=ultra] .search,body[data-theme=ultra] .sortb{background:#ffffffb3;border-color:#0d223633;color:#0d2236}
+body[data-theme=ultra] .search input{color:#0d2236}body[data-theme=ultra] .search input::placeholder{color:#4d6378}
+body[data-theme=ultra] .search svg,body[data-theme=ultra] .sortb svg{stroke:#0d2236}body[data-theme=ultra] .search kbd{background:#0d22361f;color:#0d2236}
+body[data-theme=ultra] .chipme,body[data-theme=ultra] .ico{background:#0d22361a}
+body[data-theme=ultra] .cap{text-shadow:none;color:#0d2236}
+body[data-theme=ultra] #hints{color:#0d2236;text-shadow:0 1px 0 #fff}
+body[data-theme=ultra] .meta{color:#3c5670}
+body[data-theme=ultra] .tile.add{background:#0d223614}
+body[data-theme=ultra] .tile:not(.add) .art{color:#fff}body[data-theme=ultra] .tile.add .art{color:#0d2236}
+body[data-theme=ultra] #who{color:#0d2236}
+#panel .themes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#panel .thm{border:0;border-radius:14px;padding:0;overflow:hidden;cursor:pointer;background:#0004;text-align:left;color:#fff;box-shadow:inset 0 0 0 1px #ffffff22}
+#panel .thm[aria-pressed=true]{box-shadow:0 0 0 3px var(--orange)}
+#panel .thm .sw{display:block;height:58px;position:relative;overflow:hidden}
+#panel .thm b{display:block;padding:8px 10px 2px;font-size:14px}#panel .thm small{display:block;padding:0 10px 9px;color:var(--soft);font-size:12px}
+#panel .th-classic{background:radial-gradient(120% 80% at 70% 20%,#2459e0,#061545 80%)}#panel .th-classic::after{content:'';position:absolute;left:-10%;right:-10%;top:55%;height:3px;border-radius:3px;background:#ff5a1f;box-shadow:0 0 10px #ff5a1f;transform:rotate(-4deg)}
+#panel .th-synth{background:linear-gradient(180deg,#04061f,#2a2fb8 55%,#0a0f3a 56%),#0a0f3a}#panel .th-synth::after{content:'';position:absolute;left:calc(50% - 20px);top:12px;width:40px;height:40px;border-radius:50%;background:linear-gradient(#ffd166,#ff3d6e);clip-path:inset(0 0 45% 0);box-shadow:0 0 18px #ff5a1f}
+#panel .th-ember{background:radial-gradient(70% 90% at 50% 120%,#ff5a1f,#0a1d5c 70%)}#panel .th-ember::after{content:'';position:absolute;inset:0;background:radial-gradient(2px 2px at 20% 60%,#ffd166,transparent),radial-gradient(3px 3px at 45% 35%,#ffb347,transparent),radial-gradient(2px 2px at 70% 55%,#ff8a3d,transparent),radial-gradient(2.5px 2.5px at 85% 25%,#ffd166,transparent),radial-gradient(2px 2px at 30% 20%,#ff8a3d,transparent)}
+#panel .th-stars{background:radial-gradient(circle at 50% 45%,#1d4fd1,#030820 70%)}#panel .th-stars::after{content:'';position:absolute;inset:0;background:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 60%,#fff,transparent),radial-gradient(1px 1px at 40% 80%,#cfe0ff,transparent),radial-gradient(2px 2px at 85% 25%,#ffb38f,transparent)}
 /* phones held upright: game on top, touch controls in their own area underneath */
 @media (pointer:coarse) and (orientation:portrait){
  body:not(.dsmode):not(.phmode):not(.padon) .stagep{padding:0;align-items:stretch}
@@ -503,6 +552,7 @@ body.padon .ph .shl,body.padon .ph .shr,body.padon .ph .lp,body.padon .ph .rp,bo
    <button class="ico" id="fHelp" aria-label="Controls and help"><i data-sp="pad"></i><span class="tip">Controls</span></button>
   </div>
   <label class="search" id="searchBox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="q" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+  <button class="sortb" id="sortBtn" aria-label="Sort games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg><span id="sortLab">Recent</span></button>
   <div class="sp"></div>
   <div class="me"><button id="updBtn" hidden></button><button id="lockBtn" hidden></button><span class="clock" id="clock"></span><button class="chipme" id="meBtn" aria-label="Switch profile"><span class="av" id="meAv"></span><span id="meName"></span></button><img src="logo-192.png" alt=""></div>
  </div>
@@ -659,9 +709,87 @@ let query='';
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function matchQ(g){if(!query)return true;const t=norm(title(g.name)+' '+sysOf(g.sys).name+' '+sysOf(g.sys).full);return norm(query).split(' ').every(w=>t.includes(w))}
 function playText(sec){if(!sec)return 'Not played yet';if(sec<60)return 'Played less than a minute';const m=Math.floor(sec/60),h=Math.floor(m/60);return 'Played '+(h?h+' h'+(m%60?' '+(m%60)+' min':''):m+' min')}
-const shown=()=>games.filter(g=>(filter==='all'||(filter==='fav'?isFav(g):g.sys===filter))&&matchQ(g)).sort((a,b)=>(b.key===current)-(a.key===current)||lastOf(b)-lastOf(a)||(b.added||0)-(a.added||0));
+const shown=()=>games.filter(g=>(filter==='all'||(filter==='fav'?isFav(g):g.sys===filter))&&matchQ(g)).sort((a,b)=>(b.key===current)-(a.key===current)||sortCmp(a,b));
+function sortCmp(a,b){const s=cfg.sort||'recent';
+ if(s==='az')return title(a.name).localeCompare(title(b.name),undefined,{numeric:true,sensitivity:'base'});
+ if(s==='most')return playOf(b)-playOf(a)||lastOf(b)-lastOf(a);
+ if(s==='year')return (+((b.details||{}).year)||0)-(+((a.details||{}).year)||0)||title(a.name).localeCompare(title(b.name));
+ return lastOf(b)-lastOf(a)||(b.added||0)-(a.added||0)}
 const savesOf=k=>saves.filter(s=>s.game===k&&(s.profile||1)===pid).sort((a,b)=>b.time-a.time);
 
+/* ---- game details: year, publisher, developer and genre from the libretro database (matched by
+   checksum, then by name), plus a short description from Wikipedia ---- */
+const LRDB='https://raw.githubusercontent.com/libretro/libretro-database/master/metadat/';
+const dbCache={};
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crcUpd(c,b){for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return c}
+const hex8=c=>((c^0xFFFFFFFF)>>>0).toString(16).toUpperCase().padStart(8,'0');
+async function romCrcs(blob,sys){
+ if(!blob||blob.size>64*1048576)return[];
+ const head=new Uint8Array(await blob.slice(0,16).arrayBuffer()),out=[];
+ let swap=null;
+ if(sys==='n64'){const w=(head[0]<<24|head[1]<<16|head[2]<<8|head[3])>>>0;if(w===0x37804012)swap=2;else if(w===0x40123780)swap=4}
+ let full=0xFFFFFFFF,body=0xFFFFFFFF;const nesHdr=head[0]===0x4E&&head[1]===0x45&&head[2]===0x53&&head[3]===0x1A;
+ for(let o=0;o<blob.size;o+=4194304){let b=new Uint8Array(await blob.slice(o,o+4194304).arrayBuffer());
+  if(swap){b=b.slice();for(let i=0;i+3<b.length;i+=4){if(swap===2){[b[i],b[i+1]]=[b[i+1],b[i]];[b[i+2],b[i+3]]=[b[i+3],b[i+2]]}else{[b[i],b[i+3]]=[b[i+3],b[i]];[b[i+1],b[i+2]]=[b[i+2],b[i+1]]}}}
+  full=crcUpd(full,b);if(nesHdr)body=crcUpd(body,o===0?b.subarray(16):b)}
+ out.push(hex8(full));if(nesHdr)out.push(hex8(body));return out;
+}
+const baseName=s=>norm(String(s).replace(/\([^)]*\)|\[[^\]]*\]/g,' ').replace(/^the /i,''));
+function dbFile(g){const s=sysOf(g.sys);if(g.sys==='gb'&&/\.gbc$/i.test(g.name))return 'Nintendo - Game Boy Color';return s.art}
+async function loadDb(name){
+ if(dbCache[name])return dbCache[name];
+ const cached=await M.get('lrdb:'+name).catch(()=>null);
+ if(cached&&Date.now()-cached.t<30*864e5)return dbCache[name]=cached;
+ const db={t:Date.now(),crc:{},name:{}};
+ await Promise.all(['releaseyear','publisher','developer','genre'].map(async f=>{
+  const r=await fetch(LRDB+f+'/'+encodeURIComponent(name)+'.dat');if(!r.ok)return;const txt=await r.text();
+  for(const m of txt.matchAll(/game \(([\s\S]*?)\n\)/g)){const b=m[1];
+   const cm=b.match(/comment "([^"]*)"/),vm=b.match(new RegExp('\\b'+f+' "([^"]*)"')),cr=b.match(/crc ([0-9A-Fa-f]{8})/);
+   if(!vm)continue;const rec={[f==='releaseyear'?'year':f]:vm[1]};
+   if(cr){const k=cr[1].toUpperCase();db.crc[k]=Object.assign(db.crc[k]||{},rec)}
+   if(cm){const k=baseName(cm[1]);if(k)db.name[k]=Object.assign(db.name[k]||{},Object.fromEntries(Object.entries(rec).filter(([kk])=>!(db.name[k]||{})[kk])))}
+  }}));
+ if(Object.keys(db.crc).length||Object.keys(db.name).length)M.put('lrdb:'+name,db).catch(()=>{});
+ return dbCache[name]=db;
+}
+const WIKI_ALIAS={nes:['Nintendo Entertainment System','NES','Famicom'],snes:['Super Nintendo','SNES','Super Famicom'],n64:['Nintendo 64'],psx:['PlayStation'],ps2:['PlayStation 2'],
+ gb:['Game Boy'],gba:['Game Boy Advance'],nds:['Nintendo DS'],'3ds':['Nintendo 3DS'],gc:['GameCube'],wii:['Wii'],xbox:['Xbox'],xbox360:['Xbox 360'],lynx:['Lynx'],jaguar:['Jaguar'],
+ atari2600:['Atari 2600','2600'],atari5200:['Atari 5200','5200'],atari7800:['Atari 7800','7800']};
+async function wikiFor(t,sys){
+ try{
+  const s=sysOf(sys),clean=t.replace(/\s*\([^)]*\)|\s*\[[^\]]*\]/g,'').replace(/ - /g,': ').trim(),want=baseName(clean),al=WIKI_ALIAS[sys]||[s.full];
+  const ok=x=>x&&x.type==='standard'&&x.extract&&/video game|\bgame\b/i.test(x.extract)&&!/(video game )?(franchise|series)\b/i.test(x.extract.split('.')[0])&&al.some(a=>x.extract.includes(a));
+  const sum=async ti=>{try{const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(ti.replace(/ /g,'_')));return r.ok?await r.json():null}catch(e){return null}};
+  let hit=null;
+  for(const ti of [clean+' (video game)',clean+' ('+al[al.length>1?1:0]+' video game)',clean]){const x=await sum(ti);if(ok(x)){hit=x;break}}
+  if(!hit){const r=await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(clean+' '+al[0]+' video game')}&srlimit=6&format=json&origin=*`).then(r=>r.json());
+   for(const h of (r.query&&r.query.search)||[]){if(baseName(h.title)!==want)continue;const x=await sum(h.title);if(ok(x)){hit=x;break}}}
+  if(!hit)return{};
+  let d=hit.extract.split(/(?<=\.)\s+/).slice(0,2).join(' ');if(d.length>340)d=d.slice(0,330).replace(/\s+\S*$/,'')+'…';
+  const y=(hit.extract.match(/\bis an? (?:\w+ )?(19[7-9]\d|20[0-2]\d)\b/)||[])[1];
+  return Object.assign({desc:d,wiki:hit.content_urls&&hit.content_urls.desktop?hit.content_urls.desktop.page:'https://en.wikipedia.org/wiki/'+encodeURIComponent(hit.title)},y?{wyear:y}:{});
+ }catch(e){return{}}
+}
+const detailBusy=new Set();
+async function ensureDetails(g){
+ if(!g||g.details||detailBusy.has(g.key)||!navigator.onLine)return;
+ detailBusy.add(g.key);
+ try{const s=sysOf(g.sys),t=title(g.name).replace(/ \(Randomized #\d+\)$/,''),file=dbFile(g);let rec=null;
+  if(file){const db=await loadDb(file);
+   if(g.blob)for(const c of await romCrcs(g.blob,g.sys))if(db.crc[c]){rec=db.crc[c];break}
+   if(!rec)rec=db.name[baseName(t)]||null}
+  const w=await wikiFor(t,g.sys);
+  const d=Object.assign({t:Date.now()},rec||{},w);if(!d.year&&d.wyear)d.year=d.wyear;delete d.wyear;
+  const fresh=await G.get(g.key);if(!fresh)return;fresh.details=d;await G.put(fresh);
+  const m=games.find(x=>x.key===g.key);if(m)m.details=d;
+  const cur=sel>0?shown()[sel-1]:null;if(cur&&cur.key===g.key&&!$('#home').hidden)drawInfo(true);
+ }catch(e){}finally{detailBusy.delete(g.key)}
+}
+function detailsMeta(g){const d=g.details||{};return [d.year,d.genre,d.publisher&&d.developer&&d.publisher!==d.developer?d.publisher+' / '+d.developer:d.publisher||d.developer].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}
+function detailsDesc(g){const d=g.details||{};return d.desc?`<p class="desc">${esc(d.desc)} <a href="${esc(d.wiki)}" target="_blank" rel="noopener">Wikipedia</a></p>`:''}
+/* ---- sorting ---- */
+const SORTS=[['recent','Recent'],['az','A–Z'],['most','Most played'],['year','Newest']];
 /* ---- drawing ---- */
 function draw(anim){
  const counts={};games.forEach(g=>counts[g.sys]=(counts[g.sys]||0)+1);
@@ -715,16 +843,17 @@ function drawInfo(){
   return;
  }
  const s=sysOf(g.sys),sv=savesOf(g.key),now=g.key===current;
- if(g.path){const e=EMU[s.desk],run=deskRun&&deskRun.key===g.key,ready=!!deskCfg.emu[s.desk];$('#cap').textContent='';
+ if(g.path){const e=EMU[s.desk],run=deskRun&&deskRun.key===g.key,ready=!!deskCfg.emu[s.desk];$('#cap').textContent='';if(!g.details)ensureDetails(g);
   info.innerHTML=`<h1>${esc(title(g.name))}</h1>
-  <div class="meta"><span>${esc(s.full)}</span><span>Plays in ${esc(e.name)}</span>${g.cover&&g.coverAuto==='art'?'<span>Box art found online</span>':''}<span>${run?'Running now':'Last played: '+esc(when(lastOf(g)))}</span>${playOf(g)?`<span class="pt">${esc(playText(playOf(g)))}</span>`:''}<span>${sz(gsize(g))}</span></div>
+  <div class="meta"><span>${esc(s.full)}</span>${detailsMeta(g)}<span>Plays in ${esc(e.name)}</span>${g.cover&&g.coverAuto==='art'?'<span>Box art found online</span>':''}<span>${run?'Running now':'Last played: '+esc(when(lastOf(g)))}</span>${playOf(g)?`<span class="pt">${esc(playText(playOf(g)))}</span>`:''}<span>${sz(gsize(g))}</span></div>
   <div class="acts">${run?'<button class="btn go" data-a="deskclose">Close game</button>':`<button class="btn go" data-a="start">${ready?'Start':'Install '+esc(e.name)}</button>`}<button class="btn" data-a="fav" aria-pressed="${isFav(g)}">${isFav(g)?'★ Favorite':'☆ Favorite'}</button><button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
-  <p class="hint">${esc(e.name)} opens in its own window and keeps this game's saves itself, shared by every profile. Set up your controller in ${esc(e.name)} once.</p>`;return}
+  ${detailsDesc(g)}<p class="hint">${esc(e.name)} opens in its own window and keeps this game's saves itself, shared by every profile. Set up your controller in ${esc(e.name)} once.</p>`;return}
  $('#cap').textContent='';
  if(!pokeCache.has(g.key))pokeOf(g).then(pk=>{const cur=sel>0?shown()[sel-1]:null;if(pk&&cur&&cur.key===g.key){const rm=info.querySelector('[data-a="cover"]');if(rm&&!info.querySelector('[data-a="rando"]')){const b=document.createElement('button');b.className='btn';b.dataset.a='rando';b.textContent='Randomize';rm.before(b)}}});
+ if(!g.details)ensureDetails(g);
  info.innerHTML=`<h1>${esc(title(g.name))}</h1>
- <div class="meta"><span>${esc(s.full)}</span>${g.cover&&g.coverAuto?'<span>Cover captured from the game</span>':''}<span>${now?'Playing now':'Last played: '+esc(when(lastOf(g)))}</span>${playOf(g)?`<span class="pt">${esc(playText(playOf(g)))}</span>`:''}<span>${sv.length} save${sv.length===1?'':'s'}</span><span>${sz(gsize(g))}</span></div>
- <div class="acts"><button class="btn go" data-a="start">${now?'Resume':sv.length?'Start new':'Start'}</button>${now?'<button class="btn" data-a="close">Close game</button>':''}${sv.length&&!now?'<button class="btn" data-a="continue">Continue from last save</button>':''}
+ <div class="meta"><span>${esc(s.full)}</span>${detailsMeta(g)}${g.cover&&g.coverAuto?'<span>Cover captured from the game</span>':''}<span>${now?'Playing now':'Last played: '+esc(when(lastOf(g)))}</span>${playOf(g)?`<span class="pt">${esc(playText(playOf(g)))}</span>`:''}<span>${sv.length} save${sv.length===1?'':'s'}</span><span>${sz(gsize(g))}</span></div>
+ ${detailsDesc(g)}<div class="acts"><button class="btn go" data-a="start">${now?'Resume':sv.length?'Start new':'Start'}</button>${now?'<button class="btn" data-a="close">Close game</button>':''}${sv.length&&!now?'<button class="btn" data-a="continue">Continue from last save</button>':''}
  <button class="btn" data-a="fav" aria-pressed="${isFav(g)}">${isFav(g)?'★ Favorite':'☆ Favorite'}</button><button class="btn" data-a="cheats">Cheats${(g.cheats||[]).some(c=>c.on)?' ('+g.cheats.filter(c=>c.on).length+' on)':''}</button>${now?'<button class="btn" data-a="grab">Use this screen as cover</button>':''}${pokeCache.get(g.key)?'<button class="btn" data-a="rando">Randomize</button>':''}<button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
  ${sv.length?`<p class="sub">Saved progress</p><div class="slots">${sv.map(v=>{let st='';if(v.shot){const u=URL.createObjectURL(v.shot);slotUrls.push(u);st=`style="background-image:url('${u}')"`}
   return `<div class="slot" style="--i:${sv.indexOf(v)}" role="button" tabindex="0" data-slot="${v.id}"><div class="sh" ${st}>${v.shot?'':'SAVE'}</div><div class="tx"><b>${v.auto?'Auto-save':'Save'}</b><small>${esc(when(v.time))}</small></div><button class="rm" data-rm="${v.id}" aria-label="Delete save">×</button></div>`}).join('')}</div>`:'<p class="hint">No saves yet. Use Save progress while playing; SuperHeat also auto-saves every two minutes.</p>'}`;
@@ -733,6 +862,10 @@ function drawInfo(){
 /* ---- search ---- */
 function setQuery(v){query=v.trim();if($('#q').value!==v)$('#q').value=v;sel=shown().length?1:0;draw('keep');place()}
 $('#q').addEventListener('input',e=>setQuery(e.target.value));
+function sortLabel(){const s=SORTS.find(x=>x[0]===(cfg.sort||'recent'))||SORTS[0];$('#sortLab').textContent=s[1];$('#sortBtn').setAttribute('aria-label','Sort games: '+s[1])}
+$('#sortBtn').onclick=async()=>{const i=SORTS.findIndex(x=>x[0]===(cfg.sort||'recent'));cfg.sort=SORTS[(i+1)%SORTS.length][0];await M.put('settings',cfg);sortLabel();snd('select');
+ if(cfg.sort==='year')games.filter(g=>!g.details).slice(0,30).forEach(g=>ensureDetails(g));
+ const keep=sel>0?(shown()[sel-1]||{}).key:null;draw(true);const i2=keep?shown().findIndex(x=>x.key===keep):-1;select(i2>=0?i2+1:sel)};
 $('#q').addEventListener('keydown',e=>{
  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if($('#q').value)setQuery('');else $('#q').blur()}
  if(e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();e.stopPropagation();$('#q').blur();const t=$('#row .tile.sel')||$('#row .tile');t&&t.focus({preventScroll:true})}
@@ -1008,6 +1141,20 @@ async function installUpdate(){
 function reopenSettingsIfOpen(){const p=$('#panel');if(p.classList.contains('open')&&p.querySelector('[data-upd],[data-upd-check]')){const y=p.scrollTop;p.classList.add('still');settingsPanel(p);p.scrollTop=y}}
 if(DESK&&window.superheat.onUpdateProgress)window.superheat.onUpdateProgress(p=>{if(p.phase==='downloading'){upd.pct=p.pct;upd.busy='Downloading… '+Math.round(p.pct*100)+'%'}else if(p.phase==='installing')upd.busy='Installing…';
  const bar=$('#panel .upd .bar i');if(bar){bar.style.width=Math.round(upd.pct*100)+'%';const t=bar.closest('.upd');}reopenSettingsIfOpen()});
+/* ---- themes: each profile keeps its own ---- */
+const THEMES=[['classic','Classic Waves','The original flowing waves'],['synth','Sunset Grid','A neon sun over a moving grid'],['ember','Embers','Sparks rising from a fire'],['stars','Starfield','Flying through the stars']];
+function applyTheme(id){if(!THEMES.some(t=>t[0]===id)&&id!=='ultra')id='classic';document.body.dataset.theme=id;
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=id==='ultra'?'#eef2f5':'#061545'}
+async function setTheme(id,quiet){const p=prof();if(!p)return;p.theme=id;await M.put('profiles',profiles);applyTheme(id);W.energy=1.6;if(!quiet)snd('select')}
+/* a secret only a mouse can find: click the SuperHeat logo (top right) five times quickly */
+{let hits=[];document.addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='mouse'||!e.isTrusted||e.button!==0||!e.target.closest('.me > img'))return;
+ const now=Date.now();hits=hits.filter(t=>now-t<2500);hits.push(now);
+ const img=e.target;img.animate([{transform:'rotate(0)'},{transform:'rotate(-14deg) scale(1.1)'},{transform:'rotate(0)'}],{duration:260});
+ if(hits.length>=5){hits=[];const on=document.body.dataset.theme!=='ultra';setTheme(on?'ultra':'classic',true);
+  snd(on?'profile':'select');toast(on?'You found a secret theme: Ultra Chill. Pick any theme in Settings to go back.':'Back to Classic Waves');
+  if(on)img.animate([{filter:'none'},{filter:'drop-shadow(0 0 14px #13d468) hue-rotate(90deg)'},{filter:'none'}],{duration:900})}
+})}
 async function openPanel(kind){
  const p=$('#panel');p.classList.remove('still');snd('open');ctlCap=null;
  if(kind==='players'){playersPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
@@ -1027,6 +1174,8 @@ async function openPanel(kind){
   <p><b>Home screen with a keyboard</b>: arrow keys move, Enter selects, Esc goes back, Q / E switch console, + adds games, ? opens help.</p>
   <p><b>Consoles</b>: ${SYS.filter(s=>!s.desk).map(s=>esc(s.full)).join(', ')} play right inside SuperHeat. ${DESK?'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 launch their desktop emulators: set them up under Desktop consoles.':'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 need the <a href="'+RELEASES+'">SuperHeat desktop app</a>.'}</p>
   <p><b>Profiles</b>: up to four players share the library with separate saves. Pick the profile chip at the top right (or press View / Share on a controller) to switch.</p>
+  <p><b>Shortcuts while playing</b> (hold Select, the View / Share button, then press):</p>
+  <ul class="keys"><li>Save progress<kbd>Select + R1</kbd></li><li>Load your last save<kbd>Select + L1</kbd></li><li>Fast-forward (hold)<kbd>Select + R2</kbd></li><li>Pause and open Home<kbd>Select + Start</kbd></li><li>Save / load on a keyboard<kbd>F5 / F9</kbd></li></ul>
   <p><b>During a game</b>: press Esc, your controller's Xbox / PS button, or Select + Start together to pause and open Home. Choose Resume (or press B / ○) to jump back in, or Close game to save and shut it down completely.</p>
   <p>Saves made inside a game (like saving at an inn) are kept automatically. SuperHeat also auto-saves every two minutes. Everything stays in this browser on this device.</p>
   <p>SuperHeat runs <a href="https://github.com/EmulatorJS/EmulatorJS">EmulatorJS</a> and libretro cores (GPL-3.0). Play games you own.</p>`;
@@ -1260,7 +1409,7 @@ function drawLock(){
 setInterval(drawLock,20000);
 
 /* ---- profiles ---- */
-function drawMe(){const p=prof();$('#meAv').textContent=p.name.trim()[0]?p.name.trim()[0].toUpperCase():'?';$('#meAv').style.cssText=av(p);$('#meName').textContent=p.name}
+function drawMe(){const p=prof();applyTheme(p&&p.theme);$('#meAv').textContent=p.name.trim()[0]?p.name.trim()[0].toUpperCase():'?';$('#meAv').style.cssText=av(p);$('#meName').textContent=p.name}
 async function showWho(){
  const counts={};saves.forEach(v=>{const k=v.profile||1;counts[k]=(counts[k]||0)+1});
  $('#profs').innerHTML=profiles.map(p=>`<div class="prof" style="--i:${p.id-1}"><button class="pcard" data-p="${p.id}"><span class="av" style="${av(p)}">${initial(p)}</span><b>${esc(p.name)}</b>${admin.on&&p.id===1?'<span class="adm">ADMIN</span>':''}<small>${p.id===pid?'Signed in':(counts[p.id]||0)+' save'+(counts[p.id]===1?'':'s')}</small></button><button class="ren" data-ren="${p.id}">Rename</button></div>`).join('');
@@ -1556,7 +1705,7 @@ document.addEventListener('keydown',e=>{
  if(bootUp()){e.preventDefault();bootDone&&bootDone();return}
  if(e.target.closest&&e.target.closest('input'))return;
  if(padKind!=='kb'){padKind='kb';hints()}
- if(!homeUp()){if(e.key==='Escape'&&started){e.preventDefault();openHome()}return}
+ if(!homeUp()){if(e.key==='Escape'&&started){e.preventDefault();openHome()}else if(started&&e.key==='F5'){e.preventDefault();saveNow(false)}else if(started&&e.key==='F9'){e.preventDefault();quickLoad()}return}
  const k=e.key;
  if(k==='ArrowRight'||k==='ArrowLeft'||k==='ArrowUp'||k==='ArrowDown'){e.preventDefault();nav(k.slice(5).toLowerCase());return}
  if(k==='Enter'||k===' '){e.preventDefault();press();return}
@@ -1570,6 +1719,17 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('mousedown',()=>document.body.classList.remove('nav'));
 const held={},rep={};
+/* in-game shortcuts: hold Select (View / Share) and press a shoulder button */
+const ffBy={};
+function quickLoad(){const l=current&&savesOf(current)[0];if(!l){toast('No saves yet for this game');snd('error');return}loadSlot(l.id);toast('Loaded '+(l.auto?'auto-save':'your last save')+' · '+when(l.time))}
+function setFF(on){try{window.EJS_emulator.gameManager.simulateInput(0,27,on?1:0)}catch(x){}}
+function gameHotkeys(id,b,e){
+ const sel=b(8);
+ if(sel&&e.rb){saveNow(false);return}
+ if(sel&&e.lb){quickLoad();return}
+ const ff=sel&&b(7);
+ if(ff!==!!ffBy[id]){ffBy[id]=ff;setFF(ff);if(ff)toast('Fast-forward')}
+}
 window.addEventListener('gamepadconnected',e=>{document.body.classList.add('padon');padKind=kindOf(e.gamepad.id);hints();toast((padKind==='ps'?'PlayStation':'Xbox')+' controller connected')});
 window.addEventListener('gamepaddisconnected',()=>{const any=navigator.getGamepads&&[...navigator.getGamepads()].some(Boolean);if(!any)document.body.classList.remove('padon');padKind='kb';hints()});
 (function poll(){
@@ -1585,6 +1745,7 @@ window.addEventListener('gamepaddisconnected',()=>{const any=navigator.getGamepa
   const e={a:edge(0),b:edge(1),x:edge(2),y:edge(3),lb:edge(4),rb:edge(5),sel:edge(8),st:edge(9),home:edge(16)};
   if(!homeUp()){
    if(started&&(e.home||(b(8)&&b(9)&&(e.sel||e.st))))openHome();
+   else if(started&&!$('#player').hidden)gameHotkeys(id,b,e);
    continue;
   }
   for(const d in dirs){const k=id+d;
@@ -1619,10 +1780,7 @@ function waveKick(i){W.target=i*0.55;W.energy=Math.min(1.6,W.energy+0.9)}
  new ResizeObserver(size).observe(cv);size();
  const yAt=(l,x,t,k)=>{const u=x/Wd*Math.PI*2;const amp=l.a*(1+W.energy*.55)*(Math.min(Wd,1400)/1200+.25);
   return Ht*l.y+Math.sin(u*l.f+t*l.s*2+W.shift*l.f+k)*amp*.6+Math.sin(u*l.f*2.3-t*l.s*1.3+k*2)*amp*.28+Math.sin(u*.5+t*.15)*amp*.35};
- function frame(now){
-  const dt=Math.min(.05,(now-(W.last||now))/1000);W.last=now;
-  W.t+=dt;W.shift+=(W.target-W.shift)*Math.min(1,dt*2.2);W.energy*=Math.pow(.25,dt);
-  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,Wd,Ht);
+ function drawClassic(){
   const step=Math.max(6,Wd/160);
   L.forEach((l,k)=>{
    cx.beginPath();for(let x=-10;x<=Wd+10;x+=step){const y=yAt(l,x,W.t,k);x<0?cx.moveTo(x,y):cx.lineTo(x,y)}
@@ -1635,6 +1793,87 @@ function waveKick(i){W.target=i*0.55;W.energy=Math.min(1.6,W.energy+0.9)}
   for(let n=0;n<5;n++){const x=((W.t*(60+n*22)+n*Wd/5)%(Wd+80))-40,y=yAt(o,x,W.t,1);const r=2+1.4*Math.sin(W.t*3+n);
    cx.beginPath();cx.arc(x,y,Math.max(1,r),0,7);cx.fillStyle=n%2?'#fff':'#ffd2bf';cx.fill()}
   cx.restore();
+ }
+
+ /* Sunset Grid: synthwave sun over a scrolling neon grid */
+ const stars=Array.from({length:120},()=>({x:Math.random(),y:Math.random()*.55,r:Math.random()*1.4+.3,p:Math.random()*6}));
+ function drawSynth(dt){
+  const hz=Ht*.62,t=W.t;
+  stars.forEach(s=>{cx.globalAlpha=.35+.65*Math.abs(Math.sin(t*1.3+s.p));cx.fillStyle='#cfe0ff';cx.fillRect(s.x*Wd,s.y*hz,s.r,s.r)});cx.globalAlpha=1;
+  const R=Math.min(Wd,Ht)*.2,sx=Wd*.5,sy=hz-R*.25;
+  const g=cx.createLinearGradient(0,sy-R,0,sy+R);g.addColorStop(0,'#ffd166');g.addColorStop(.55,'#ff8a3d');g.addColorStop(1,'#ff3d6e');
+  cx.save();cx.beginPath();cx.rect(0,0,Wd,hz);cx.clip();
+  cx.shadowColor='#ff5a1f';cx.shadowBlur=60;cx.beginPath();cx.arc(sx,sy,R,0,7);cx.fillStyle=g;cx.fill();cx.shadowBlur=0;
+  cx.fillStyle='#16124a';
+  for(let i=0;i<7;i++){const off=(t*14)%(R*.16);const y=sy+R*.02+i*R*.16+off;const h=1.5+i*1.5;if(y<sy+R)cx.fillRect(sx-R,y,R*2,h)}
+  cx.restore();
+  cx.fillStyle='#0a0f3a';cx.fillRect(0,hz,Wd,Ht-hz);
+  W.gz=((W.gz||0)+(.35+W.energy*.8)*dt)%1;
+  cx.save();cx.shadowColor='#3d7bff';cx.shadowBlur=10;cx.strokeStyle='#3d7bff';
+  for(let i=0;i<14;i++){const z=(i+W.gz)/14,y=hz+(Ht-hz)*Math.pow(z,2.2);cx.globalAlpha=.25+z*.75;cx.lineWidth=1+z*1.6;cx.beginPath();cx.moveTo(0,y);cx.lineTo(Wd,y);cx.stroke()}
+  cx.globalAlpha=.8;cx.lineWidth=1.3;
+  for(let i=-16;i<=16;i++){cx.beginPath();cx.moveTo(Wd/2+i*Wd/60,hz);cx.lineTo(Wd/2+i*Wd/6,Ht);cx.stroke()}
+  cx.restore();
+  const hg=cx.createLinearGradient(0,hz-8,0,hz+18);hg.addColorStop(0,'#ff5a1f00');hg.addColorStop(.4,'#ff5a1fcc');hg.addColorStop(1,'#ff5a1f00');cx.fillStyle=hg;cx.fillRect(0,hz-8,Wd,26);
+ }
+ /* Embers: glowing sparks rising from a fire below */
+ const glow=(c0,c1,c2)=>{const c=document.createElement('canvas');c.width=c.height=32;const s=c.getContext('2d'),rg=s.createRadialGradient(16,16,0,16,16,16);rg.addColorStop(0,c0);rg.addColorStop(.3,c1);rg.addColorStop(1,c2);s.fillStyle=rg;s.fillRect(0,0,32,32);return c};
+ const spark=glow('#fff6e0','#ffb347cc','#ff5a1f00'),blueSpark=glow('#e6f0ff','#5b8cff88','#1446c800');
+ const embers=Array.from({length:110},()=>({}));
+ const newEmber=(m,first)=>{m.x=Math.random();m.y=first?Math.random():1.05+Math.random()*.1;m.v=.04+Math.random()*.09;m.s=4+Math.random()*12;m.ph=Math.random()*7;m.b=Math.random()<.12};
+ embers.forEach(m=>newEmber(m,true));
+ function drawEmber(dt){
+  const t=W.t,boost=1+W.energy*1.2;
+  const fg=cx.createRadialGradient(Wd/2,Ht*1.15,0,Wd/2,Ht*1.15,Ht*.75);const a=Math.round(90+40*Math.sin(t*2.3));fg.addColorStop(0,'#ff7a3d'+a.toString(16).padStart(2,'0'));fg.addColorStop(1,'#ff5a1f00');cx.fillStyle=fg;cx.fillRect(0,0,Wd,Ht);
+  cx.globalCompositeOperation='lighter';
+  embers.forEach(m=>{m.y-=m.v*dt*boost;m.x+=Math.sin(t*1.5+m.ph)*.0006;if(m.y<-.05)newEmber(m,false);
+   const fl=.55+.45*Math.sin(t*9+m.ph*3),sz=m.s*(.6+.4*fl)*(m.y<.3?Math.max(.05,m.y/.3):1);cx.globalAlpha=Math.max(0,Math.min(1,m.y*1.4))*fl;
+   cx.drawImage(m.b?blueSpark:spark,m.x*Wd-sz,m.y*Ht-sz,sz*2,sz*2)});
+  cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
+ }
+ /* Starfield: flying through blue stars, with orange shooting stars */
+ const field=Array.from({length:260},()=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()}));
+ let shoot=null;
+ function drawStars(dt){
+  const cxp=Wd/2,cyp=Ht*.45,sp=(.12+W.energy*.9)*dt,f=Math.max(Wd,Ht)*.6;
+  cx.lineCap='round';
+  field.forEach(s=>{const pz=s.z;s.z-=sp;if(s.z<=.02){s.x=Math.random()*2-1;s.y=Math.random()*2-1;s.z=1;return}
+   const x=cxp+s.x/s.z*f*.5,y=cyp+s.y/s.z*f*.5,px=cxp+s.x/pz*f*.5,py=cyp+s.y/pz*f*.5;if(x<0||x>Wd||y<0||y>Ht)return;
+   const a=Math.min(1,(1-s.z)*1.4);cx.strokeStyle=`rgba(${190+40*a|0},${215+30*a|0},255,${a})`;cx.lineWidth=(1-s.z)*2.6+.3;cx.beginPath();cx.moveTo(px,py);cx.lineTo(x,y);cx.stroke()});
+  if(!shoot&&Math.random()<dt*.35)shoot={x:Math.random()*Wd*.7,y:Math.random()*Ht*.3,l:0};
+  if(shoot){shoot.l+=dt;const k=shoot.l/1.1,x=shoot.x+k*Wd*.45,y=shoot.y+k*Ht*.25;const g=cx.createLinearGradient(x-140,y-78,x,y);g.addColorStop(0,'#ff5a1f00');g.addColorStop(1,'#ffb38f');
+   cx.save();cx.strokeStyle=g;cx.lineWidth=2.4;cx.shadowColor='#ff5a1f';cx.shadowBlur=12;cx.beginPath();cx.moveTo(x-140,y-78);cx.lineTo(x,y);cx.stroke();cx.restore();if(k>1)shoot=null}
+ }
+ /* Ultra Chill (secret): green and blue scratches that glint, cold droplets and fizz on white metal */
+ const drops=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:1.5+Math.random()*4.5,v:0,slide:Math.random()<.18}));
+ const fizz=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*3,v:.05+Math.random()*.12,p:Math.random()*7}));
+ function slash(x0,y0,len,ang,w,c1,c2,t,k){
+  cx.save();cx.translate(x0,y0);cx.rotate(ang);
+  const g=cx.createLinearGradient(0,0,len,0);g.addColorStop(0,c1+'00');g.addColorStop(.15,c1);g.addColorStop(.85,c2);g.addColorStop(1,c2+'00');
+  cx.fillStyle=g;cx.beginPath();cx.moveTo(0,0);
+  const n=9;for(let i=1;i<=n;i++){const u=i/n,jag=(i%2?1:-1)*w*.35;cx.lineTo(u*len,-w*Math.sin(u*Math.PI)*.9+jag)}
+  for(let i=n;i>=0;i--){const u=i/n,jag=(i%2?-1:1)*w*.25;cx.lineTo(u*len,w*Math.sin(u*Math.PI)*.35+jag)}
+  cx.closePath();cx.fill();
+  const sh=((t*.35+k*.27)%1.6)-.3;if(sh>0&&sh<1){const sg=cx.createLinearGradient(len*(sh-.1),0,len*(sh+.1),0);sg.addColorStop(0,'#ffffff00');sg.addColorStop(.5,'#ffffffcc');sg.addColorStop(1,'#ffffff00');cx.globalCompositeOperation='source-atop';cx.fillStyle=sg;cx.fillRect(0,-w*2,len,w*4)}
+  cx.restore();
+ }
+ function drawUltra(dt){
+  const t=W.t,L=Math.min(Wd,Ht)*.95,bx=Wd*.6,by=Ht*.1;
+  [['#0a84ff','#13d468',0],['#13d468','#0a84ff',1],['#0a84ff','#3ad1ff',2]].forEach(([a,b,k])=>slash(bx+k*Wd*.075,by+k*Ht*.02,L,1.05+k*.03,Math.max(10,L*.035),a,b,t,k));
+  drops.forEach(d=>{if(d.slide){d.v=Math.min(.12,d.v+dt*.02);d.y+=d.v*dt;if(d.y>1.05){d.y=-.02;d.x=Math.random();d.v=0}}
+   const x=d.x*Wd,y=d.y*Ht;
+   if(d.slide&&d.v>.02){const tg=cx.createLinearGradient(x,y-60,x,y);tg.addColorStop(0,'#9fb3c200');tg.addColorStop(1,'#9fb3c255');cx.fillStyle=tg;cx.fillRect(x-d.r*.5,y-60,d.r,60)}
+   const g=cx.createRadialGradient(x-d.r*.3,y-d.r*.35,d.r*.1,x,y,d.r);g.addColorStop(0,'#ffffffee');g.addColorStop(.5,'#c9d6df66');g.addColorStop(1,'#7f95a666');
+   cx.fillStyle=g;cx.beginPath();cx.ellipse(x,y,d.r*.85,d.r,0,0,7);cx.fill()});
+  cx.strokeStyle='#0a84ff55';cx.lineWidth=1.2;
+  fizz.forEach(b=>{b.y-=b.v*dt*(1+W.energy);if(b.y<-.03){b.y=1.03;b.x=Math.random()}const x=b.x*Wd+Math.sin(t*3+b.p)*4,y=b.y*Ht;cx.beginPath();cx.arc(x,y,b.r,0,7);cx.stroke()});
+ }
+ const FX={classic:drawClassic,synth:drawSynth,ember:drawEmber,stars:drawStars,ultra:drawUltra};
+ function frame(now){
+  const dt=Math.min(.05,(now-(W.last||now))/1000);W.last=now;
+  W.t+=dt;W.shift+=(W.target-W.shift)*Math.min(1,dt*2.2);W.energy*=Math.pow(.25,dt);
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,Wd,Ht);
+  (FX[document.body.dataset.theme]||drawClassic)(dt);
   if(W.run&&!still.matches)requestAnimationFrame(frame);
  }
  const want=()=>(!$('#home').hidden||!$('#who').hidden)&&document.visibilityState==='visible';
@@ -1643,7 +1882,7 @@ function waveKick(i){W.target=i*0.55;W.energy=Math.min(1.6,W.energy+0.9)}
  requestAnimationFrame(frame);
 }
 
-/* ---- CRT boot screen ---- */
+/* ---- CRT boot screen (script) ---- */
 let bootDone=null;const bootUp=()=>!$('#boot').hidden&&!$('#boot').classList.contains('off');
 function runBoot(){
  return new Promise(res=>{
@@ -1788,6 +2027,10 @@ function settingsPanel(p){
  const tg=(k,on,label,sub)=>`<button class="tgl" data-tg="${k}" aria-pressed="${!!on}"><span><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span><i></i></button>`;
  const vol=(k,v,label)=>`<div class="vol"><span>${label}</span><button class="btn sm" data-vol="${k}" data-d="-1" aria-label="${label} down">−</button><b>${v}</b><button class="btn sm" data-vol="${k}" data-d="1" aria-label="${label} up">+</button></div>`;
  p.innerHTML=`<h2>Settings <button class="btn sm" data-close>Close</button></h2>
+ <h3 class="sh">Theme</h3>
+ <p class="small">${esc(prof().name)}'s theme. Each profile keeps its own.</p>
+ <div class="themes">${THEMES.map(([id,n,d])=>`<button class="thm" data-theme-pick="${id}" aria-pressed="${(prof().theme||'classic')===id}"><span class="sw th-${id}"></span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+ ${prof().theme==='ultra'?'<p class="small" style="margin-top:8px">Using a secret theme. Pick one above to switch back.</p>':''}
  <h3 class="sh">Sound</h3>
  ${tg('music',cfg.music,'Home menu music','Neon Drive · 80s synthwave')}
  ${vol('mvol',cfg.mvol,'Music volume')}
@@ -1831,6 +2074,7 @@ async function settingsAction(e){
   reopenSettings()}
  if(v){const k=v.dataset.vol;cfg[k]=Math.max(0,Math.min(10,cfg[k]+(+v.dataset.d)));await M.put('settings',cfg);applyAudio();reopenSettings()}
  if(tr){cfg.track=+tr.dataset.trk;cfg.music=true;await M.put('settings',cfg);snd('select');A.stop(0.2);setTimeout(musicTick,250);reopenSettings()}
+ const tp=e.target.closest('[data-theme-pick]');if(tp){await setTheme(tp.dataset.themePick);reopenSettings();return}
  if(e.target.closest('[data-upd-check]')){await checkUpdate(true);return}
  if(e.target.closest('[data-upd-go]')){installUpdate();return}
  if(e.target.closest('[data-upd-page]')&&upd.info){window.superheat.openExternal?window.superheat.openExternal(upd.info.page):window.open(upd.info.page,'_blank');return}
@@ -1925,6 +2169,7 @@ const tick=()=>$('#clock').textContent=new Date().toLocaleTimeString([],{hour:'n
  const se=await M.get('seats');if(se)seats=Object.assign(seats,se);
  const ad=await M.get('admin');if(ad&&ad.on)admin=ad;unlockUntil=+(await M.get('adminUnlock'))||0;drawLock();
  const st=await M.get('settings');if(st)cfg=Object.assign(cfg,st);cfg.track=0;applyAudio();
+ sortLabel();
  if(DESK&&window.superheat.appVersion){window.superheat.appVersion().then(v=>upd.current=v).catch(()=>{});if(cfg.autoUpdate!==false)setTimeout(()=>checkUpdate(false),8000)}
  if(DESK&&window.superheat.getSettings){try{sys2=await window.superheat.getSettings()||sys2}catch(e){}}
  const ps=await M.get('profiles');if(Array.isArray(ps)&&ps.length===4)profiles=ps;
