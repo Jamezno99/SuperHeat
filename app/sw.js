@@ -1,6 +1,6 @@
 /* SuperHeat offline support: the app itself is cached on first visit, and each
    emulator core is cached the first time a game for that console is played. */
-const CACHE = 'superheat-v1.5.1';
+const CACHE = 'superheat-v1.6.0';
 const SHELL = [
   'lib/pokerando.js','lib/cxi.js','lib/patcher.js', 'lib/pokerando-data.js',
   './', 'index.html', 'manifest.webmanifest', 'logo-64.png', 'logo-192.png', 'logo-384.png', 'logo-512.png',

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Mounts or unmounts a USB drive partition for SuperHeat OS.
+act="$1"; dev="/dev/$2"; base=/media/superheat
+uid=$(id -u superheat); gid=$(id -g superheat)
+if [ "$act" = remove ]; then
+	for m in $(awk -v d="$dev" '$1==d{print $2}' /proc/mounts); do umount -l "$m" && rmdir "$m" 2>/dev/null; done
+	exit 0
+fi
+type=$(blkid -o value -s TYPE "$dev") || exit 0
+label=$(blkid -o value -s LABEL "$dev" | tr -cd 'A-Za-z0-9 ._-')
+[ -n "$label" ] || label="USB $2"
+dir="$base/$label"; n=2
+while mountpoint -q "$dir"; do dir="$base/$label $n"; n=$((n+1)); done
+mkdir -p "$dir"
+case "$type" in
+	vfat|exfat) mount -o "uid=$uid,gid=$gid,umask=002,flush" "$dev" "$dir" ;;
+	ntfs) mount -t ntfs-3g -o "uid=$uid,gid=$gid,umask=002" "$dev" "$dir" ;;
+	*) mount "$dev" "$dir" && chown "$uid:$gid" "$dir" ;;
+esac || rmdir "$dir"

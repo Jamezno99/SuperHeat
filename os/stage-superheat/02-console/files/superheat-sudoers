@@ -1,0 +1,1 @@
+superheat ALL=(root) NOPASSWD: /usr/local/bin/superheat-update

@@ -20,6 +20,12 @@ SuperHeat is not code-signed yet, so the first launch needs one extra step:
 - **Mac:** open the `.dmg` and drag SuperHeat into Applications. The first time, right-click SuperHeat and choose **Open**. If macOS says the app "is damaged", open Terminal and run `xattr -cr /Applications/SuperHeat.app`, then open it again.
 - **Linux (AppImage):** right-click the file, then Properties, then allow it to run as a program (or run `chmod +x SuperHeat-*.AppImage`).
 
+## SuperHeat OS (Raspberry Pi 5)
+
+Turn a Raspberry Pi 5 into a SuperHeat console: it boots straight into SuperHeat, and the **System** screen handles Wi-Fi, Bluetooth (controllers, headphones, keyboards), sound, Firefox, files and power. Download **SuperHeat-OS-*version*.img.xz** from Releases and write it with Raspberry Pi Imager. Full guide: [os/README.md](os/README.md).
+
+The desktop app also has the **Files** screen (top bar): browse your files and USB drives, unzip, copy, move, rename and delete, and add games to your library.
+
 ## Phones and tablets
 
 SuperHeat also runs on iPhone, iPad and Android phones and tablets as an installable app, with touch controls or a Bluetooth controller.
@@ -74,6 +80,10 @@ Open **Desktop consoles** (the monitor icon on the home screen) and click **Inst
 - Controller shortcuts while playing: hold Select (View / Share) and press R1 to save, L1 to load your last save, or hold R2 to fast-forward. On a keyboard, F5 saves and F9 loads.
 - Automatic updates (desktop app): SuperHeat checks GitHub for a new version when it starts and updates itself in one click. You can turn this off in Settings.
 - Copy games to a 3DS: Settings → **Copy games to a 3DS** downloads your DS, Game Boy and GBA games as one zip laid out for a modded 3DS's SD card (for TWiLight Menu++), with DS games trimmed and a step-by-step guide.
+- Rewind: hold Select + L2 (Backspace on a keyboard, REWIND on a phone) to go back a few seconds in NES, SNES, Game Boy, GBA, Genesis, Atari and Lynx games.
+- Screen filters: Retro TV, Curved TV, Handheld LCD, Sharp HD or Smooth, set per console in Settings, on a game's page, or with Select + X / F8 while playing.
+- Continue: the home screen shows your last game with a picture of your latest save. One press picks up right there.
+- Pokémon games you can randomize show a Randomize button in the in-game top bar.
 - Saves screen: press **Saves** while playing (or Select + Y, or F7) to see every save with a picture of that moment, load one, or save again.
 - ROM hack patcher: **Apply a patch** on a game's page takes an .ips, .ups or .bps file (or a .zip holding one) and adds the patched game as a new copy, checking that the patch matches your version of the game.
 - Collections: make your own shelves, like "Couch co-op" or "Finish these". Each profile has its own; they appear next to Favorites.

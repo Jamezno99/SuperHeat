@@ -5,8 +5,10 @@ const { app, BrowserWindow, ipcMain, dialog, shell, protocol, net } = require('e
 const path = require('path');
 const fs = require('fs');
 const fsp = fs.promises;
+const os = require('os');
 const { spawn, execFile } = require('child_process');
 const emuInstall = require('./emu-install');
+const system = require('./system');
 
 const APP_DIR = path.join(__dirname, 'app');
 const SCHEME = 'superheat';
@@ -49,7 +51,7 @@ async function applyAutostart(on) {
 
 function createWindow() {
   win = new BrowserWindow({
-    fullscreen: !!settings.fullscreen,
+    fullscreen: !!settings.fullscreen || system.IS_OS,
     width: 1280, height: 800, minWidth: 900, minHeight: 600,
     backgroundColor: '#061545', title: 'SuperHeat', autoHideMenuBar: true,
     icon: path.join(__dirname, 'build', 'icon-256.png'),
@@ -271,12 +273,14 @@ function newer(a, b) { const x = verParts(a), y = verParts(b); for (let i = 0; i
 function installKind() {
   if (process.platform === 'win32') return process.env.PORTABLE_EXECUTABLE_FILE ? 'portable' : 'installer';
   if (process.platform === 'darwin') return 'mac';
+  if (system.IS_OS) return 'superheatos';
   return process.env.APPIMAGE ? 'appimage' : 'other';
 }
 const ASSET_FOR = {
   portable: /^SuperHeat-Portable-[\d.]+\.exe$/i,
   installer: /^SuperHeat-Setup-[\d.]+\.exe$/i,
   mac: /^SuperHeat-[\d.]+-mac\.dmg$/i,
+  superheatos: /^SuperHeat-[\d.]+-linux-arm64\.deb$/i,
   appimage: process.arch === 'arm64' ? /^SuperHeat-[\d.]+-linux-arm64\.AppImage$/i : /^SuperHeat-[\d.]+-linux-x86_64\.AppImage$/i
 };
 let lastRelease = null;
@@ -299,6 +303,7 @@ ipcMain.handle('update-install', async () => {
   if (kind === 'portable') dest = path.join(path.dirname(process.env.PORTABLE_EXECUTABLE_FILE), a.name);
   else if (kind === 'appimage') dest = path.join(path.dirname(process.env.APPIMAGE), a.name);
   else if (kind === 'mac') dest = path.join(app.getPath('downloads'), a.name);
+  else if (kind === 'superheatos') dest = path.join(os.homedir(), '.cache', 'superheat-updates', a.name);
   else dest = path.join(app.getPath('temp'), 'superheat-update', a.name);
   await fsp.mkdir(path.dirname(dest), { recursive: true });
   const part = dest + '.download';
@@ -309,6 +314,12 @@ ipcMain.handle('update-install', async () => {
   await fsp.rename(part, dest);
   send({ phase: 'installing' });
   if (kind === 'mac') { await shell.openPath(dest); return { done: 'opened', file: dest }; }
+  if (kind === 'superheatos') {
+    // a small root helper installs the .deb; the session restarts SuperHeat when it exits
+    await new Promise((res, rej) => execFile('sudo', ['-n', '/usr/local/bin/superheat-update', dest], { timeout: 600000 }, (err, out, e2) => err ? rej(new Error(String(e2 || err.message).trim().split('\n').pop() || 'The update did not install')) : res()));
+    setTimeout(() => app.quit(), 600);
+    return { done: 'restarting', file: dest };
+  }
   if (kind === 'appimage') await fsp.chmod(dest, 0o755);
   // installer: silent install, then the installer starts the new version (--force-run)
   const args = kind === 'installer' ? ['/S', '--updated', '--force-run'] : [];
@@ -348,6 +359,7 @@ ipcMain.handle('quit', () => app.quit());
 
 /* ---------- built-in emulator installs ---------- */
 const EMU_ROOT = () => path.join(app.getPath('userData'), 'emulators');
+system.register(ipcMain, { sevenZip: (() => { try { return require('7zip-bin').path7za.replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep); } catch (e) { return '7za'; } })(), send: (p) => { if (win && !win.isDestroyed()) win.webContents.send('emu-progress', 'files', p); } });
 const sevenZipPath = () => { try { return require('7zip-bin').path7za.replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep); } catch (e) { return '7za'; } };
 const installing = new Set();
 ipcMain.handle('emu-install', async (_e, key) => {

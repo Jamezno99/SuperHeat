@@ -47,11 +47,13 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 .search input::placeholder{color:#ffffff90}.search input::-webkit-search-cancel-button{filter:invert(1)}
 .search kbd{font:800 11px Archivo,sans-serif;padding:2px 7px;border-radius:6px;background:#ffffff22;color:#ffffffc0}
 .search:focus-within kbd,body.padon .search kbd{display:none}
-@media (max-width:700px){.top{flex-wrap:wrap}.search{order:5;flex:1 1 60%;width:auto;margin:10px 0 0;height:40px}.search:focus-within{width:auto}.search kbd{display:none}}
+@media (max-width:1180px){.top{flex-wrap:wrap}.search{order:5;flex:1 1 60%;width:auto;margin:10px 0 0;height:40px}.search:focus-within{width:auto}.search kbd{display:none}}
+@media (max-width:1300px){.clock{display:none}}
+.clock,.chipme span:last-child{white-space:nowrap}
 .sortb{display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:22px;border:1px solid #ffffff22;background:#ffffff12;color:#fff;font:800 13px Archivo,sans-serif;cursor:pointer;white-space:nowrap}
 .sortb:hover,.sortb:focus-visible{background:#ffffff22;border-color:var(--orange)}
 .sortb svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:700px){.sortb{order:6;height:40px;margin-top:10px}.search{flex:1 1 0}}
+@media (max-width:1180px){.sortb{order:6;height:40px;margin-top:10px}.search{flex:1 1 calc(100% - 160px)}}
 .info .desc{max-width:70ch;font-size:15px;line-height:1.5;color:#ffffffd8;margin:4px 0 12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .info .desc a{color:var(--orange);font-weight:700;font-size:13px}
 .tile .fav{position:absolute;right:8px;top:8px;width:26px;height:26px;z-index:2;filter:drop-shadow(0 2px 3px #0009)}
@@ -108,6 +110,15 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 .hint kbd{font:800 12px Archivo,sans-serif;background:#fff2;border-radius:5px;padding:1px 7px}
 /* player */
 #player{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;background:#020a24}
+.cont{display:flex;align-items:center;gap:14px;margin:14px max(4vw,16px) 0;padding:8px 18px 8px 8px;border:0;border-radius:16px;cursor:pointer;color:#fff;text-align:left;font:inherit;background:linear-gradient(100deg,#ff5a1f33,#1446c833);box-shadow:inset 0 0 0 2px #ffffff22;max-width:min(560px,92vw);transition:transform .18s var(--ease),box-shadow .2s}
+.cont:hover,.cont:focus-visible,.cont.foc{transform:translateY(-2px);box-shadow:inset 0 0 0 3px var(--orange),0 10px 30px #0006;outline:none}
+.cont .cth{width:96px;height:64px;border-radius:10px;background:#071a55 center/cover;flex:none;image-rendering:pixelated}
+.cont .ctx{flex:1;min-width:0}.cont small{display:block;font-size:11px;font-weight:900;letter-spacing:.14em;color:var(--orange)}.cont b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cont em{font-style:normal;font-size:13px;color:var(--soft)}
+.cont .cpl{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--orange);font-size:16px;flex:none}
+#cont[hidden]{display:none}
+@media (max-width:600px){.cont{margin-top:10px;padding:6px 12px 6px 6px;gap:10px}.cont .cth{width:72px;height:48px}.cont b{font-size:16px}}
+.tgl .fv{font-weight:800;color:var(--orange);flex:none;padding-left:10px}
+@media (max-width:600px){.pbar{gap:6px;flex-wrap:nowrap}.pbar .btn.sm{padding:0 9px;white-space:nowrap}.pbar .esck,.pbar .lg,.pbar #homeBtn img{display:none}}
 .pbar{display:flex;align-items:center;gap:12px;padding:max(8px,env(safe-area-inset-top)) max(2vw,12px,env(safe-area-inset-right)) 8px max(2vw,12px,env(safe-area-inset-left));background:#061545;border-bottom:3px solid var(--orange)}
 .pbar img{width:34px;height:34px;border-radius:9px}
 .pbar .t{font-weight:800;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -262,6 +273,19 @@ body.nav #pin :focus{outline:3px solid #fff;outline-offset:3px}
 #updBtn{border:0;border-radius:999px;padding:8px 14px;cursor:pointer;font:800 13px Archivo,sans-serif;color:#fff;background:linear-gradient(135deg,var(--orange),#c2410c);box-shadow:0 0 0 0 #ff5a1f88;animation:updPulse 2.4s ease-out infinite}
 @keyframes updPulse{70%{box-shadow:0 0 0 12px #ff5a1f00}100%{box-shadow:0 0 0 0 #ff5a1f00}}
 #panel .upd{margin-top:8px;padding:14px;border-radius:12px;background:#ff5a1f1f;border:1px solid #ff5a1f55;line-height:1.5}
+.osk{margin:12px 0 4px;display:grid;gap:6px}.osk>div{display:flex;gap:5px;justify-content:center;flex-wrap:nowrap}
+.osk .ok{flex:1 1 0;min-width:0;max-width:46px;height:42px;padding:0;border-radius:9px;border:0;background:#ffffff1c;color:#fff;font:800 16px Archivo,sans-serif;cursor:pointer}
+.osk .ok.w{flex:1.6 1 0;max-width:80px;font-size:13px}.osk .ok.xw{flex:4 1 0;max-width:200px;font-size:13px}.osk .ok.go{background:var(--orange)}
+.osk .ok:focus-visible,.osk .ok:hover{outline:3px solid var(--orange);outline-offset:1px}.osk .ok[aria-pressed=true]{background:#ffffff40}
+#panel .syr{display:flex;width:100%}
+#panel .fsroots{flex-wrap:wrap;gap:8px}#panel .fspath{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+#panel .fsacts{flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+#panel .fslist{display:grid;gap:4px}#panel .fsrow{display:flex;gap:6px;align-items:stretch}
+#panel .fsck{width:44px;flex:none;border:0;border-radius:10px;background:#ffffff12;color:#fff;font:900 18px Archivo,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 2px #ffffff22}
+#panel .fsrow.on .fsck{background:var(--orange)}
+#panel .fsmain{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:9px 12px;border:0;border-radius:10px;background:#ffffff0d;color:#fff;font:700 15px Archivo,sans-serif;text-align:left;cursor:pointer}
+#panel .fsrow.on .fsmain{background:#ff5a1f30}#panel .fsmain .fn2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#panel .fsmain small{color:var(--soft);flex:none}
+#panel .fsck:focus-visible,#panel .fsmain:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
 #panel .cin{background:#ffffff14;border:1px solid #ffffff33;border-radius:10px;color:#fff;font:600 15px Archivo,sans-serif;padding:10px 12px;min-width:0;flex:1}#panel .cin:focus{outline:3px solid var(--orange);outline-offset:1px}
 #panel .svgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:14px}#panel .svgrid .slot{width:auto}
 #panel .yr-big{margin:6px 0 14px}#panel .yr-big b{display:block;font-size:54px;line-height:1;font-weight:900;background:linear-gradient(90deg,var(--orange),#ffd166);-webkit-background-clip:text;background-clip:text;color:transparent}#panel .yr-big span{color:var(--soft);font-weight:700}
@@ -454,7 +478,7 @@ body.phmode .ejs_virtualGamepad_parent,body.phmode .ejs_virtualGamepad_open{disp
 .ph .shb{min-width:min(76px,18vw);padding:0 8px;height:34px;border-radius:12px 12px 8px 8px}
 .ph .mb{min-width:58px;height:24px;font-size:11px;color:#ffffffd0;border-radius:12px}
 .ph .mb.ff{background:linear-gradient(color-mix(in srgb,var(--a) 60%,#323853),#191d2e)}
-.ph .spk{position:absolute;right:22px;bottom:18px;width:46px;height:30px;background:radial-gradient(circle,#00000080 1.6px,transparent 2px) 0 0/9px 9px;opacity:.7;pointer-events:none}
+.ph .spk{position:absolute;right:26px;bottom:64px;width:46px;height:30px;background:radial-gradient(circle,#00000080 1.6px,transparent 2px) 0 0/9px 9px;opacity:.7;pointer-events:none}
 body.padon .ph .shl,body.padon .ph .shr,body.padon .ph .lp,body.padon .ph .rp,body.padon .ph .mid{visibility:hidden}
 @media (orientation:landscape){
  .ph{grid-template-columns:1fr auto 1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"shl scr shr" "lp scr rp" "lp mid rp";padding:10px 16px;gap:6px 14px;border-radius:26px}
@@ -473,7 +497,6 @@ body[data-theme=synth] .pix,body[data-theme=stars] .pix{display:none}
 /* Ultra Chill: a blue energy can with green tribal waves */
 body[data-theme=ultra]{--orange:#1ed760;--orange2:#0f9a43;--soft:#b8d4ff}
 body[data-theme=ultra] .bg{background:
- linear-gradient(180deg,#9fb3c8 0,#e3ebf2 24px,#7d93ab 28px,#c9d6e2 32px,#5f7893 36px,transparent 42px),
  repeating-linear-gradient(90deg,#ffffff00 0 2px,#ffffff0c 2px 3px,#ffffff00 3px 7px),
  linear-gradient(100deg,#0a3fa8 0%,#1c6be0 20%,#0c47b8 36%,#2a7cf0 52%,#0a3a9e 70%,#1a5fd0 86%,#0a3594 100%)}
 body[data-theme=ultra] .pix i{background:#7cffb0aa}body[data-theme=ultra] .pix i:nth-child(3n){background:#ffffff88}
@@ -533,11 +556,11 @@ body[data-theme=ultra] .info .desc a{color:#7cffb0}
 
 <div id="player" hidden>
  <div class="pbar">
-  <button class="btn sm" id="homeBtn"><img src="logo-64.png" alt="" style="width:22px;height:22px;border-radius:6px">Home <span style="opacity:.6;font-weight:600">(Esc)</span></button>
+  <button class="btn sm" id="homeBtn"><img src="logo-64.png" alt="" style="width:22px;height:22px;border-radius:6px">Home <span class="esck" style="opacity:.6;font-weight:600">(Esc)</span></button>
   <span class="t" id="ptitle"></span>
-  <button class="btn sm" id="savesBtn">Saves</button><button class="btn sm" id="cheatBtn">Cheats</button>
+  <button class="btn sm" id="randBtn" hidden>Randomize</button><button class="btn sm" id="savesBtn">Saves</button><button class="btn sm" id="cheatBtn">Cheats</button>
   <button class="btn sm go" id="saveNow" disabled>Save progress</button>
-  <button class="btn sm ghost" id="closeBtn">Close game</button>
+  <button class="btn sm ghost" id="closeBtn">Close<span class="lg"> game</span></button>
  </div>
  <div class="stagep"><div id="screen"><div id="game"></div></div></div>
 </div>
@@ -551,6 +574,7 @@ body[data-theme=ultra] .info .desc a{color:#7cffb0}
    <button class="ico" id="fDesk" aria-label="Desktop consoles"><i data-sp="tv"></i><span class="tip">Desktop consoles</span></button>
    <button class="ico" id="fPlayers" aria-label="Players and controllers"><i data-sp="players"></i><span class="tip">Players</span></button>
    <button class="ico" id="fSet" aria-label="Settings"><i data-sp="gear"></i><span class="tip">Settings</span></button>
+   <button class="ico" id="fSys" aria-label="Files and system" hidden><i data-sp="sys"></i><span class="tip">Files</span></button>
    <button class="ico" id="fHelp" aria-label="Controls and help"><i data-sp="pad"></i><span class="tip">Controls</span></button>
   </div>
   <label class="search" id="searchBox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="q" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
@@ -559,6 +583,7 @@ body[data-theme=ultra] .info .desc a{color:#7cffb0}
   <div class="me"><button id="updBtn" hidden></button><button id="lockBtn" hidden></button><span class="clock" id="clock"></span><button class="chipme" id="meBtn" aria-label="Switch profile"><span class="av" id="meAv"></span><span id="meName"></span></button><img src="logo-192.png" alt=""></div>
  </div>
  <div class="filters" id="filters" role="toolbar" aria-label="Filter by console"></div>
+ <div id="cont" hidden></div>
  <div class="rowwrap"><div class="cap" id="cap"></div><div id="row" role="listbox" aria-label="Games"></div></div>
  <section class="info" id="info"></section>
 </div>
@@ -583,7 +608,10 @@ body[data-theme=ultra] .info .desc a{color:#7cffb0}
 <script>
 {
 const DESK=!!(window.superheat&&window.superheat.launch);
-const GITHUB_REPO='Jamezno99/SuperHeat';
+// The App Store / Google Play build sets window.SH_EDITION='store': it leaves out the Pokémon randomizer,
+// the 3DS tools, the PS1 BIOS button, desktop-only consoles, install prompts and links to other downloads.
+const STORE=window.SH_EDITION==='store';
+const GITHUB_REPO=STORE?'':'Jamezno99/SuperHeat';
 const RELEASES=GITHUB_REPO?'https://github.com/'+GITHUB_REPO+'/releases':'#';
 const ALL_SYS=[
  {id:'nes',name:'NES',full:'Nintendo Entertainment System',ext:['nes','fds','unf','unif'],c:['#ff5a1f','#a3200a'],art:'Nintendo - Nintendo Entertainment System'},
@@ -627,6 +655,7 @@ const SPRITES={
  all:['............','.WWWW..WWWW.','.WOOW..WbbW.','.WOOW..WbbW.','.WWWW..WWWW.','............','............','.WWWW..WWWW.','.WbbW..WOOW.','.WbbW..WOOW.','.WWWW..WWWW.','............'],
  players:['............','..QQ....UU..','.QQQQ..UUUU.','.QQQQ..UUUU.','..QQ....UU..','............','.QQQQ..UUUU.','QQQQQQUUUUUU','QQQQQQUUUUUU','QQQQQQUUUUUU','............','............'],
  star:['.....KK.....','....KYYK....','....KYYK....','KKKKKYYKKKKK','KYYYYYYYYYYK','.KYYYYYYYYK.','..KYYYYYYK..','..KYYYYYYK..','.KYYYKKYYYK.','.KYYK..KYYK.','KYKK....KKYK','KK........KK'],
+ sys:['............','.YYYY.......','YYYYYYYYYYY.','YOOOOOOOOOOY','YOOOOOOOOOOY','YOOOWWWWOOOY','YOOOOWWOOOOY','YOOOOWWOOOOY','YOOOOOOOOOOY','YOOOOOOOOOOY','.YYYYYYYYYY.','............'],
  shelf:['............','.OO.bb......','.OO.bb..YY..','.OO.bb..YY..','.OO.bb.YY...','.OO.bb.YY.W.','.OO.bb.YY.WW','.OO.bb.YY.WW','.OO.bb.YY.WW','KKKKKKKKKKKK','.K........K.','............'],
  lock:['............','...WWWWW....','..WW...WW...','..W.....W...','..W.....W...','.YYYYYYYYY..','.YYYYKYYYY..','.YYYKKKYYY..','.YYYYKYYYY..','.YYYYYYYYY..','............','............'],
  unlock:['......WWWWW.','.....WW...WW','.....W.....W','.....W......','.....W......','.YYYYYYYYY..','.YYYYKYYYY..','.YYYKKKYYY..','.YYYYKYYYY..','.YYYYYYYYY..','............','............']
@@ -652,8 +681,9 @@ const ICON={
  joy:'<rect x="3.5" y="14.5" width="17" height="6.5" rx="2"/><path d="M12 14.5V7.5"/><circle cx="12" cy="5.3" r="2.6"/><circle cx="17" cy="17.7" r="1"/>',
  all:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>'
 };
-const PILLS=MAKERS.flatMap(m=>ALL_SYS.filter(s=>s.maker===m));
-const SYS=ALL_SYS.filter(s=>!s.desk||DESK);
+const PIOS=DESK&&!!window.superheat.isOS;
+const PILLS=MAKERS.flatMap(m=>ALL_SYS.filter(s=>s.maker===m&&!((PIOS||STORE)&&s.desk)));
+const SYS=ALL_SYS.filter(s=>!s.desk||(DESK&&!PIOS));
 const EMU={
  pcsx2:{name:'PCSX2',url:'https://pcsx2.net',args:p=>['-batch','-fullscreen','--',p]},
  dolphin:{name:'Dolphin',url:'https://dolphin-emu.org',args:p=>['-b','-e',p]},
@@ -705,7 +735,7 @@ function detect(f){
  if(ext==='bin')return f.size>16e6?'psx':'segaMD';
  if(filter!=='all'&&sysOf(filter).ext.includes(ext))return filter;
  if(ext==='iso'){if(f.size<800e6)return 'psx';if(DESK){toast(f.name+' added as PS2. To add it as another console, pick that console first.');return 'ps2'}toast(f.name+' looks like a PS2 disc. PS2 needs the SuperHeat desktop app.');return null}
- if(!DESK){const d=ALL_SYS.find(s=>s.desk&&s.ext.includes(ext));if(d){toast(d.full+' games need the SuperHeat desktop app');return null}}
+ if(!DESK){const d=ALL_SYS.find(s=>s.desk&&s.ext.includes(ext));if(d){toast(STORE?d.full+' games aren\'t supported in this app':d.full+' games need the SuperHeat desktop app');return null}}
  const m=SYS.find(s=>s.ext.includes(ext));if(m)return m.id;
  if(filter!=='all')return filter;
  toast('Pick a console filter first, then add '+f.name);return null;
@@ -807,6 +837,17 @@ function detailsDesc(g){const d=g.details||{};return d.desc?`<p class="desc">${e
 /* ---- sorting ---- */
 const SORTS=[['recent','Recent'],['az','A–Z'],['most','Most played'],['year','Newest']];
 /* ---- drawing ---- */
+function drawCont(){
+ const el=$('#cont');if(!el)return;
+ let best=null;
+ if(filter==='all'&&!query)for(const g of games){const t=(g.lastBy||{})[pid]||0,sv=savesOf(g.key)[0];if(t&&sv&&(!best||t>best.t))best={g,t,sv}}
+ if(!best){el.innerHTML='';el.hidden=true;return}
+ el.hidden=false;
+ const running=started&&current===best.g.key,u=best.sv.shot?URL.createObjectURL(best.sv.shot):coverUrl(best.g);
+ if(drawCont.u)URL.revokeObjectURL(drawCont.u);drawCont.u=best.sv.shot?u:null;
+ el.innerHTML=`<button class="cont" data-cont="${esc(best.g.key)}" data-sv="${best.sv.id}" aria-label="${running?'Resume':'Continue'} ${esc(title(best.g.name))}, saved ${esc(when(best.sv.time))}">
+  <span class="cth" ${u?`style="background-image:url('${u}')"`:''}></span><span class="ctx"><small>${running?'RESUME':'CONTINUE'}</small><b>${esc(title(best.g.name))}</b><em>${esc(sysOf(best.g.sys).name)} · saved ${esc(when(best.sv.time))}</em></span><span class="cpl" aria-hidden="true">▶</span></button>`;
+}
 function draw(anim){
  const counts={};games.forEach(g=>counts[g.sys]=(counts[g.sys]||0)+1);
  const cnt=n=>n===1?'1 game':n+' games';let lastMk='';
@@ -822,7 +863,7 @@ function draw(anim){
   list.map((g,i)=>{const s=sysOf(g.sys),u=coverUrl(g);
    const bg=u?`background-image:url('${u}')`:`background:radial-gradient(circle at 80% 15%,#ffffff40 0,transparent 40%),linear-gradient(150deg,${s.c[0]},${s.c[1]})`;
    return `<button class="tile${sel===i+1?' sel':''}" style="--i:${i+1}" data-i="${i+1}" role="option" aria-selected="${sel===i+1}" aria-label="${esc(title(g.name))}${isFav(g)?', favorite':''}"><div class="art" style="${bg}">${isFav(g)?'<span class="fav" aria-hidden="true">'+SPR('star')+'</span>':''}<i>${esc(s.name)}</i>${u?'':`<b>${esc(title(g.name))}</b>`}</div></button>`}).join('');
- drawInfo();
+ drawInfo();drawCont();
 }
 function place(){
  const t=$('#row .tile.sel');if(!t)return;
@@ -872,7 +913,7 @@ function drawInfo(){
  info.innerHTML=`<h1>${esc(title(g.name))}</h1>
  <div class="meta"><span>${esc(s.full)}</span>${detailsMeta(g)}${g.cover&&g.coverAuto?'<span>Cover captured from the game</span>':''}<span>${now?'Playing now':'Last played: '+esc(when(lastOf(g)))}</span>${playOf(g)?`<span class="pt">${esc(playText(playOf(g)))}</span>`:''}<span>${sv.length} save${sv.length===1?'':'s'}</span><span>${sz(gsize(g))}</span></div>
  ${detailsDesc(g)}<div class="acts"><button class="btn go" data-a="start">${now?'Resume':sv.length?'Start new':'Start'}</button>${now?'<button class="btn" data-a="close">Close game</button>':''}${sv.length&&!now?'<button class="btn" data-a="continue">Continue from last save</button>':''}
- <button class="btn" data-a="fav" aria-pressed="${isFav(g)}">${isFav(g)?'★ Favorite':'☆ Favorite'}</button><button class="btn" data-a="cols">Collections${cols.some(c=>inCol(g,c))?' ('+cols.filter(c=>inCol(g,c)).length+')':''}</button>${g.blob?'<button class="btn" data-a="patch">Apply a patch</button>':''}<button class="btn" data-a="cheats">Cheats${(g.cheats||[]).some(c=>c.on)?' ('+g.cheats.filter(c=>c.on).length+' on)':''}</button>${now?'<button class="btn" data-a="grab">Use this screen as cover</button>':''}${pokeCache.get(g.key)?'<button class="btn" data-a="rando">Randomize</button>':''}<button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
+ <button class="btn" data-a="fav" aria-pressed="${isFav(g)}">${isFav(g)?'★ Favorite':'☆ Favorite'}</button><button class="btn" data-a="cols">Collections${cols.some(c=>inCol(g,c))?' ('+cols.filter(c=>inCol(g,c)).length+')':''}</button>${g.blob?'<button class="btn" data-a="patch">Apply a patch</button>':''}${FILTER_SYS.includes(g.sys)?`<button class="btn" data-a="filter">Filter: ${esc(filterName(g.sys))}</button>`:''}<button class="btn" data-a="cheats">Cheats${(g.cheats||[]).some(c=>c.on)?' ('+g.cheats.filter(c=>c.on).length+' on)':''}</button>${now?'<button class="btn" data-a="grab">Use this screen as cover</button>':''}${pokeCache.get(g.key)?'<button class="btn" data-a="rando">Randomize</button>':''}<button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
  ${sv.length?`<p class="sub">Saved progress</p><div class="slots">${sv.map(v=>{let st='';if(v.shot){const u=URL.createObjectURL(v.shot);slotUrls.push(u);st=`style="background-image:url('${u}')"`}
   return `<div class="slot" style="--i:${sv.indexOf(v)}" role="button" tabindex="0" data-slot="${v.id}"><div class="sh" ${st}>${v.shot?'':'SAVE'}</div><div class="tx"><b>${v.auto?'Auto-save':'Save'}</b><small>${esc(when(v.time))}</small></div><button class="rm" data-rm="${v.id}" aria-label="Delete save">×</button></div>`}).join('')}</div>`:'<p class="hint">No saves yet. Use Save progress while playing; SuperHeat also auto-saves every two minutes.</p>'}`;
 }
@@ -909,6 +950,7 @@ $('#info').addEventListener('click',async e=>{
   const keep=g.key;draw('keep');const i=shown().findIndex(x=>x.key===keep);select(i>=0?i+1:Math.min(sel,shown().length));const b=$('#info [data-a="fav"]');b&&b.focus();return}
  if(act==='clearq'){setQuery('');$('#q').focus();return}
  if(act==='cheats'&&g){openCheats(g);return}
+ if(act==='filter'&&g){await cycleFilter(g.sys,started&&games.some(x=>x.key===current&&x.sys===g.sys));refreshInfo();return}
  if(act==='cols'&&g){colGame=g.key;openPanel('cols');return}
  if(act==='colmanage'){colGame=null;openPanel('cols');return}
  if(act==='patch'&&g){if(await requireAdmin()){patchSt={game:g.key,file:null,bytes:null,name:'',err:null,done:null,busy:false};openPanel('patch')}return}
@@ -966,6 +1008,7 @@ async function romOf(g){
 }
 const REGION={E:'USA',P:'Europe',D:'German',F:'French',I:'Italian',S:'Spanish',J:'Japanese',K:'Korean'};
 async function pokeOf(g){
+ if(STORE)return null;
  if(pokeCache.has(g.key))return pokeCache.get(g.key);
  let pk=null;
  if((g.sys==='gb'||g.sys==='gba')&&g.blob&&window.PokeRando){try{
@@ -1324,6 +1367,177 @@ async function yearPanel(p){
 }
 async function yearAction(e){const p=$('#panel');if(!p.querySelector('.yr-big,.yr-top')&&!p.querySelector('[data-yr]')&&!/'s \d{4}/.test((p.querySelector('h2')||{}).textContent||''))return;
  const b=e.target.closest('[data-yr]');if(!b)return;yearPick=+b.dataset.yr;p.classList.add('still');await yearPanel(p);const f=p.querySelector(`[data-yr="${yearPick}"]`);f&&f.focus()}
+/* ---- System screen: Wi-Fi, Bluetooth, sound, Firefox, power (SuperHeat OS) and Files (desktop app) ---- */
+var sysSt={view:'home',info:null,wifi:null,wsel:null,bt:null,scan:false,vol:null,fdir:null,flist:null,roots:null,fsel:new Set(),clip:null,fbusy:null,fpct:0,err:null,busy:null,ren:null,mk:false};
+const SH=()=>window.superheat||{};
+const fsize=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(2)+' GB';
+const ARCH=/\.(zip|7z|rar|tar|gz|tgz|bz2|xz)$/i;
+const isGameFile=n=>{const e=(n.split('.').pop()||'').toLowerCase();return e!=='zip'&&SYS.some(s=>s.ext.includes(e))};
+const sysErr=e=>String(e&&e.message||e).replace(/^Error invoking remote method[^:]*: (Error: )?/,'').slice(0,160);
+
+/* on-screen keyboard for typing with a controller */
+var osk={for:null,shift:false,sym:false};
+function oskHtml(){
+ const rows=osk.sym?['1234567890','!@#$%^&*()','-_=+[]{};:','\'",.<>/?\\|`~']:['1234567890','qwertyuiop','asdfghjkl','zxcvbnm'];
+ const k=c=>{const v=osk.shift&&!osk.sym?c.toUpperCase():c;return `<button class="ok" data-osk="${esc(v)}" aria-label="${esc(v)}">${esc(v)}</button>`};
+ return `<div class="osk" role="group" aria-label="On-screen keyboard">${rows.map(r=>`<div>${[...r].map(k).join('')}</div>`).join('')}
+ <div><button class="ok w" data-osk-fn="shift" aria-pressed="${osk.shift}">Shift</button><button class="ok w" data-osk-fn="sym" aria-pressed="${osk.sym}">${osk.sym?'abc':'#+='}</button><button class="ok xw" data-osk=" " aria-label="Space">Space</button><button class="ok w" data-osk-fn="bs" aria-label="Delete">⌫</button><button class="ok w go" data-osk-fn="done">Done</button></div></div>`;
+}
+function oskKey(e){
+ const b=e.target.closest('[data-osk],[data-osk-fn]');if(!b)return false;
+ const inp=osk.for&&document.getElementById(osk.for);if(!inp)return true;
+ if(b.dataset.osk!==undefined){inp.value+=b.dataset.osk;if(osk.shift){osk.shift=false;sysRedraw(`[data-osk="${b.dataset.osk.toLowerCase()}"]`)}return true}
+ const f=b.dataset.oskFn;
+ if(f==='bs')inp.value=inp.value.slice(0,-1);
+ if(f==='shift'){osk.shift=!osk.shift;sysRedraw('[data-osk-fn="shift"]')}
+ if(f==='sym'){osk.sym=!osk.sym;sysRedraw('[data-osk-fn="sym"]')}
+ if(f==='done'){const go=document.querySelector('#panel [data-osk-submit]');go?go.click():(osk.for=null,sysRedraw())}
+ return true;
+}
+const field=(id,val,ph,pw)=>`<div class="acts" style="align-items:center"><input class="cin" id="${id}" ${pw?'type="password"':''} value="${esc(val||'')}" placeholder="${esc(ph)}" autocomplete="off" spellcheck="false"></div>${sysSt.info&&sysSt.info.os?oskHtml():''}`;
+
+async function sysLoad(){
+ const S=SH();if(!sysSt.info)sysSt.info=await S.sysInfo().catch(()=>({os:false}));
+ if(!sysSt.info.os&&sysSt.view==='home')sysSt.view='files';
+ if(sysSt.view==='home'&&sysSt.info.os){
+  [sysSt.wifi,sysSt.bt,sysSt.vol]=await Promise.all([S.wifiList(false).catch(()=>null),S.btList().catch(()=>null),S.volGet().catch(()=>null)]);
+ }
+ if(sysSt.view==='wifi'&&!sysSt.wifi)sysSt.wifi=await S.wifiList(true).catch(e=>({err:sysErr(e)}));
+ if(sysSt.view==='bt'&&!sysSt.bt)sysSt.bt=await S.btList().catch(e=>({err:sysErr(e)}));
+ if(sysSt.view==='files'){
+  if(!sysSt.roots)sysSt.roots=await S.fsRoots().catch(()=>[]);
+  if(!sysSt.fdir)sysSt.fdir=(sysSt.roots[0]||{}).path;
+  if(!sysSt.flist||sysSt.flist.dir!==sysSt.fdir)sysSt.flist=await S.fsList(sysSt.fdir).catch(e=>({err:sysErr(e),items:[]}));
+ }
+}
+function sysPanel(p){
+ const st=sysSt,os=st.info&&st.info.os,back=os&&st.view!=='home'?'<button class="btn sm" data-sys-view="home">‹ System</button>':'';
+ const head=(t)=>`<h2>${t} <span class="acts" style="margin:0;gap:8px;flex:none">${back}<button class="btn sm" data-close>Close</button></span></h2>`;
+ const bar=st.busy?`<div class="cxbar"><b>${esc(st.busy)}</b>${st.fbusy?`<div class="bar"><i style="width:${Math.round(st.fpct*100)}%"></i></div>`:''}</div>`:'';
+ const err=st.err?`<p class="small" style="color:#ffb4a2">${esc(st.err)}</p>`:'';
+ if(st.view==='home'){
+  const w=st.wifi,act=w&&w.nets&&w.nets.find(n=>n.active),bt=st.bt,btc=bt&&bt.devices?bt.devices.filter(d=>d.connected):[];
+  p.innerHTML=`${head('System')}${bar}${err}
+  <button class="tgl syr" data-sys-view="wifi"><span><b>Wi-Fi</b><small>${!w?'Not available':!w.on?'Off':act?'Connected to '+esc(act.ssid):'Not connected'}</small></span><span class="fv">›</span></button>
+  <button class="tgl syr" data-sys-view="bt"><span><b>Bluetooth</b><small>${!bt?'Not available':!bt.on?'Off':btc.length?esc(btc.map(d=>d.name).join(', ')):'Controllers, headphones, keyboards'}</small></span><span class="fv">›</span></button>
+  ${st.vol?`<div class="tgl syr" style="cursor:default"><span><b>Sound</b><small>${st.vol.muted?'Muted':st.vol.level+'%'} · plays through ${btc.some(d=>d.kind==='audio')?'Bluetooth':'the TV'}</small></span><span class="acts" style="flex:none;margin:0"><button class="btn sm" data-svol="-10" aria-label="Volume down">–</button><button class="btn sm" data-svol="10" aria-label="Volume up">+</button><button class="btn sm" data-svol="mute">${st.vol.muted?'Unmute':'Mute'}</button></span></div>`:''}
+  ${st.info.firefox?'<button class="tgl syr" data-sys-ff><span><b>Firefox</b><small>Browse the web. Close Firefox to come back here.</small></span><span class="fv">›</span></button>':''}
+  <button class="tgl syr" data-sys-view="files"><span><b>Files</b><small>Your files and USB drives: unzip, copy, move, add games</small></span><span class="fv">›</span></button>
+  <h3 class="sh">Power</h3>
+  <div class="acts"><button class="btn" data-sys-pw="reboot">Restart</button><button class="btn warn" data-sys-pw="poweroff">Shut down</button></div>
+  <p class="small">SuperHeat OS ${esc(st.info.version||'')}</p>`;
+  return;
+ }
+ if(st.view==='wifi'){
+  const w=st.wifi||{};
+  if(st.wsel){const n=st.wsel;
+   p.innerHTML=`${head('Wi-Fi')}${bar}${err}<p>Password for <b>${esc(n.ssid)}</b></p>${field('wfPass','','Password',true)}
+   <div class="acts" style="margin-top:12px"><button class="btn go" data-wf-go data-osk-submit>Connect</button><button class="btn" data-wf-cancel>Cancel</button></div>`;return}
+  p.innerHTML=`${head('Wi-Fi')}${bar}${err}
+  <button class="tgl" data-wf-radio aria-pressed="${!!w.on}"><span><b>Wi-Fi</b><small>${w.err?esc(w.err):w.on?'On':'Off'}</small></span><i></i></button>
+  ${w.on?`<div class="acts" style="margin:10px 0"><button class="btn sm" data-wf-scan>Search again</button></div>
+  ${(w.nets||[]).map(n=>`<div class="tgl syr" style="cursor:default"><button class="tgl" data-wf-pick="${esc(n.ssid)}" style="margin:0;border:0;background:none;padding:0;flex:1"><span><b>${esc(n.ssid)}${n.secure?' 🔒':''}</b><small>${n.active?'Connected · ':''}Signal ${'▂▄▆█'.slice(0,Math.max(1,Math.ceil(n.signal/25)))}</small></span></button>${n.active?`<button class="btn sm" data-wf-forget="${esc(n.ssid)}">Forget</button>`:''}</div>`).join('')||'<p class="small">No networks found. Try Search again.</p>'}`:''}`;
+  return;
+ }
+ if(st.view==='bt'){
+  const b=st.bt||{},kindName={controller:'Controller',audio:'Headphones / speaker',keyboard:'Keyboard',mouse:'Mouse',other:'Device'};
+  const paired=(b.devices||[]).filter(d=>d.paired),found=(b.devices||[]).filter(d=>!d.paired);
+  const row=d=>`<div class="tgl syr" style="cursor:default"><span><b>${esc(d.name||d.mac)}</b><small>${kindName[d.kind]}${d.paired?d.connected?' · Connected':' · Paired':''}</small></span><span class="acts" style="flex:none;margin:0">${d.paired?`<button class="btn sm ${d.connected?'':'go'}" data-bt-con="${d.mac}" data-on="${d.connected?0:1}">${d.connected?'Disconnect':'Connect'}</button><button class="btn sm" data-bt-rm="${d.mac}">Forget</button>`:`<button class="btn sm go" data-bt-pair="${d.mac}">Pair</button>`}</span></div>`;
+  p.innerHTML=`${head('Bluetooth')}${bar}${err}
+  <button class="tgl" data-bt-radio aria-pressed="${!!b.on}"><span><b>Bluetooth</b><small>${b.err?esc(b.err):b.on?'On':'Off'}</small></span><i></i></button>
+  ${b.on?`<p class="small">To pair: put the device in pairing mode, then press Search. Xbox: hold the pair button on top. PlayStation: hold Share/Create + PS. Switch Pro: hold the sync button. Headphones: usually hold the power button.</p>
+  <div class="acts"><button class="btn go" data-bt-scan ${st.scan?'disabled':''}>${st.scan?'Searching…':'Search for devices'}</button></div>
+  <h3 class="sh">Your devices</h3>${paired.map(row).join('')||'<p class="small">Nothing paired yet.</p>'}
+  ${found.length?`<h3 class="sh">Found nearby</h3>${found.map(row).join('')}`:''}`:''}`;
+  return;
+ }
+ if(st.view==='files'){
+  const L=st.flist||{items:[]},sel=st.fsel,one=sel.size===1?[...sel][0]:null,oneItem=one&&L.items.find(i=>i.path===one);
+  const crumbs=(()=>{const r=(st.roots||[]).filter(x=>L.dir&&(L.dir===x.path||L.dir.startsWith(x.path.replace(/[\\/]$/,'')+(x.path.includes('\\')?'\\':'/')))).sort((a,b)=>b.path.length-a.path.length)[0];
+   if(!r)return esc(L.dir||'');const rest=L.dir.slice(r.path.length).split(/[\\/]/).filter(Boolean);return esc(r.name)+(rest.length?' › '+rest.map(esc).join(' › '):'')})();
+  const icon=i=>i.dir?'📁':ARCH.test(i.name)?'🗜️':isGameFile(i.name)?'🎮':'📄';
+  p.innerHTML=`${head(st.info&&st.info.os?'Files':'Files')}${bar}${err}
+  <div class="acts fsroots">${(st.roots||[]).map(r=>`<button class="btn sm" data-fs-root="${esc(r.path)}" aria-pressed="${L.dir===r.path}">${r.drive?'💾 ':''}${esc(r.name)}</button>`).join('')}</div>
+  <p class="small fspath">${L.up?'<button class="btn sm" data-fs-up>‹ Up</button> ':''}${crumbs}</p>
+  ${st.ren?`<p>Rename <b>${esc(st.ren.split(/[\\/]/).pop())}</b></p>${field('fsName',st.ren.split(/[\\/]/).pop(),'New name')}<div class="acts" style="margin-top:10px"><button class="btn go" data-fs-ren-go data-osk-submit>Rename</button><button class="btn" data-fs-cancel>Cancel</button></div>`
+  :st.mk?`<p>New folder in <b>${crumbs}</b></p>${field('fsName','','Folder name')}<div class="acts" style="margin-top:10px"><button class="btn go" data-fs-mk-go data-osk-submit>Make folder</button><button class="btn" data-fs-cancel>Cancel</button></div>`
+  :`<div class="acts fsacts">
+   ${st.clip?`<button class="btn go" data-fs-paste ${st.busy?'disabled':''}>${st.clip.move?'Move':'Paste'} ${st.clip.paths.length} here</button><button class="btn sm" data-fs-clipx>Cancel ${st.clip.move?'move':'copy'}</button>`:''}
+   ${sel.size?`${[...sel].every(x=>ARCH.test(x))?`<button class="btn go" data-fs-x>Unzip</button>`:''}${[...sel].some(isGameFile)?`<button class="btn go" data-fs-add>Add to library</button>`:''}<button class="btn" data-fs-copy>Copy</button><button class="btn" data-fs-move>Move</button>${one?'<button class="btn" data-fs-ren>Rename</button>':''}<button class="btn warn" data-fs-del>Delete${sel.size>1?' '+sel.size:''}</button><button class="btn sm" data-fs-none>Clear selection</button>`
+    :`<button class="btn sm" data-fs-mk>New folder</button>`}
+  </div>
+  ${L.err?`<p class="small" style="color:#ffb4a2">${esc(L.err)}</p>`:''}
+  <div class="fslist">${L.items.map(i=>`<div class="fsrow${sel.has(i.path)?' on':''}"><button class="fsck" data-fs-sel="${esc(i.path)}" aria-pressed="${sel.has(i.path)}" aria-label="Select ${esc(i.name)}">${sel.has(i.path)?'✓':''}</button><button class="fsmain" ${i.dir?`data-fs-open="${esc(i.path)}"`:`data-fs-sel="${esc(i.path)}"`}><span class="fi">${icon(i)}</span><span class="fn2">${esc(i.name)}</span><small>${i.dir?'Folder':fsize(i.size)}</small></button></div>`).join('')||'<p class="small">This folder is empty.</p>'}</div>`}`;
+ }
+}
+async function sysRedraw(focusSel){
+ const p=$('#panel');if(!p.querySelector('[data-syshere]'))return;
+ const keep={};p.querySelectorAll('input.cin').forEach(i=>keep[i.id]=i.value);
+ const y=p.scrollTop;p.classList.add('still');sysPanel(p);p.insertAdjacentHTML('beforeend','<i data-syshere hidden></i>');p.scrollTop=y;
+ p.querySelectorAll('input.cin').forEach(i=>{if(keep[i.id]!==undefined&&osk.for===i.id)i.value=keep[i.id]});
+ const f=focusSel&&p.querySelector(focusSel);if(f)f.focus();
+}
+async function sysGo(view){sysSt.view=view;sysSt.err=null;sysSt.wsel=null;sysSt.ren=null;sysSt.mk=false;osk.for=null;
+ if(view==='wifi')sysSt.wifi=null;if(view==='bt')sysSt.bt=null;await sysLoad();await sysRedraw('[data-sys-view],[data-wf-radio],[data-bt-radio],[data-fs-root]')}
+async function sysAction(e){
+ const p=$('#panel');if(!p.querySelector('[data-syshere]'))return;
+ if(oskKey(e))return;
+ const S=SH(),t=e.target,q=s=>t.closest(s);
+ const run=async(label,fn,after)=>{sysSt.busy=label;sysSt.err=null;await sysRedraw();try{await fn()}catch(err){sysSt.err=sysErr(err);snd('error')}sysSt.busy=null;if(after)await after();await sysRedraw()};
+ let b;
+ if(b=q('[data-sys-view]')){await sysGo(b.dataset.sysView);return}
+ if(q('[data-sys-ff]')){S.openFirefox().catch(err=>toast(sysErr(err)));toast('Opening Firefox…');return}
+ if(b=q('[data-sys-pw]')){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=b.dataset.sysPw==='reboot'?'Restart now?':'Shut down now?';return}flush();await saveNow(true).catch(()=>{});S.power(b.dataset.sysPw).catch(err=>toast(sysErr(err)));return}
+ if(b=q('[data-svol]')){const v=sysSt.vol||{level:50};sysSt.vol=await(b.dataset.svol==='mute'?S.volSet(null,!v.muted):S.volSet(v.level+ +b.dataset.svol,false)).catch(()=>sysSt.vol);await sysRedraw(`[data-svol="${b.dataset.svol}"]`);return}
+ /* Wi-Fi */
+ if(q('[data-wf-radio]')){const on=!(sysSt.wifi&&sysSt.wifi.on);await run(on?'Turning Wi-Fi on…':'Turning Wi-Fi off…',()=>S.wifiRadio(on),async()=>{await new Promise(r=>setTimeout(r,on?2500:300));sysSt.wifi=await S.wifiList(true).catch(()=>null)});return}
+ if(q('[data-wf-scan]')){await run('Searching for networks…',async()=>{sysSt.wifi=await S.wifiList(true)});return}
+ if(b=q('[data-wf-pick]')){const n=(sysSt.wifi.nets||[]).find(x=>x.ssid===b.dataset.wfPick);if(!n||n.active)return;
+  // try saved credentials / open network first
+  await run('Connecting to '+n.ssid+'…',async()=>{try{await S.wifiConnect(n.ssid,'')}catch(err){if(n.secure){sysSt.wsel=n;osk.for='wfPass';osk.sym=osk.shift=false;sysSt.err=null;return}throw err}},async()=>{if(!sysSt.wsel)sysSt.wifi=await S.wifiList(false).catch(()=>sysSt.wifi)});
+  const f=p.querySelector('#wfPass');if(f)f.focus();return}
+ if(q('[data-wf-cancel]')){sysSt.wsel=null;osk.for=null;await sysRedraw();return}
+ if(q('[data-wf-go]')){const n=sysSt.wsel,pw=($('#wfPass')||{}).value||'';if(!n)return;
+  await run('Connecting to '+n.ssid+'…',async()=>{await S.wifiConnect(n.ssid,pw);sysSt.wsel=null;osk.for=null;toast('Connected to '+n.ssid)},async()=>{sysSt.wifi=await S.wifiList(false).catch(()=>sysSt.wifi)});return}
+ if(b=q('[data-wf-forget]')){await run('Forgetting '+b.dataset.wfForget+'…',()=>S.wifiForget(b.dataset.wfForget),async()=>{sysSt.wifi=await S.wifiList(false).catch(()=>sysSt.wifi)});return}
+ /* Bluetooth */
+ if(q('[data-bt-radio]')){const on=!(sysSt.bt&&sysSt.bt.on);await run(on?'Turning Bluetooth on…':'Turning Bluetooth off…',()=>S.btPower(on),async()=>{sysSt.bt=await S.btList().catch(()=>null)});return}
+ if(q('[data-bt-scan]')){sysSt.scan=true;await sysRedraw();const iv=setInterval(async()=>{sysSt.bt=await S.btList().catch(()=>sysSt.bt);if(sysSt.scan)sysRedraw()},3000);
+  await S.btScan(12).catch(()=>{});clearInterval(iv);sysSt.scan=false;sysSt.bt=await S.btList().catch(()=>sysSt.bt);await sysRedraw('[data-bt-scan]');return}
+ if(b=q('[data-bt-pair]')){const mac=b.dataset.btPair;await run('Pairing…',async()=>{await S.btPair(mac);toast('Paired')},async()=>{sysSt.bt=await S.btList().catch(()=>sysSt.bt)});return}
+ if(b=q('[data-bt-con]')){const on=b.dataset.on==='1';await run(on?'Connecting…':'Disconnecting…',()=>S.btConnect(b.dataset.btCon,on),async()=>{sysSt.bt=await S.btList().catch(()=>sysSt.bt)});return}
+ if(b=q('[data-bt-rm]')){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Forget it?';return}await run('Forgetting…',()=>S.btRemove(b.dataset.btRm),async()=>{sysSt.bt=await S.btList().catch(()=>sysSt.bt)});return}
+ /* Files */
+ const reload=async()=>{sysSt.flist=await S.fsList(sysSt.fdir).catch(err=>({err:sysErr(err),items:[]}));sysSt.fsel=new Set([...sysSt.fsel].filter(x=>sysSt.flist.items.some(i=>i.path===x)))};
+ if(b=q('[data-fs-root]')){sysSt.fdir=b.dataset.fsRoot;sysSt.fsel.clear();await reload();await sysRedraw(`[data-fs-root="${CSS.escape(b.dataset.fsRoot)}"]`);return}
+ if(q('[data-fs-up]')){sysSt.fdir=sysSt.flist.up;sysSt.fsel.clear();await reload();await sysRedraw('[data-fs-up],.fsmain');return}
+ if(b=q('[data-fs-open]')){sysSt.fdir=b.dataset.fsOpen;sysSt.fsel.clear();await reload();await sysRedraw('[data-fs-up]');return}
+ if(b=q('[data-fs-sel]')){const v=b.dataset.fsSel;sysSt.fsel.has(v)?sysSt.fsel.delete(v):sysSt.fsel.add(v);snd('select');await sysRedraw(`.fsck[data-fs-sel="${CSS.escape(v)}"]`);return}
+ if(q('[data-fs-none]')){sysSt.fsel.clear();await sysRedraw('.fsmain');return}
+ if(q('[data-fs-copy]')||q('[data-fs-move]')){const mv=!!q('[data-fs-move]');sysSt.clip={paths:[...sysSt.fsel],move:mv};sysSt.fsel.clear();toast((mv?'Moving ':'Copying ')+sysSt.clip.paths.length+'. Go to the folder you want and press '+(mv?'Move':'Paste')+' here');await sysRedraw('[data-fs-paste]');return}
+ if(q('[data-fs-clipx]')){sysSt.clip=null;await sysRedraw();return}
+ if(q('[data-fs-paste]')){const c=sysSt.clip;await run((c.move?'Moving':'Copying')+'…',async()=>{await S.fsCopy(c.paths,sysSt.fdir,c.move);sysSt.clip=null;toast(c.move?'Moved':'Copied')},reload);return}
+ if(q('[data-fs-del]')){b=q('[data-fs-del]');if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Delete '+sysSt.fsel.size+' for good?';return}
+  await run('Deleting…',async()=>{await S.fsDelete([...sysSt.fsel]);sysSt.fsel.clear();toast('Deleted')},reload);return}
+ if(q('[data-fs-x]')){const list=[...sysSt.fsel];sysSt.fbusy=true;sysSt.fpct=0;let last=null;
+  await run('Unzipping…',async()=>{for(const a of list)last=await S.fsExtract(a,sysSt.fdir);sysSt.fsel.clear();toast('Unzipped')},reload);sysSt.fbusy=false;
+  if(last&&list.length===1){sysSt.fdir=last;await reload();await sysRedraw('.fsmain')}return}
+ if(q('[data-fs-add]')){const list=[...sysSt.fsel].filter(isGameFile);await run('Adding to your library…',async()=>{await addPaths(list);sysSt.fsel.clear()});return}
+ if(q('[data-fs-mk]')){sysSt.mk=true;osk.for='fsName';osk.sym=osk.shift=false;await sysRedraw('#fsName');return}
+ if(q('[data-fs-ren]')){sysSt.ren=[...sysSt.fsel][0];osk.for='fsName';osk.sym=osk.shift=false;await sysRedraw('#fsName');return}
+ if(q('[data-fs-cancel]')){sysSt.ren=null;sysSt.mk=false;osk.for=null;await sysRedraw();return}
+ if(q('[data-fs-mk-go]')){const v=($('#fsName').value||'').trim();if(!v)return;await run('Making folder…',async()=>{await S.fsMkdir(sysSt.fdir,v);sysSt.mk=false;osk.for=null},reload);return}
+ if(q('[data-fs-ren-go]')){const v=($('#fsName').value||'').trim(),src=sysSt.ren;if(!v||!src)return;await run('Renaming…',async()=>{await S.fsRename(src,v);sysSt.ren=null;osk.for=null;sysSt.fsel.clear()},reload);return}
+}
+/* add games straight from a path on disk */
+async function addPaths(paths){
+ const S=SH(),files=[];let desk=0;
+ for(const pth of paths){const name=pth.split(/[\\/]/).pop(),it=sysSt.flist&&sysSt.flist.items.find(i=>i.path===pth),probe={name,size:it?it.size:0},id=detect(probe);if(!id)continue;
+  if(sysOf(id).desk){const k2=pth+'|'+id,o2=await G.get(k2);await G.put({key:k2,name,sys:id,path:pth,size:0,cover:o2?o2.cover:null,coverAuto:o2?o2.coverAuto:null,added:Date.now(),lastBy:o2?o2.lastBy:{}});desk++;continue}
+  const buf=await S.fsRead(pth);files.push(new File([buf],name))}
+ if(files.length)await addFiles(files,false);else if(desk){await refresh();toast(desk+(desk>1?' games':' game')+' added')}
+}
+if(DESK&&window.superheat.onEmuProgress)window.superheat.onEmuProgress((k,pr)=>{if(k!=='files'||!sysSt.busy)return;if(pr.pct!=null){sysSt.fpct=pr.pct;const i=document.querySelector('#panel .cxbar .bar i');if(i)i.style.width=Math.round(pr.pct*100)+'%'}});
 /* ---- cheats: per-game codes, applied through the emulator's cheat engine ---- */
 const CHEAT_KINDS={nes:'Game Genie codes, like SXIOPO',snes:'Game Genie or Pro Action Replay codes, like 7E0DBE09',n64:'GameShark codes, like 8033B21E 0008',psx:'GameShark codes, like 800B1234 0063',
  gb:'GameShark or Game Genie codes, like 010F48DA',gba:'GameShark, Action Replay or CodeBreaker codes, like 82003E3C 0063',nds:'Action Replay codes',atari2600:'',atari5200:'',atari7800:'',lynx:'',jaguar:''};
@@ -1420,6 +1634,7 @@ async function openPanel(kind){
  if(kind==='patch'){patchPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-pt-pick]').focus();hints();return}
  if(kind==='saves'){savesPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');(p.querySelector('[data-sv-load]')||p.querySelector('[data-close]')).focus();hints();return}
  if(kind==='year'){yearPick=null;await yearPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
+ if(kind==='sys'){p.innerHTML='<h2>System <button class="btn sm" data-close>Close</button></h2><p class="small">Loading…</p>';[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');sysSt.err=null;sysSt.wifi=sysSt.bt=null;sysSt.roots=null;sysSt.flist=null;if(sysSt.info&&sysSt.info.os)sysSt.view='home';await sysLoad();sysPanel(p);p.insertAdjacentHTML('beforeend','<i data-syshere hidden></i>');[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));(p.querySelector('[data-sys-view],[data-fs-root]')||p.querySelector('[data-close]')).focus();hints();return}
  if(kind==='randowhy'){randoWhyPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='rando'){randoPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='settings'){settingsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
@@ -1432,10 +1647,10 @@ async function openPanel(kind){
   <div class="acts" style="margin:12px 0"><button class="btn go" data-open-ctl>Change controls</button></div>
   <p><b>Home screen with a controller</b> (Xbox or PlayStation): D-pad or left stick moves, A / ✕ selects, B / ○ goes back, LB / RB or L1 / R1 switch console, X / □ adds games, Y / △ opens this help, Menu / Options starts the highlighted game.</p>
   <p><b>Home screen with a keyboard</b>: arrow keys move, Enter selects, Esc goes back, Q / E switch console, + adds games, ? opens help.</p>
-  <p><b>Consoles</b>: ${SYS.filter(s=>!s.desk).map(s=>esc(s.full)).join(', ')} play right inside SuperHeat. ${DESK?'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 launch their desktop emulators: set them up under Desktop consoles.':'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 need the <a href="'+RELEASES+'">SuperHeat desktop app</a>.'}</p>
+  <p><b>Consoles</b>: ${SYS.filter(s=>!s.desk).map(s=>esc(s.full)).join(', ')} play right inside SuperHeat. ${DESK?'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 launch their desktop emulators: set them up under Desktop consoles.':STORE?'':'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 need the <a href="'+RELEASES+'">SuperHeat desktop app</a>.'}</p>
   <p><b>Profiles</b>: up to four players share the library with separate saves. Pick the profile chip at the top right (or press View / Share on a controller) to switch.</p>
   <p><b>Shortcuts while playing</b> (hold Select, the View / Share button, then press):</p>
-  <ul class="keys"><li>Save progress<kbd>Select + R1</kbd></li><li>Load your last save<kbd>Select + L1</kbd></li><li>Saves screen, with pictures<kbd>Select + Y</kbd></li><li>Fast-forward (hold)<kbd>Select + R2</kbd></li><li>Pause and open Home<kbd>Select + Start</kbd></li><li>Save / load on a keyboard<kbd>F5 / F9</kbd></li><li>Saves screen on a keyboard<kbd>F7</kbd></li></ul>
+  <ul class="keys"><li>Save progress<kbd>Select + R1</kbd></li><li>Load your last save<kbd>Select + L1</kbd></li><li>Saves screen, with pictures<kbd>Select + Y</kbd></li><li>Fast-forward (hold)<kbd>Select + R2</kbd></li><li>Rewind (hold)<kbd>Select + L2</kbd></li><li>Change screen filter<kbd>Select + X</kbd></li><li>Pause and open Home<kbd>Select + Start</kbd></li><li>Save / load on a keyboard<kbd>F5 / F9</kbd></li><li>Saves screen on a keyboard<kbd>F7</kbd></li><li>Rewind / filter on a keyboard<kbd>Backspace / F8</kbd></li></ul>
   <p><b>During a game</b>: press Esc, your controller's Xbox / PS button, or Select + Start together to pause and open Home. Choose Resume (or press B / ○) to jump back in, or Close game to save and shut it down completely.</p>
   <p>Saves made inside a game (like saving at an inn) are kept automatically. SuperHeat also auto-saves every two minutes. Everything stays in this browser on this device.</p>
   <p>SuperHeat runs <a href="https://github.com/EmulatorJS/EmulatorJS">EmulatorJS</a> and libretro cores (GPL-3.0). Play games you own.</p>`;
@@ -1443,11 +1658,11 @@ async function openPanel(kind){
 }
 var panelBack=false;
 const closePanel=()=>{$('#panel').classList.remove('open');$('#panel').setAttribute('aria-hidden','true');hints();if(panelBack){panelBack=false;if(started&&!$('#home').hidden)showHome(false)}};
-$('#panel').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='colNew'){e.preventDefault();$('#panel [data-col-new]').click()}if(e.key==='Enter'&&e.target.id==='colRen'){e.preventDefault();$('#panel [data-col-save]').click()}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-sv-load]')){e.preventDefault();e.target.click()}});
+$('#panel').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='wfPass'||e.target.id==='fsName')){e.preventDefault();const g=$('#panel [data-osk-submit]');g&&g.click();return}if(e.key==='Enter'&&e.target.id==='colNew'){e.preventDefault();$('#panel [data-col-new]').click()}if(e.key==='Enter'&&e.target.id==='colRen'){e.preventDefault();$('#panel [data-col-save]').click()}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-sv-load]')){e.preventDefault();e.target.click()}});
 $('#patchFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';patchFile(f)});
 $('#cxiFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';cxiWebFile(f)});
-$('#panel').addEventListener('click',e=>{colsAction(e);patchAction(e);savesAction(e);yearAction(e);cheatsAction(e);to3dsAction(e);cxiAction(e);randoAction(e);deskAction(e);settingsAction(e);controlsAction(e);playersAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
-$('#fBios').onclick=()=>openPanel('bios');$('#fSet').onclick=()=>openPanel('settings');$('#fPlayers').onclick=()=>openPanel('players');$('#fDesk').onclick=()=>openPanel('desk');$('#fHelp').onclick=()=>openPanel('help');
+$('#panel').addEventListener('click',e=>{sysAction(e);colsAction(e);patchAction(e);savesAction(e);yearAction(e);cheatsAction(e);to3dsAction(e);cxiAction(e);randoAction(e);deskAction(e);settingsAction(e);controlsAction(e);playersAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
+$('#fBios').onclick=()=>openPanel('bios');if(DESK&&window.superheat.sysInfo){$('#fSys').hidden=false;window.superheat.sysInfo().then(i=>{sysSt.info=i;if(i&&i.os){$('#fSys').setAttribute('aria-label','System');$('#fSys .tip').textContent='System'}}).catch(()=>{})}$('#fSys').onclick=()=>openPanel('sys');if(PIOS)$('#fDesk').hidden=true;if(STORE){$('#fDesk').hidden=true;$('#fBios').hidden=true}$('#fSet').onclick=()=>openPanel('settings');$('#fPlayers').onclick=()=>openPanel('players');$('#fDesk').onclick=()=>openPanel('desk');$('#fHelp').onclick=()=>openPanel('help');
 
 /* ---- saves ---- */
 async function snap(){try{const cv=window.EJS_emulator&&window.EJS_emulator.canvas;if(!cv||!cv.width||!cv.height)return null;const r=await Promise.race([window.EJS_emulator.takeScreenshot(null,'image/jpeg',1),new Promise(r=>setTimeout(()=>r(null),2500))]);return r&&r.blob instanceof Blob?r.blob:null}catch(e){return null}}
@@ -1466,7 +1681,10 @@ async function loadSlot(id){const v=await S.get(id),em=window.EJS_emulator;if(!v
  try{em.gameManager.loadState(new Uint8Array(await v.state.arrayBuffer()));toast('Save loaded')}catch(e){toast('That save could not be loaded')}}
 $('#saveNow').onclick=()=>saveNow(false);
 $('#updBtn').onclick=()=>openPanel('settings').then(()=>{const b=$('#panel [data-upd-go]');b&&b.scrollIntoView({block:'center'});b&&b.focus()});
+$('#cont').addEventListener('click',e=>{const b=e.target.closest('[data-cont]');if(!b)return;snd('start');
+ if(started&&current===b.dataset.cont){showHome(false);return}startGame(b.dataset.cont,+b.dataset.sv)});
 $('#savesBtn').onclick=openSaves;
+$('#randBtn').onclick=async()=>{const g=games.find(x=>x.key===current);if(!g)return;openHome();await new Promise(r=>setTimeout(r,300));if(await requireAdmin()){openRando(g);panelBack=true}};
 $('#cheatBtn').onclick=()=>{if(!current)return;openHome();setTimeout(()=>openCheats({key:current}),300)};
 
 /* ---- automatic cover art: capture the game's title screen ---- */
@@ -1514,7 +1732,7 @@ $('#closeBtn').onclick=()=>askClose();
 /* ---- desktop consoles (SuperHeat desktop app only) ---- */
 async function launchDesk(g){
  const s=sysOf(g.sys),e=EMU[s.desk],exe=deskCfg.emu[s.desk];
- if(!DESK){toast(s.full+' games need the SuperHeat desktop app');return}
+ if(!DESK){toast(STORE?s.full+' games aren\'t supported in this app':s.full+' games need the SuperHeat desktop app');return}
  if(!exe){if(window.superheat.installEmulator){toast('Installing '+e.name+'…');if(await installEmu(s.desk))launchDesk(await G.get(g.key)||g)}else{toast('Set up '+e.name+' first');openPanel('desk')}return}
  if(deskRun){toast('Close the game that is running first');return}
  try{const id=await window.superheat.launch(exe,e.args(g.path));deskRun={id,key:g.key,t0:Date.now()};snd('start');musicTick();
@@ -1798,7 +2016,7 @@ function buildPocket(sys){
  <div class="shl">${(L.sl||[]).map(pill('shb')).join('')}</div><div class="shr">${(L.sr||[]).map(pill('shb')).join('')}</div>
  <div class="lp">${L.left==='stick'?'<span class="k pst" data-pad="stick"><i></i></span>':'<span class="k pdp" data-pad="dpad"><i class="v"></i><i class="h"></i><span class="hub"></span><b class="bu"></b><b class="bd"></b><b class="bl"></b><b class="br"></b></span>'}</div>
  <div class="rp"><div class="fbox">${L.face.map(fb).join('')}</div></div>
- <div class="mid">${L.mid.map(pill('mb')).join('')}<span class="k mb ff" data-v="27">FAST</span></div><span class="spk"></span>`;
+ <div class="mid">${L.mid.map(pill('mb')).join('')}${rewindOn(sys)?'<span class="k mb ff" data-v="28">REWIND</span>':''}<span class="k mb ff" data-v="27">FAST</span></div><span class="spk"></span>`;
  sh.querySelector('.scr').prepend($('#screen'));$('.stagep').appendChild(sh);document.body.classList.add('phmode');
  pocketTouch(sh);
 }
@@ -1890,7 +2108,7 @@ async function startGame(key,slot){
   EJS_player:'#game',EJS_core:g.sys,EJS_gameName:title(g.name)+' ['+g.sys+']'+(pid>1?' P'+pid:''),EJS_gameID:key,
   EJS_gameUrl:new File([g.blob],g.name),EJS_pathtodata:'data/',EJS_DEBUG_XX:true,EJS_CacheLimit:1,
   EJS_startOnLoaded:true,EJS_color:'#ff5a1f',EJS_backgroundColor:'#020a24',EJS_language:'en-US',EJS_disableAutoLang:false,
-  EJS_onGameStart:()=>{setTimeout(assignSeats,300);setTimeout(()=>applyCheats(g),1500);$('#saveNow').disabled=false;if(!g.cover||g.coverAuto==='pending')autoCover(key,0);setInterval(()=>saveNow(true),120000);if(pendingSlot){const id=pendingSlot;pendingSlot=null;setTimeout(()=>loadSlot(id),600)}},
+  EJS_onGameStart:()=>{setTimeout(assignSeats,300);setTimeout(()=>applyFilter(g.sys),700);setTimeout(()=>applyCheats(g),1500);$('#saveNow').disabled=false;if(!g.cover||g.coverAuto==='pending')autoCover(key,0);setInterval(()=>saveNow(true),120000);if(pendingSlot){const id=pendingSlot;pendingSlot=null;setTimeout(()=>loadSlot(id),600)}},
   EJS_onSaveState:async d=>{saveSlot(d&&d.state,await snap(),false)},
   EJS_onLoadState:()=>{const l=savesOf(current)[0];if(l)loadSlot(l.id);else toast('No saves yet for this game')}
  });
@@ -1898,8 +2116,12 @@ async function startGame(key,slot){
  if(useTouchPad(g.sys))buildPocket(g.sys);
  else if(SHELL_KIND[g.sys]&&SHELL_KIND[g.sys]!=='ds')buildHandheld(SHELL_KIND[g.sys]);
  if(g.sys==='nds'){buildDS();window.EJS_defaultOptions={melonds_screen_layout:'Top/Bottom',melonds_screen_gap:String(DS_GAP)}}
+ window.EJS_defaultOptions=Object.assign(window.EJS_defaultOptions||{},{rewindEnabled:rewindOn(g.sys)?'enabled':'disabled',shader:filterOf(g.sys)});
+ syncEjsSettings(key,g.sys);
+ pokeOf(g).then(pk=>{$('#randBtn').hidden=!(pk&&!pk.why)});
  const s=document.createElement('script');s.src='data/loader.js';document.body.appendChild(s);
 }
+document.addEventListener('keyup',e=>{if(e.key==='Backspace'&&started&&!homeUp())setRW(false)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&started){flush();saveNow(true)}});
 
 /* ---- controller + keyboard navigation (Xbox, PlayStation, keyboard) ---- */
@@ -1921,7 +2143,7 @@ function zones(){
  if(askUp())return[[...document.querySelectorAll('#ask .btn')]];
  if(whoUp())return[[...document.querySelectorAll('#who .pcard')],[...document.querySelectorAll('#who .ren')]].filter(z=>z.length);
  if($('#panel').classList.contains('open'))return[[...$('#panel').querySelectorAll('button,a')]];
- return [[...document.querySelectorAll('.fn .ico')],[...document.querySelectorAll('#filters .pill')],[...document.querySelectorAll('#row .tile')],
+ return [[...document.querySelectorAll('.fn .ico')],[...document.querySelectorAll('#filters .pill')],[...document.querySelectorAll('#cont .cont')],[...document.querySelectorAll('#row .tile')],
   [...document.querySelectorAll('#info .acts .btn')],[...document.querySelectorAll('#info .slot')]].filter(z=>z.length);
 }
 function navZone(){const a=document.activeElement;return a&&a.closest('#row')?'row':'other'}
@@ -1970,7 +2192,7 @@ document.addEventListener('keydown',e=>{
  if(bootUp()){e.preventDefault();bootDone&&bootDone();return}
  if(e.target.closest&&e.target.closest('input'))return;
  if(padKind!=='kb'){padKind='kb';hints()}
- if(!homeUp()){if(e.key==='Escape'&&started){e.preventDefault();openHome()}else if(started&&e.key==='F5'){e.preventDefault();saveNow(false)}else if(started&&e.key==='F9'){e.preventDefault();quickLoad()}else if(started&&e.key==='F7'){e.preventDefault();openSaves()}return}
+ if(!homeUp()){if(e.key==='Escape'&&started){e.preventDefault();openHome()}else if(started&&e.key==='F5'){e.preventDefault();saveNow(false)}else if(started&&e.key==='F9'){e.preventDefault();quickLoad()}else if(started&&e.key==='F7'){e.preventDefault();openSaves()}else if(started&&e.key==='F8'){e.preventDefault();const g=games.find(x=>x.key===current);if(g&&FILTER_SYS.includes(g.sys))cycleFilter(g.sys,true)}else if(started&&e.key==='Backspace'&&!e.repeat){e.preventDefault();rewindHold(true)}return}
  const k=e.key;
  if(k==='ArrowRight'||k==='ArrowLeft'||k==='ArrowUp'||k==='ArrowDown'){e.preventDefault();nav(k.slice(5).toLowerCase());return}
  if(k==='Enter'||k===' '){e.preventDefault();press();return}
@@ -1987,6 +2209,31 @@ const held={},rep={};
 /* in-game shortcuts: hold Select (View / Share) and press a shoulder button */
 const ffBy={};
 function quickLoad(){const l=current&&savesOf(current)[0];if(!l){toast('No saves yet for this game');snd('error');return}loadSlot(l.id);toast('Loaded '+(l.auto?'auto-save':'your last save')+' · '+when(l.time))}
+/* ---- rewind + screen filters ---- */
+const REWIND_SYS=['nes','snes','gb','gba','segaMD','atari2600','atari5200','atari7800','lynx'];
+const rewindOn=sys=>cfg.rewind!==false&&REWIND_SYS.includes(sys);
+const FILTERS=[['disabled','Off','Sharp pixels, as the console drew them'],['crt-easymode.glslp','Retro TV','Scanlines like an old CRT'],['crt-geom.glslp','Curved TV','A curved CRT with glow'],['mix-frames','Handheld LCD','Soft LCD blur that also smooths Game Boy flicker'],['sabr','Sharp HD','Smooths edges but keeps pixel art crisp'],['bicubic','Smooth','Soft, blended pixels']];
+const FILTER_SYS=['nes','snes','n64','nds','psx','gb','gba','segaMD','atari2600','atari5200','atari7800','lynx','jaguar'];
+const filterOf=sys=>((cfg.filters||{})[sys])||'disabled';
+const filterName=sys=>(FILTERS.find(f=>f[0]===filterOf(sys))||FILTERS[0])[1];
+function applyFilter(sys){try{const e=window.EJS_emulator;if(!e||!e.gameManager)return;e.enableShader(filterOf(sys))}catch(err){}}
+async function cycleFilter(sys,live){
+ const i=FILTERS.findIndex(f=>f[0]===filterOf(sys)),nx=FILTERS[(i+1)%FILTERS.length][0];
+ cfg.filters=Object.assign({},cfg.filters,{[sys]:nx});await M.put('settings',cfg);
+ if(live)applyFilter(sys);toast('Screen filter: '+filterName(sys));snd('select')
+}
+// EmulatorJS remembers its own settings per game; keep rewind and the filter in step with SuperHeat's
+function syncEjsSettings(key,sys){
+ try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith(key+'-'))continue;
+  const o=JSON.parse(localStorage.getItem(k)||'{}');o.settings=o.settings||{};o.settings.rewindEnabled=rewindOn(sys)?'enabled':'disabled';o.settings.shader=filterOf(sys);localStorage.setItem(k,JSON.stringify(o))}}catch(e){}
+}
+let rwBy={};
+function setRW(on){try{window.EJS_emulator.gameManager.simulateInput(0,28,on?1:0)}catch(x){}}
+function rewindHold(on){
+ const g=games.find(x=>x.key===current);if(!g)return;
+ if(on&&!rewindOn(g.sys)){toast(cfg.rewind===false?'Rewind is off. Turn it on in Settings':'Rewind isn\'t available for '+sysOf(g.sys).name+' games');return}
+ setRW(on);if(on)toast('Rewinding')
+}
 function setFF(on){try{window.EJS_emulator.gameManager.simulateInput(0,27,on?1:0)}catch(x){}}
 function gameHotkeys(id,b,e){
  const sel=b(8);
@@ -1995,6 +2242,9 @@ function gameHotkeys(id,b,e){
  if(sel&&e.y){openSaves();return}
  const ff=sel&&b(7);
  if(ff!==!!ffBy[id]){ffBy[id]=ff;setFF(ff);if(ff)toast('Fast-forward')}
+ const rw=sel&&b(6);
+ if(rw!==!!rwBy[id]){rwBy[id]=rw;rewindHold(rw)}
+ if(sel&&e.x){const g=games.find(x=>x.key===current);if(g&&FILTER_SYS.includes(g.sys))cycleFilter(g.sys,true)}
 }
 window.addEventListener('gamepadconnected',e=>{document.body.classList.add('padon');padKind=kindOf(e.gamepad.id);hints();toast((padKind==='ps'?'PlayStation':'Xbox')+' controller connected')});
 window.addEventListener('gamepaddisconnected',()=>{const any=navigator.getGamepads&&[...navigator.getGamepads()].some(Boolean);if(!any)document.body.classList.remove('padon');padKind='kb';hints()});
@@ -2117,7 +2367,7 @@ function waveKick(i){W.target=i*0.55;W.energy=Math.min(1.6,W.energy+0.9)}
  let tribal=null,tribalKey='';
  function makeTribal(W0,H0){
   const bw=Math.round(Math.max(170,Math.min(W0*.26,420))),bh=Math.round(H0+120);
-  const s0=Math.min(2,devicePixelRatio||1),c=document.createElement('canvas');c.width=Math.round(bw*s0);c.height=Math.round(bh*s0);const g=c.getContext('2d');g.scale(s0,s0);g.imageSmoothingQuality='high';
+  const s0=Math.min(2,devicePixelRatio||1),c=document.createElement('canvas');c.width=Math.round(bw*s0);c.height=Math.round(bh*s0);let g=c.getContext('2d');g.scale(s0,s0);g.imageSmoothingQuality='high';const base=g;
   let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
   const DARK='#0a6b35',MID='#14b955',LITE='#6dffa8',EDGE='#04351a';
   const spineX=y=>bw*.55+Math.sin(y/bh*Math.PI*3)*bw*.16;
@@ -2133,7 +2383,7 @@ function waveKick(i){W.target=i*0.55;W.energy=Math.min(1.6,W.energy+0.9)}
   // smooth closed path through points (midpoint quadratic smoothing)
   const smooth=(pts,close)=>{g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length-1;i++){const[x,y]=pts[i],[x2,y2]=pts[i+1];g.quadraticCurveTo(x,y,(x+x2)/2,(y+y2)/2)}const l=pts[pts.length-1];g.lineTo(l[0],l[1]);if(close)g.closePath()};
   // a curling wave: a broad swell that tapers as it winds into a tight curl, with flowing streaks and hooked foam
-  const wave=(cx0,cy0,R,dir,a0)=>{
+  const wave=(cx0,cy0,R,dir,a0,foam=true)=>{
    const steps=260,turns=1.9,P=u=>{const th=a0+dir*u*turns*Math.PI*2,r=R*(1.25-1.12*Math.pow(u,.85));return[cx0+Math.cos(th)*r,cy0+Math.sin(th)*r,Math.cos(th),Math.sin(th)]};
    const T=u=>R*.62*Math.pow(1-u,1.15)*Math.pow(Math.min(1,u/.16),.7)+1.2;
    const side=f=>{const o=[];for(let i=0;i<=steps;i++){const u=i/steps,[x,y,nx,ny]=P(u),t=T(u)*f;o.push([x+nx*t,y+ny*t])}return o};
@@ -2146,11 +2396,16 @@ function waveKick(i){W.target=i*0.55;W.energy=Math.min(1.6,W.energy+0.9)}
    [-.3,-.1,.1,.3].forEach((f,k)=>{g.beginPath();const s=side(f).slice(0,Math.round(steps*(.62-k*.08)));smooth(s,false);g.lineWidth=1.6;g.strokeStyle=k%2?'#04351acc':'#b8ffd2aa';g.stroke()});
    g.restore();
    // foam: little hooked curls riding the crest of the swell
-   g.save();g.lineCap='round';g.strokeStyle='#effff5';g.lineWidth=2;
+   if(foam){g.save();g.lineCap='round';g.strokeStyle='#effff5';g.lineWidth=2;
    for(let i=8;i<steps*.34;i+=16){const u=i/steps,[x,y,nx,ny]=P(u),t=T(u)*.5+3,fx=x+nx*t,fy=y+ny*t,fr=2.5+R*.07*(1-u);
-    const base=Math.atan2(ny,nx);g.beginPath();g.arc(fx+nx*fr,fy+ny*fr,fr,base+Math.PI,base+Math.PI+dir*Math.PI*1.4,dir<0);g.stroke()}
-   g.restore();
+    const ba=Math.atan2(ny,nx);g.beginPath();g.arc(fx+nx*fr,fy+ny*fr,fr,ba+Math.PI,ba+Math.PI+dir*Math.PI*1.4,dir<0);g.stroke()}
+   g.restore()}
   };
+  // each wave gets its own small canvas so it can rock, swell and carry moving foam
+  const waves=[];
+  const waveSprite=(cx0,cy0,R,dir,a0)=>{const S=Math.ceil(R*3.8),wc=document.createElement('canvas');wc.width=Math.round(S*s0);wc.height=Math.round(S*s0);
+   const prev=g;g=wc.getContext('2d');g.scale(s0,s0);wave(S/2,S/2,R,dir,a0,false);g=prev;
+   waves.push({c:wc,S,x:cx0,y:cy0,R,dir,a0,ph:rnd()*Math.PI*2})};
  // stipple shading near the spine
   for(let i=0;i<1600;i++){const y=rnd()*bh,off=(rnd()-.5)*bw*.9,x=spineX(y)+off;const a=Math.max(0,.55-Math.abs(off)/(bw*.5));if(rnd()<a){g.fillStyle=rnd()<.5?'#04351a':'#0a6b35';g.fillRect(x,y,1.6,1.6)}}
   // the spine pattern, top to bottom
@@ -2159,16 +2414,32 @@ function waveKick(i){W.target=i*0.55;W.energy=Math.min(1.6,W.energy+0.9)}
    const side=k%2?1:-1,x=spineX(y),R=Math.max(38,bw*.23)*(.85+rnd()*.3);
    blade(x,y-10,x+side*bw*.48,y-R*1.4,R*.35,k%2?DARK:MID);
    blade(x,y+20,x-side*bw*.42,y+R*1.3,R*.28,k%2?MID:DARK);
-   wave(x+side*bw*.22,y+R*.15,R,side,side>0?Math.PI*1.1:-Math.PI*.1);
+   waveSprite(x+side*bw*.22,y+R*.15,R,side,side>0?Math.PI*1.1:-Math.PI*.1);
    saw(y+R*1.0,y+R*1.9,side*bw*.2,15);
   }
-  return {c,bw,bh};
+  return {c,bw,bh,waves};
  }
+ var tribalCalm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  function drawTribal(t){
   const key=Wd+'x'+Ht;if(tribalKey!==key){tribal=makeTribal(Wd,Ht);tribalKey=key}
   const {c,bw,bh}=tribal,x=Wd-bw*.92,y=-60+Math.sin(t*.35)*18;
   // fade the inner edge so the band sits as an accent along the right side
-  cx.save();cx.globalAlpha=Wd<700?.5:.9;cx.imageSmoothingQuality='high';cx.drawImage(c,x,y,bw,bh);cx.restore();
+  cx.save();cx.globalAlpha=Wd<700?.5:.9;cx.imageSmoothingQuality='high';cx.drawImage(c,x,y,bw,bh);
+  // the waves roll: each curl rocks and swells on its own beat, and foam rides along its crest into the curl
+  const calm=tribalCalm;
+  for(const w of tribal.waves){
+   const rock=calm?0:Math.sin(t*.8+w.ph)*.075+Math.sin(t*.37+w.ph*1.7)*.04,sw=calm?1:1+Math.sin(t*1.1+w.ph)*.035;
+   cx.save();cx.translate(x+w.x,y+w.y);cx.rotate(rock*w.dir);cx.scale(sw,sw);
+   cx.drawImage(w.c,-w.S/2,-w.S/2,w.S,w.S);
+   const turns=1.9,P=u=>{const th=w.a0+w.dir*u*turns*Math.PI*2,r=w.R*(1.25-1.12*Math.pow(u,.85));return[Math.cos(th)*r,Math.sin(th)*r,Math.cos(th),Math.sin(th)]},
+    T=u=>w.R*.62*Math.pow(1-u,1.15)*Math.pow(Math.min(1,u/.16),.7)+1.2;
+   cx.lineCap='round';cx.strokeStyle='#effff5';cx.lineWidth=2;
+   const N=6;for(let k=0;k<N;k++){const f=((k/N)+(calm?0:t*.07)+w.ph/6.283)%1,u=.03+f*.34,[px,py,nx,ny]=P(u),tt=T(u)*.5+3,fr=2.5+w.R*.07*(1-u);
+    cx.globalAlpha=(Wd<700?.5:.9)*Math.sin(f*Math.PI);const ba=Math.atan2(ny,nx),fx=px+nx*(tt+fr),fy=py+ny*(tt+fr);
+    cx.beginPath();cx.arc(fx,fy,fr,ba+Math.PI,ba+Math.PI+w.dir*Math.PI*1.4,w.dir<0);cx.stroke()}
+   cx.restore();
+  }
+  cx.restore();
   // a glint sweeping down through the ornament
   const gy=((t*140)%(bh+400))-200;
   cx.save();cx.beginPath();cx.rect(x,0,bw,Ht);cx.clip();
@@ -2346,6 +2617,10 @@ function settingsPanel(p){
  const tg=(k,on,label,sub)=>`<button class="tgl" data-tg="${k}" aria-pressed="${!!on}"><span><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span><i></i></button>`;
  const vol=(k,v,label)=>`<div class="vol"><span>${label}</span><button class="btn sm" data-vol="${k}" data-d="-1" aria-label="${label} down">−</button><b>${v}</b><button class="btn sm" data-vol="${k}" data-d="1" aria-label="${label} up">+</button></div>`;
  p.innerHTML=`<h2>Settings <button class="btn sm" data-close>Close</button></h2>
+ <h3 class="sh">Playing</h3>
+ ${tg('rewind',cfg.rewind!==false,'Rewind','Hold Select + L2, Backspace, or REWIND on a phone to go back a few seconds. Works for NES, SNES, Game Boy, GBA, Genesis, Atari and Lynx games, and uses some extra memory')}
+ <p class="small" style="margin-top:12px">Screen filter for each console (Select + X or F8 changes it while you play):</p>
+ ${FILTER_SYS.filter(id=>games.some(g=>g.sys===id)).map(id=>`<button class="tgl" data-filt="${id}" style="cursor:pointer"><span><b>${esc(sysOf(id).full)}</b><small>${esc((FILTERS.find(f=>f[0]===filterOf(id))||FILTERS[0])[2])}</small></span><span class="fv">${esc(filterName(id))}</span></button>`).join('')||'<p class="small">Add some games first.</p>'}
  <h3 class="sh">Your year</h3>
  <p class="small">${esc(prof().name)}'s Year in Review: hours played, top games, streaks and more.</p><div class="acts"><button class="btn go" data-year>Year in Review</button><button class="btn" data-colmanage>Collections</button></div>
  <h3 class="sh">Theme</h3>
@@ -2362,8 +2637,8 @@ function settingsPanel(p){
  ${tg('sfx',cfg.sfx,'Menu sound effects')}
  ${vol('svol',cfg.svol,'Effects volume')}
  <h3 class="sh">Startup</h3>
- ${DESK?tg('autostart',sys2.autostart,'Start SuperHeat when the computer turns on')+tg('fullscreen',sys2.fullscreen,'Open in full screen','F11 switches any time'):'<p class="small">Startup options are in the SuperHeat desktop app.</p>'}
- ${DESK?'':`<h3 class="sh">Install</h3>${installUI()}`}
+ ${DESK?tg('autostart',sys2.autostart,'Start SuperHeat when the computer turns on')+tg('fullscreen',sys2.fullscreen,'Open in full screen','F11 switches any time'):STORE?'':'<p class="small">Startup options are in the SuperHeat desktop app.</p>'}
+ ${DESK||STORE?'':`<h3 class="sh">Install</h3>${installUI()}`}
  <h3 class="sh">Controls</h3>
  <div class="acts"><button class="btn sm go" data-open-ctl>Change ${esc(prof().name)}'s controls</button></div>
  <h3 class="sh">Admin</h3>
@@ -2375,11 +2650,11 @@ function settingsPanel(p){
  ${upd.info&&upd.info.newer?`<div class="upd" data-upd><b>SuperHeat ${esc(upd.info.latest)} is available</b>${upd.busy?`<br>${esc(upd.busy)}<div class="bar"><i style="width:${Math.round((upd.pct||0)*100)}%"></i></div>`:`<br><span class="small">${upd.info.asset?updWhat(upd.info):'Download it from the Releases page.'}</span><div class="acts" style="margin-top:10px">${upd.info.asset?'<button class="btn go" data-upd-go>Update now</button>':''}<button class="btn sm" data-upd-page>What's new</button></div>`}</div>`
   :`<div class="acts"><button class="btn" data-upd-check ${upd.checking?'disabled':''}>${upd.checking?'Checking…':'Check for updates'}</button></div>`}
  ${upd.error?`<p class="small" style="color:#ffb4a2">${esc(upd.error)}</p>`:''}`:''}
- <h3 class="sh">Modded 3DS</h3>
+ ${STORE?'':`<h3 class="sh">Modded 3DS</h3>
  <p class="small">Download your DS and Game Boy games as one zip, laid out for a modded 3DS's SD card, with a step-by-step guide.</p><div class="acts"><button class="btn" data-3ds>Copy games to a 3DS</button></div>
- <p class="small">Turn a 3DS game (.cxi) into a .3ds card image or an installable .cia.</p><div class="acts"><button class="btn" data-cxi>Convert .cxi games</button></div>
- <h3 class="sh">Backup</h3>
- ${DESK?`<p class="small">One file holding every game in your library, all four profiles, every save (save slots and in-game saves), cover art and settings. PS2, GameCube, Wii, 3DS and Xbox games stay where they are on your disk; the backup remembers their locations.</p><div class="acts"><button class="btn go" data-exp>Export everything</button><button class="btn" data-imp>Import a backup</button></div>`:'<p class="small">Export and import are in the SuperHeat desktop app.</p>'}
+ <p class="small">Turn a 3DS game (.cxi) into a .3ds card image or an installable .cia.</p><div class="acts"><button class="btn" data-cxi>Convert .cxi games</button></div>`}
+ ${DESK||!STORE?'<h3 class="sh">Backup</h3>':''}
+ ${DESK?`<p class="small">One file holding every game in your library, all four profiles, every save (save slots and in-game saves), cover art and settings. PS2, GameCube, Wii, 3DS and Xbox games stay where they are on your disk; the backup remembers their locations.</p><div class="acts"><button class="btn go" data-exp>Export everything</button><button class="btn" data-imp>Import a backup</button></div>`:STORE?'':'<p class="small">Export and import are in the SuperHeat desktop app.</p>'}
  ${DESK?'<h3 class="sh">SuperHeat</h3><div class="acts"><button class="btn warn" data-quit>Quit SuperHeat</button></div>':''}`;
 }
 function reopenSettings(){
@@ -2394,6 +2669,7 @@ async function settingsAction(e){
  const ad=e.target.closest('[data-adm]');
  if(ad){const a=ad.dataset.adm;if(a==='lock')lockNow();if(a==='unlock')await requireAdmin();if(a==='pin')await changePin();reopenSettings();return}
  if(t&&t.dataset.tg==='admin'){if(admin.on)await disableAdmin();else await enableAdmin();reopenSettings();return}
+ const fl=e.target.closest('[data-filt]');if(fl){await cycleFilter(fl.dataset.filt,false);reopenSettings();return}
  if(t){const k=t.dataset.tg;
   if(k==='autostart'||k==='fullscreen'){sys2[k]=!sys2[k];try{sys2=await window.superheat.setSettings({[k]:sys2[k]})||sys2}catch(err){toast('Could not change that setting')}}
   else{cfg[k]=!cfg[k];await M.put('settings',cfg);applyAudio();musicTick();if(k==='sfx')snd('select')}
@@ -2427,7 +2703,7 @@ function installUI(){
  return '<p class="small">To install, open your browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>';
 }
 document.addEventListener('click',async e=>{if(e.target.closest('[data-install]')&&installEvt){installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;if($('#panel').classList.contains('open'))reopenSettings()}});
-if(!DESK&&'serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+if(!DESK&&!STORE&&'serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 
 /* in-game saves live in the emulator's own store */
 function idbfs(){return new Promise(res=>{try{const r=indexedDB.open('/data/saves',21);
@@ -2437,7 +2713,7 @@ async function idbfsDump(){const d=await idbfs();if(!d)return[];return new Promi
  c.onsuccess=()=>{const cur=c.result;if(cur){const v=cur.value||{};out.push({key:String(cur.key),mode:v.mode,timestamp:v.timestamp instanceof Date?v.timestamp.toISOString():v.timestamp,contents:v.contents?new Uint8Array(v.contents):null});cur.continue()}};
  t.oncomplete=()=>{d.close();res(out)};t.onerror=()=>{d.close();res(out)}})}
 async function exportAll(btn){
- if(!window.JSZip||!DESK){toast('Export is in the SuperHeat desktop app');return}
+ if(!window.JSZip||!DESK){toast(STORE?'Export isn\'t available here':'Export is in the SuperHeat desktop app');return}
  btn.disabled=true;const lab=btn.textContent;btn.textContent='Packing…';
  try{
   const zip=new JSZip(),man={app:'SuperHeat',format:1,created:new Date().toISOString(),profiles,settings:cfg,desk:deskCfg,games:[],saves:[],ingame:[],local:{}};

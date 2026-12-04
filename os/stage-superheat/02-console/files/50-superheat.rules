@@ -1,0 +1,9 @@
+// SuperHeat OS: let the console user manage Wi-Fi, power and drives without a password prompt.
+polkit.addRule(function(action, subject) {
+	if (subject.user == "superheat" &&
+		(action.id.indexOf("org.freedesktop.NetworkManager.") == 0 ||
+		 action.id.indexOf("org.freedesktop.login1.") == 0 ||
+		 action.id.indexOf("org.freedesktop.udisks2.") == 0)) {
+		return polkit.Result.YES;
+	}
+});

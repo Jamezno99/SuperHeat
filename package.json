@@ -1,7 +1,7 @@
 {
   "name": "superheat",
   "productName": "SuperHeat",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "description": "SuperHeat: a console-style home screen for retro games. Plays NES, SNES, N64, DS, PS1, Game Boy, GBA, Genesis and Atari built in, and launches PCSX2, Dolphin, Azahar, xemu and Xenia for PS2, GameCube, Wii, 3DS and Xbox.",
   "main": "main.js",
   "license": "GPL-3.0-or-later",
@@ -25,6 +25,7 @@
       "main.js",
       "preload.js",
       "emu-install.js",
+      "system.js",
       "app/**/*",
       "build/icon-256.png"
     ],
@@ -75,8 +76,20 @@
     },
     "linux": {
       "target": [
-        "AppImage",
-        "deb"
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
       ],
       "category": "Game",
       "icon": "build/icon.png",

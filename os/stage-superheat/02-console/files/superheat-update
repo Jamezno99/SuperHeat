@@ -1,0 +1,12 @@
+#!/bin/sh
+# Installs a SuperHeat update that the app downloaded. Only accepts the SuperHeat package from its own folder.
+set -e
+f="$1"
+case "$f" in
+	/home/superheat/.cache/superheat-updates/SuperHeat-*-linux-arm64.deb) ;;
+	*) echo "Not a SuperHeat update"; exit 1 ;;
+esac
+[ -f "$f" ] || { echo "Update file missing"; exit 1; }
+[ "$(dpkg-deb -f "$f" Package)" = "superheat" ] || { echo "Not a SuperHeat package"; exit 1; }
+DEBIAN_FRONTEND=noninteractive apt-get install -y "$f"
+rm -f "$f"

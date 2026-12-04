@@ -1,0 +1,9 @@
+# SuperHeat OS: the first screen (tty1) starts SuperHeat full-screen in the cage kiosk.
+# If SuperHeat closes (for example after an update) it starts again.
+if [ "$(tty)" = "/dev/tty1" ] && [ -z "$WAYLAND_DISPLAY" ]; then
+	export XDG_SESSION_TYPE=wayland MOZ_ENABLE_WAYLAND=1 ELECTRON_OZONE_PLATFORM_HINT=wayland
+	while true; do
+		cage -d -s -- superheat --ozone-platform=wayland --enable-features=WaylandWindowDecorations
+		sleep 2
+	done
+fi
