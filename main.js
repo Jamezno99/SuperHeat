@@ -264,6 +264,16 @@ ipcMain.handle('set-settings', async (_e, patch) => {
   saveSettings();
   return settings;
 });
+ipcMain.handle('save-file', async (_e, data, name, label, ext) => {
+  ext = String(ext || '').replace(/[^a-z0-9]/gi, '').slice(0, 10) || 'bin';
+  const r = await dialog.showSaveDialog(win, {
+    defaultPath: path.join(app.getPath('downloads'), path.basename(String(name || 'download.' + ext))),
+    filters: [{ name: String(label || ext).slice(0, 40), extensions: [ext] }]
+  });
+  if (r.canceled || !r.filePath) return null;
+  await fsp.writeFile(r.filePath, Buffer.from(data));
+  return r.filePath;
+});
 ipcMain.handle('save-backup', async (_e, data, name) => {
   const r = await dialog.showSaveDialog(win, {
     defaultPath: path.join(app.getPath('documents'), String(name || 'SuperHeat Backup.superheat')),

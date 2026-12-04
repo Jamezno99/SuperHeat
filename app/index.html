@@ -804,10 +804,101 @@ async function randoAction(e){
   p.classList.add('still');randoPanel(p);p.querySelector('[data-rplay]').focus();
  }catch(err){go.disabled=false;go.textContent='Create randomized copy';toast(err.message||'Could not randomize this game')}
 }
+/* ---- Copy to a modded 3DS: a zip laid out for the SD card (TWiLight Menu++ / nds-bootstrap) ---- */
+const to3ds={pick:null,trim:true,busy:false};
+const fatName=n=>n.replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').replace(/[. ]+$/,'')||'game';
+function ndsTrimmedSize(r){
+ if(r.length<0x220)return r.length;
+ const u32=o=>(r[o]|r[o+1]<<8|r[o+2]<<16|r[o+3]<<24)>>>0;
+ let n=(r[0x12]&2)&&u32(0x210)>u32(0x80)?u32(0x210):u32(0x80);   // DSi-enhanced games keep their DSi part
+ if(!n||n>r.length)return r.length;
+ if(n+0x88<=r.length&&r[n]===0x61&&r[n+1]===0x63)n+=0x88;           // keep the download-play signature
+ return n;
+}
+const folder3ds=g=>g.sys==='nds'?'nds':g.sys==='gba'?'gba':/\.gbc$/i.test(g.name)?'gbc':'gb';
+async function to3dsPanel(p){
+ const games=(await G.all()).filter(g=>g.blob&&['nds','gb','gba'].includes(g.sys)).sort((a,b)=>a.sys.localeCompare(b.sys)||title(a.name).localeCompare(title(b.name)));
+ if(!to3ds.pick)to3ds.pick=new Set(games.map(g=>g.key));
+ const label={nds:'DS',gba:'GBA',gb:'Game Boy',gbc:'Game Boy Color'};
+ p.innerHTML=`<h2>Copy games to a 3DS <button class="btn sm" data-close>Close</button></h2>
+ <p>Makes one zip with your games in the folders a modded 3DS uses. Unzip it onto the 3DS's SD card and they show up in TWiLight Menu++. Your games in SuperHeat aren't changed.</p>
+ ${games.length?`<h3 class="sh">Games (${games.length})</h3>
+ <div class="acts" style="margin-bottom:8px"><button class="btn sm" data-3all>Select all</button><button class="btn sm" data-3none>Select none</button></div>
+ ${games.map(g=>`<button class="tgl" data-3g="${esc(g.key)}" aria-pressed="${to3ds.pick.has(g.key)}"><span><b>${esc(title(g.name))}</b><small>${label[folder3ds(g)]} · ${(g.blob.size/1048576).toFixed(g.blob.size<1048576?2:0)} MB</small></span><i></i></button>`).join('')}
+ <h3 class="sh">Options</h3>
+ <button class="tgl" data-3trim aria-pressed="${to3ds.trim}"><span><b>Trim DS games</b><small>Removes the empty padding at the end of DS games, so they take less space on the SD card. The games play the same.</small></span><i></i></button>
+ <div class="acts" style="margin-top:16px"><button class="btn go" data-3go ${to3ds.pick.size&&!to3ds.busy?'':'disabled'}>${to3ds.busy?'Packing…':`Download zip (${to3ds.pick.size} game${to3ds.pick.size===1?'':'s'})`}</button></div>`
+ :'<p class="small">No DS, Game Boy or GBA games in your library yet.</p>'}
+ <h3 class="sh">On the 3DS</h3>
+ <ol class="small" style="padding-left:18px;line-height:1.6">
+ <li>Your 3DS needs custom firmware (3ds.hacks.guide).</li>
+ <li>On the 3DS, open Universal-Updater and install <b>TWiLight Menu++</b>.</li>
+ <li>Put the SD card in your computer and unzip the download onto it, so the <b>roms</b> folder is at the top of the card. Say yes if it asks to merge folders.</li>
+ <li>Open TWiLight Menu++ and pick a game.</li>
+ <li>For DS games as icons on the HOME menu: in Universal-Updater, install <b>NDSForwarder</b> and the <b>nds-bootstrap forwarder pack</b>. Open NDS Forwarder Generator from the Homebrew Launcher, choose a game in <b>roms/nds</b> and press A.</li></ol>
+ <p class="small">The zip includes this guide as READ ME.txt.</p>`;
+}
+const GUIDE_3DS=`SuperHeat - games for a modded 3DS
+==================================
+
+What's in this zip
+  roms/nds   DS games (.nds)
+  roms/gb    Game Boy games (.gb)
+  roms/gbc   Game Boy Color games (.gbc)
+  roms/gba   Game Boy Advance games (.gba)
+
+Steps
+1. Your 3DS needs custom firmware. If it doesn't have it yet, follow https://3ds.hacks.guide
+2. On the 3DS, open Universal-Updater and install TWiLight Menu++.
+3. Put the 3DS's SD card in your computer. Unzip this file onto the card so the "roms" folder sits at the top
+   of the card (next to the "Nintendo 3DS" folder). If it asks to merge folders, say yes.
+4. Put the card back, open TWiLight Menu++ and pick a game.
+
+DS games on the HOME menu (optional)
+5. In Universal-Updater, install "NDSForwarder" and the "nds-bootstrap forwarder pack".
+6. Open the Homebrew Launcher, then "NDS Forwarder Generator".
+7. Go to roms/nds, choose a game and press A, then Yes. It now has its own icon on the HOME menu.
+
+Saves made on the 3DS are kept next to each game on the SD card.
+More help: https://wiki.ds-homebrew.com
+`;
+async function to3dsAction(e){
+ const p=$('#panel');if(!p.querySelector('[data-3all]')&&!p.querySelector('[data-3go]'))return;
+ const t=e.target.closest('[data-3g]');
+ const redraw=async()=>{const y=p.scrollTop;p.classList.add('still');await to3dsPanel(p);p.scrollTop=y};
+ if(t){const k=t.dataset['3g'];to3ds.pick.has(k)?to3ds.pick.delete(k):to3ds.pick.add(k);snd('select');await redraw();const b=[...p.querySelectorAll('[data-3g]')].find(x=>x.dataset['3g']===k);b&&b.focus();return}
+ if(e.target.closest('[data-3all]')){(await G.all()).filter(g=>g.blob&&['nds','gb','gba'].includes(g.sys)).forEach(g=>to3ds.pick.add(g.key));await redraw();return}
+ if(e.target.closest('[data-3none]')){to3ds.pick.clear();await redraw();return}
+ if(e.target.closest('[data-3trim]')){to3ds.trim=!to3ds.trim;snd('select');await redraw();p.querySelector('[data-3trim]').focus();return}
+ const go=e.target.closest('[data-3go]');if(!go||go.disabled||!window.JSZip)return;
+ to3ds.busy=true;go.disabled=true;go.textContent='Packing…';
+ try{
+  const zip=new JSZip(),used=new Set();let saved=0;
+  for(const g of await G.all()){
+   if(!to3ds.pick.has(g.key)||!g.blob)continue;
+   const dir=folder3ds(g),ext=(g.name.match(/\.[^.]+$/)||['.'+dir])[0].toLowerCase();
+   let base=fatName(title(g.name)),name=`roms/${dir}/${base}${ext}`,i=2;
+   while(used.has(name.toLowerCase()))name=`roms/${dir}/${base} (${i++})${ext}`;
+   used.add(name.toLowerCase());
+   let data=g.blob;
+   if(g.sys==='nds'&&to3ds.trim){const r=new Uint8Array(await g.blob.arrayBuffer()),n=ndsTrimmedSize(r);saved+=r.length-n;data=r.subarray(0,n)}
+   zip.file(name,data);
+  }
+  zip.file('READ ME.txt',GUIDE_3DS.replace(/\n/g,'\r\n'));
+  const out=await zip.generateAsync({type:'uint8array',compression:'STORE'},m=>{go.textContent='Packing… '+Math.round(m.percent)+'%'});
+  const fname='SuperHeat for 3DS.zip';
+  if(DESK&&window.superheat.saveFile){if(await window.superheat.saveFile(out,fname,'Zip file','zip'))toast('Saved'+(saved?' · trimming saved '+Math.round(saved/1048576)+' MB':''))}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/zip'}));a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000);
+   toast('Downloading '+fname+(saved?' · trimming saved '+Math.round(saved/1048576)+' MB':''))}
+  snd('profile');
+ }catch(err){snd('error');toast('Could not make the zip: '+String(err.message||err).slice(0,80))}
+ to3ds.busy=false;if(p.querySelector('[data-3go]'))await redraw();
+}
 async function openPanel(kind){
  const p=$('#panel');p.classList.remove('still');snd('open');ctlCap=null;
  if(kind==='players'){playersPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='controls'){if(!ctlMap)await loadControls();controlsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
+ if(kind==='to3ds'){await to3dsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='rando'){randoPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='settings'){settingsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='desk'){await deskPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
@@ -827,7 +918,7 @@ async function openPanel(kind){
  [...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();
 }
 const closePanel=()=>{$('#panel').classList.remove('open');$('#panel').setAttribute('aria-hidden','true');hints()};
-$('#panel').addEventListener('click',e=>{randoAction(e);deskAction(e);settingsAction(e);controlsAction(e);playersAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
+$('#panel').addEventListener('click',e=>{to3dsAction(e);randoAction(e);deskAction(e);settingsAction(e);controlsAction(e);playersAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
 $('#fBios').onclick=()=>openPanel('bios');$('#fSet').onclick=()=>openPanel('settings');$('#fPlayers').onclick=()=>openPanel('players');$('#fDesk').onclick=()=>openPanel('desk');$('#fHelp').onclick=()=>openPanel('help');
 
 /* ---- saves ---- */
@@ -1585,6 +1676,8 @@ function settingsPanel(p){
  <h3 class="sh">Admin</h3>
  ${tg('admin',admin.on,'Admin mode',admin.on?`${esc(adminName())} is the admin · ${unlocked()?'unlocked for '+Math.max(1,Math.ceil((unlockUntil-Date.now())/60e3))+' more min':'locked'}`:`Makes ${esc(adminName())} the admin: only they can add or remove games, after entering a PIN`)}
  ${admin.on?`<div class="acts">${unlocked()?'<button class="btn sm" data-adm="lock">Lock now</button>':'<button class="btn sm" data-adm="unlock">Unlock for 30 minutes</button>'}<button class="btn sm" data-adm="pin">Change PIN</button></div>`:''}
+ <h3 class="sh">Modded 3DS</h3>
+ <p class="small">Download your DS and Game Boy games as one zip, laid out for a modded 3DS's SD card, with a step-by-step guide.</p><div class="acts"><button class="btn" data-3ds>Copy games to a 3DS</button></div>
  <h3 class="sh">Backup</h3>
  ${DESK?`<p class="small">One file holding every game in your library, all four profiles, every save (save slots and in-game saves), cover art and settings. PS2, GameCube, Wii, 3DS and Xbox games stay where they are on your disk; the backup remembers their locations.</p><div class="acts"><button class="btn go" data-exp>Export everything</button><button class="btn" data-imp>Import a backup</button></div>`:'<p class="small">Export and import are in the SuperHeat desktop app.</p>'}
  ${DESK?'<h3 class="sh">SuperHeat</h3><div class="acts"><button class="btn warn" data-quit>Quit SuperHeat</button></div>':''}`;
@@ -1608,6 +1701,7 @@ async function settingsAction(e){
  if(v){const k=v.dataset.vol;cfg[k]=Math.max(0,Math.min(10,cfg[k]+(+v.dataset.d)));await M.put('settings',cfg);applyAudio();reopenSettings()}
  if(tr){cfg.track=+tr.dataset.trk;cfg.music=true;await M.put('settings',cfg);snd('select');A.stop(0.2);setTimeout(musicTick,250);reopenSettings()}
  if(e.target.closest('[data-exp]'))exportAll(e.target.closest('[data-exp]'));
+ if(e.target.closest('[data-3ds]')){to3ds.pick=null;openPanel('to3ds')}
  if(e.target.closest('[data-imp]'))importAll();
  if(e.target.closest('[data-quit]')){snd('off');setTimeout(()=>window.superheat.quit(),400)}
 }
