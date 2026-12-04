@@ -262,6 +262,7 @@ body.nav #pin :focus{outline:3px solid #fff;outline-offset:3px}
 #updBtn{border:0;border-radius:999px;padding:8px 14px;cursor:pointer;font:800 13px Archivo,sans-serif;color:#fff;background:linear-gradient(135deg,var(--orange),#c2410c);box-shadow:0 0 0 0 #ff5a1f88;animation:updPulse 2.4s ease-out infinite}
 @keyframes updPulse{70%{box-shadow:0 0 0 12px #ff5a1f00}100%{box-shadow:0 0 0 0 #ff5a1f00}}
 #panel .upd{margin-top:8px;padding:14px;border-radius:12px;background:#ff5a1f1f;border:1px solid #ff5a1f55;line-height:1.5}
+#panel .cxbar{background:#ffffff10;border:1px solid #ffffff22;border-radius:12px;padding:12px 14px;margin:10px 0}#panel .cxbar .bar{height:8px;border-radius:4px;background:#ffffff22;overflow:hidden;margin-top:10px}#panel .cxbar .bar i{display:block;height:100%;background:var(--orange);transition:width .2s}
 #panel .upd .bar{height:8px;border-radius:4px;background:#ffffff22;overflow:hidden;margin-top:10px}#panel .upd .bar i{display:block;height:100%;background:var(--orange);transition:width .2s}
 #lockBtn.open{background:#ff5a1f33;box-shadow:inset 0 0 0 1px #ff5a1f88}
 .pcard .adm{display:inline-block;margin-top:2px;font-size:11px;font-weight:900;letter-spacing:.06em;background:var(--orange);color:#fff;border-radius:6px;padding:1px 7px}
@@ -462,33 +463,27 @@ body[data-theme=synth] .bg{background:linear-gradient(180deg,#04061f 0%,#0b1a6b 
 body[data-theme=ember] .bg{background:radial-gradient(90% 60% at 50% 110%,#ff5a1f55 0,#7a1e0866 30%,transparent 60%),radial-gradient(120% 90% at 30% 0%,#163a9e 0,#0a1d5c 45%,#040b26 100%)}
 body[data-theme=stars] .bg{background:radial-gradient(60% 50% at 50% 45%,#1d4fd166 0,transparent 70%),radial-gradient(40% 30% at 80% 20%,#ff5a1f22 0,transparent 70%),#030820}
 body[data-theme=synth] .pix,body[data-theme=stars] .pix{display:none}
-/* the white can: brushed white metal, green and blue */
-body[data-theme=ultra]{--orange:#13b85a;--orange2:#0b7d3c;--blue:#0a84ff;--soft:#3c5670;--glass:#0d22361a;--glass2:#0d223620}
+/* Ultra Chill: a blue energy can with green tribal waves */
+body[data-theme=ultra]{--orange:#1ed760;--orange2:#0f9a43;--soft:#b8d4ff}
 body[data-theme=ultra] .bg{background:
- linear-gradient(180deg,#c9d2d9 0,#f4f7f9 26px,#e2e8ec 30px,#fbfcfd 34px,#eef2f5 38px,transparent 44px),
- repeating-linear-gradient(90deg,#ffffff00 0 2px,#c5d0d81a 2px 3px,#ffffff00 3px 7px),
- linear-gradient(100deg,#e9eef2 0%,#ffffff 22%,#dfe6eb 38%,#fbfdfe 55%,#d8e0e6 74%,#f6f9fb 100%)}
-body[data-theme=ultra] #home{color:#0d2236}
-body[data-theme=ultra] .pix i{background:#0a84ff55}body[data-theme=ultra] .pix i:nth-child(3n){background:#13b85a66}
-body[data-theme=ultra] .info .desc{color:#1d3550}body[data-theme=ultra] .info .pt{color:#0b8a43}
-body[data-theme=ultra] .pill{background:linear-gradient(180deg,#ffffffd9,#ffffff99);box-shadow:inset 0 0 0 1px #0d223626,0 6px 16px -10px #0d223666;color:#0d2236}
-body[data-theme=ultra] .pill small{color:#4d6378}
-body[data-theme=ultra] .pill[aria-pressed=true]{background:#0d2236;color:#fff;box-shadow:0 0 0 3px #13b85a,0 8px 24px -8px #13b85a99}
-body[data-theme=ultra] .pill[aria-pressed=true] small{color:#9fe8be}
-body[data-theme=ultra] .mk{color:#0d223680;border-color:#0d223633}
-body[data-theme=ultra] .btn{background:#0d22361c;color:#0d2236}
-body[data-theme=ultra] .btn.go{background:linear-gradient(135deg,#17d468,#0aa04c);color:#fff;box-shadow:0 3px 0 #0b7d3c}
-body[data-theme=ultra] .btn.warn{color:#b3261e}
-body[data-theme=ultra] .search,body[data-theme=ultra] .sortb{background:#ffffffb3;border-color:#0d223633;color:#0d2236}
-body[data-theme=ultra] .search input{color:#0d2236}body[data-theme=ultra] .search input::placeholder{color:#4d6378}
-body[data-theme=ultra] .search svg,body[data-theme=ultra] .sortb svg{stroke:#0d2236}body[data-theme=ultra] .search kbd{background:#0d22361f;color:#0d2236}
-body[data-theme=ultra] .chipme,body[data-theme=ultra] .ico{background:#0d22361a}
-body[data-theme=ultra] .cap{text-shadow:none;color:#0d2236}
-body[data-theme=ultra] #hints{color:#0d2236;text-shadow:0 1px 0 #fff}
-body[data-theme=ultra] .meta{color:#3c5670}
-body[data-theme=ultra] .tile.add{background:#0d223614}
-body[data-theme=ultra] .tile:not(.add) .art{color:#fff}body[data-theme=ultra] .tile.add .art{color:#0d2236}
-body[data-theme=ultra] #who{color:#0d2236}
+ linear-gradient(180deg,#9fb3c8 0,#e3ebf2 24px,#7d93ab 28px,#c9d6e2 32px,#5f7893 36px,transparent 42px),
+ repeating-linear-gradient(90deg,#ffffff00 0 2px,#ffffff0c 2px 3px,#ffffff00 3px 7px),
+ linear-gradient(100deg,#0a3fa8 0%,#1c6be0 20%,#0c47b8 36%,#2a7cf0 52%,#0a3a9e 70%,#1a5fd0 86%,#0a3594 100%)}
+body[data-theme=ultra] .pix i{background:#7cffb0aa}body[data-theme=ultra] .pix i:nth-child(3n){background:#ffffff88}
+body[data-theme=ultra] .info .pt{color:#7cffb0}
+body[data-theme=ultra] .pill[aria-pressed=true]{box-shadow:0 0 0 3px #1ed760,0 8px 24px -8px #1ed76099}
+body[data-theme=ultra] .btn.go{background:linear-gradient(135deg,#22e06a,#0fa046);box-shadow:0 3px 0 #0b7d3c}
+body[data-theme=ultra] .info .desc a{color:#7cffb0}
+
+.av svg.avs{width:78%;height:78%;display:block;image-rendering:pixelated}
+.av:has(svg.avs){display:grid;place-items:center}
+#panel .avpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px}
+#panel .avp{border:0;background:#0003;border-radius:14px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:#fff;box-shadow:inset 0 0 0 1px #ffffff1a;transition:transform .15s}
+#panel .avp .av{width:54px;height:54px;border-radius:50%;font-size:24px;font-weight:900;display:grid;place-items:center}
+#panel .avp small{font-size:11px;color:var(--soft);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#panel .avp[aria-pressed=true]{box-shadow:0 0 0 3px var(--orange)}
+#panel .avp:not(:disabled):hover{transform:translateY(-2px)}
+#panel .avp:disabled{opacity:.35;cursor:not-allowed}
 #panel .themes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 #panel .thm{border:0;border-radius:14px;padding:0;overflow:hidden;cursor:pointer;background:#0004;text-align:left;color:#fff;box-shadow:inset 0 0 0 1px #ffffff22}
 #panel .thm[aria-pressed=true]{box-shadow:0 0 0 3px var(--orange)}
@@ -570,12 +565,13 @@ body[data-theme=ultra] #who{color:#0d2236}
 <div id="drop">Drop games to add them</div>
 <div id="hints" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
-<input type="file" id="file" hidden><input type="file" id="many" multiple hidden><input type="file" id="bios" hidden><input type="file" id="cover" accept="image/*" hidden>
+<input type="file" id="file" hidden><input type="file" id="many" multiple hidden><input type="file" id="bios" hidden><input type="file" id="cover" accept="image/*" hidden><input type="file" id="cxiFile" hidden>
 
 <script src="lib/jszip.min.js"></script>
 <script src="lib/audio.js"></script>
 <script src="lib/pokerando-data.js"></script>
 <script src="lib/pokerando.js"></script>
+<script src="lib/cxi.js"></script>
 <script>
 {
 const DESK=!!(window.superheat&&window.superheat.launch);
@@ -682,7 +678,14 @@ const G={all:()=>tx('games','readonly',s=>s.getAll()).catch(()=>[]),get:k=>tx('g
 const M={get:k=>tx('meta','readonly',s=>s.get(k)).then(r=>r&&r.value).catch(()=>null),put:(k,v)=>tx('meta','readwrite',s=>s.put({key:k,value:v})).catch(()=>{})};
 const PCOL=[['#ff7a3d','#d63c05'],['#3d8bff','#1446c8'],['#2bd18f','#0b7a5c'],['#b07bff','#5a2fc9']];
 let profiles=[1,2,3,4].map(i=>({id:i,name:'Player '+i})),pid=0;
-const av=p=>`background:linear-gradient(150deg,${PCOL[p.id-1][0]},${PCOL[p.id-1][1]})`;
+/* ---- profile avatars: 10 original 16x16 pixel characters; each can be used by one profile at a time ---- */
+const AVATARS=[{"id":"knight","name":"Knight","bg":["#3a5bd9","#142a7a"],"pal":{"K":"#141826","S":"#d6dde7","s":"#8f9bb0","R":"#ff4d3a","r":"#b3261e","Y":"#ffd166"},"rows":["......RRRr......",".....RRRRRr.....","......RRRr......","....KKKKKKKK....","...KSSSSSSSsK...","..KSSSSSSSSSsK..","..KSYYYYYYYYsK..","..KSKKKKKKKKsK..","..KSSSSSSSSSsK..","..KSSKSSSSKSsK..","..KSSKSSSSKSsK..","..KsSSSSSSSssK..","...KsYYYYYYsK...","....KsssssssK...",".....KKKKKKK....","................"]},{"id":"wizard","name":"Wizard","bg":["#7b5cff","#2a1a8a"],"pal":{"K":"#141826","H":"#3b2bb8","h":"#2a1f86","Y":"#ffd166","F":"#ffcfa8","f":"#e8a87c","W":"#f4f4f8","w":"#c9ccd8","E":"#141826"},"rows":[".........KK.....","........KHHK....",".......KHHHK....","......KHHYHK....",".....KHHHHHHK...","....KHHHYHHHHK..","..KKKKKKKKKKKKK.","..KhhhhhhhhhhhK.","....KFFFFFFFK...","....KFEFFFEFK...","....KfFFFFFfK...","...KWWWFFFWWWK..","...KWWWWWWWWWK..","....KWWwWWwWK...",".....KWWWWWK....","......KKKKK....."]},{"id":"ninja","name":"Ninja","bg":["#ff5a1f","#a3200a"],"pal":{"K":"#141826","N":"#262b3f","n":"#3a4060","F":"#ffcfa8","R":"#ff4d3a","W":"#ffffff"},"rows":["................",".....KKKKKK.....","....KNNNNNNK....","...KNNNNNNNnK...","..KRRRRRRRRRRKRR","..KRRRRRRRRRRKRR","..KNFFFFFFFFNK.R","..KNFWKFFWKFNK..","..KNFFFFFFFFNK..","..KNNNNNNNNNnK..","..KNNNNNNNNNnK..","...KNNNNNNNnK...","....KNNNNNnK....",".....KKKKKK.....","................","................"]},{"id":"astro","name":"Astronaut","bg":["#0b1a6b","#030820"],"pal":{"K":"#141826","W":"#f4f6fb","w":"#b9c2d6","V":"#1446c8","v":"#5b8cff","L":"#cfe0ff","O":"#ff5a1f"},"rows":[".....KKKKKK.....","...KKWWWWWWKK...","..KWWWWWWWWWwK..",".KWWKKKKKKKKwwK.",".KWKVVVVVVLLKwK.",".KWKVVVVVLLvKwK.",".KWKVVVVVVvvKwK.",".KWKVVVVVVVVKwK.",".KWWKKKKKKKKwwK.","..KWWWWWWWWWwK..","...KKwwwwwwKK...","..KWWWWOOWWWWK..",".KWWWWOOOOWWWwK.",".KWWWWWWWWWWwwK.",".KKKKKKKKKKKKKK.","................"]},{"id":"cat","name":"Cat","bg":["#19a974","#0b4f5c"],"pal":{"K":"#141826","O":"#ff9a3d","o":"#d9692a","P":"#ff9fb6","W":"#ffffff","G":"#7cff9b","g":"#1f8a4c"},"rows":["................","..K.........K...",".KOK.......KOK..",".KOPK.....KPOK..",".KOOOKKKKKOOOK..","KOOOOOOOOOOOOOK.","KOoOOOOOOOOOoOK.","KOOGGKOOOKGGOOK.","KOOGgKOOOKgGOOK.","KOOOOOOOOOOOOOK.","KWWOOOOPOOOOWWK.","KWWWOOKKKOOWWWK.",".KWWWWWWWWWWWK..","..KKoOOOOOoKK...","....KKKKKKK.....","................"]},{"id":"slime","name":"Slime","bg":["#3a5bd9","#0b2a86"],"pal":{"K":"#141826","G":"#4be07a","g":"#22a855","L":"#b8ffcc","W":"#ffffff","P":"#ff8fb0"},"rows":["................","................",".......KK.......","......KGGK......",".....KGLGGK.....","....KGLGGGGK....","...KGLGGGGGGK...","..KGGGGGGGGGGK..","..KGGWKGGGWKGK..",".KGGGKKGGGKKGGK.",".KGGPGGGGGGGPGK.",".KGGGGGKKKGGGGK.",".KgGGGGGGGGGGgK.","..KggggggggggK..","...KKKKKKKKKK...","................"]},{"id":"dragon","name":"Dragon","bg":["#ff7a3d","#7a1e08"],"pal":{"K":"#141826","D":"#2f9e44","d":"#1d6b2d","Y":"#ffd166","W":"#ffffff","R":"#ff4d3a","H":"#f4f6fb"},"rows":["...H........H...","...HK......KH...","...KDK....KDK...","...KDDKKKKDDK...","..KDDDDDDDDDDK..","..KDYKDDDDYKDK..","..KDYYDDDDYYDK..","..KDDDDDDDDDDDK.","..KDDDDDYYYYYYDK","..KdDDDYYYYYYYYK","...KdDDYKYYYKYK.","...KdDDDYYYYYYK.","....KddDDWDWDK..",".....KKdDDDDK...",".......KKKKK..RR",".............RR."]},{"id":"pirate","name":"Pirate","bg":["#1446c8","#061545"],"pal":{"K":"#141826","H":"#262b3f","h":"#3a4060","W":"#ffffff","F":"#f0b48a","f":"#c98b62","R":"#e2402f","B":"#6b3a1f","Y":"#ffd166"},"rows":["....KKKKKKKK....","..KKHHHHHHHHKK..",".KHHHHHWWHHHHHK.",".KHHHHWKKWHHHHK.","KKKKKKKKKKKKKKKK","..KRRRRRRRRRRK..","..KFFFFFFFFFFK..","..KFKKKKFFKFFK..","..KFKKKKKFFFFK..","..KFFKKFFFFFFK..","..KfFFFFFFFFfK..","..KBBFFFFFFBBK..","..KBBBBKKBBBBK..","...KBBBBBBBBK...","....KKBYBBKK....","......KKKK......"]},{"id":"alien","name":"Alien","bg":["#7b5cff","#1b1f7a"],"pal":{"K":"#141826","A":"#9be7ff","a":"#5fb8d9","E":"#141826","L":"#ffffff","P":"#ff5a1f"},"rows":["......P..P......","......K..K......","......K..K......",".....KKKKKK.....","...KKAAAAAAKK...","..KAAAAAAAAAAK..",".KAAAAAAAAAAAAK.",".KAEEEAAAAEEEAK.",".KAELEEAAEELEAK.",".KAEEEEAAEEEEAK.",".KAAEEAAAAEEAAK.","..KAAAAAAAAAAK..","...KaAAKKAAaK...","....KaAAAAaK....",".....KKKKKK.....","................"]},{"id":"gunslinger","name":"Gunslinger","bg":["#ff5a1f","#1446c8"],"pal":{"K":"#141826","M":"#8a95a6","m":"#5a6478","L":"#c9d1dc","V":"#38e8ff","v":"#1aa6c4","O":"#ff5a1f","o":"#b83a10","B":"#3a2a1f"},"rows":["...BBBBBBBBBB...","..BBBBBBBBBBBB..","..KKKKKKKKKKKK..","..KLMMMMMMMMmK..","..KLMMMMMMMMmK..","..KMKKKKKKKKmK..","..KMKVVVVVVKmK..","..KMKVvvvvVKmK..","..KMKKKKKKKKmK..","..KMMMMMMMMMmK..","..KMmKmKmKmMmK..","..KOOOOOOOOOOK..","..KoOOOOOOOOoK..","...KoOOOOOOoK...","....KOOOOOOK....",".....KKKKKK....."]}];
+const avOf=p=>p&&p.avatar?AVATARS.find(a=>a.id===p.avatar):null;
+function avSvg(a){let r='';a.rows.forEach((row,y)=>{let x=0;while(x<16){const c=row[x];if(c==='.'){x++;continue}let w=1;while(x+w<16&&row[x+w]===c)w++;r+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${a.pal[c]}"/>`;x+=w}});
+ return `<svg class="avs" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
+const avTakenBy=(id,except)=>profiles.find(q=>q.avatar===id&&q.id!==except);
+const av=p=>{const a=avOf(p);return a?`background:linear-gradient(150deg,${a.bg[0]},${a.bg[1]})`:`background:linear-gradient(150deg,${PCOL[p.id-1][0]},${PCOL[p.id-1][1]})`};
+const avInner=p=>{const a=avOf(p);return a?avSvg(a):initial(p)};
 const initial=p=>esc((p.name.trim()[0]||'?').toUpperCase());
 const prof=()=>profiles.find(p=>p.id===pid)||profiles[0];
 const lastOf=g=>(g.lastBy&&g.lastBy[pid])||(pid===1?g.last||0:0);
@@ -1071,6 +1074,68 @@ async function to3dsAction(e){
  }catch(err){snd('error');toast('Could not make the zip: '+String(err.message||err).slice(0,80))}
  to3ds.busy=false;if(p.querySelector('[data-3go]'))await redraw();
 }
+/* ---- .cxi -> .3ds / .cia (3DS games pulled out of their package) ---- */
+var cxiConv={extra:[],info:{},busy:null,pct:0,stage:'',makerom:undefined,last:null};
+const cxiErr=e=>String(e&&e.message||e).replace(/^Error invoking remote method[^:]*: (Error: )?/,'').slice(0,140);
+const cxiBase=f=>String(f).split(/[\\/]/).pop();
+async function cxiPanel(p){
+ const lib=DESK?(await G.all()).filter(g=>g.sys==='3ds'&&g.path&&/\.cxi$/i.test(g.path)).sort((a,b)=>title(a.name).localeCompare(title(b.name))):[];
+ const rows=[...lib.map(g=>({path:g.path,name:title(g.name)})),...cxiConv.extra.filter(x=>!lib.some(g=>g.path===x)).map(x=>({path:x,name:title(cxiBase(x))}))];
+ if(DESK){if(cxiConv.makerom===undefined)cxiConv.makerom=await window.superheat.makeromState().catch(()=>null);
+  for(const r of rows)if(!cxiConv.info[r.path])cxiConv.info[r.path]=await window.superheat.cxiInfo(r.path).catch(e=>({error:cxiErr(e)}))}
+ const tag=i=>!i?'':i.error?`<span style="color:#ffb4a2">${esc(i.error)}</span>`:`${(i.size/1048576).toFixed(0)} MB · ${i.encrypted?'Encrypted':'Decrypted'}${i.productCode?' · '+esc(i.productCode):''}`;
+ const busy=cxiConv.busy;
+ p.innerHTML=`<h2>Convert 3DS games <button class="btn sm" data-close>Close</button></h2>
+ <p>A <b>.cxi</b> is a 3DS game taken out of its package (GodMode9 makes these). Turn it into a <b>.3ds</b> card image, for Azahar and flashcarts, or a <b>.cia</b>, which installs onto a modded 3DS's HOME menu. Your .cxi file isn't changed.</p>
+ ${busy?`<div class="cxbar"><b>${esc(busy)}</b><br><span class="small">${esc(cxiConv.stage)}</span><div class="bar"><i style="width:${Math.round(cxiConv.pct*100)}%"></i></div></div>`:''}
+ ${cxiConv.last?`<p class="small" style="color:#9be7b0">Saved ${esc(cxiBase(cxiConv.last))}</p>`:''}
+ ${DESK?`<h3 class="sh">Games${rows.length?' ('+rows.length+')':''}</h3>
+ ${rows.length?rows.map(r=>{const i=cxiConv.info[r.path]||{},bad=!!i.error;return `<div class="tgl" style="cursor:default"><span><b>${esc(r.name)}</b><small>${tag(i)}</small></span>
+  <span class="acts" style="flex:none;margin:0"><button class="btn sm" data-cxgo="3ds" data-cxp="${esc(r.path)}" ${busy||bad?'disabled':''}>.3ds</button><button class="btn sm go" data-cxgo="cia" data-cxp="${esc(r.path)}" ${busy||bad?'disabled':''}>.cia</button></span></div>`}).join('')
+  :'<p class="small">No .cxi games in your library. Choose a file below.</p>'}
+ <div class="acts" style="margin-top:10px"><button class="btn" data-cxpick ${busy?'disabled':''}>Choose .cxi files…</button></div>
+ <h3 class="sh">makerom</h3>
+ <p class="small">Making a .cia uses makerom, a free, open-source 3DS tool. SuperHeat downloads it from GitHub (about 1 MB) the first time. ${cxiConv.makerom?'It is installed.':'Not downloaded yet.'}</p>
+ ${cxiConv.makerom?'<div class="acts"><button class="btn sm warn" data-cxrm>Remove makerom</button></div>':''}`
+ :`<div class="acts"><button class="btn go" data-cxweb ${busy?'disabled':''}>Choose a .cxi file → .3ds</button></div>
+ <p class="small">Making a .cia needs the <a href="${RELEASES}" target="_blank" rel="noopener" style="color:var(--orange)">SuperHeat desktop app</a>.</p>`}
+ <h3 class="sh">Using them</h3>
+ <ol class="small" style="padding-left:18px;line-height:1.6">
+ <li><b>.cia</b>: copy it to the 3DS's SD card (custom firmware needed, see 3ds.hacks.guide), open <b>FBI</b>, go to SD, pick the file and choose <b>Install CIA</b>. It appears on the HOME menu.</li>
+ <li><b>.3ds</b>: plays in Azahar (SuperHeat's 3DS emulator) and on 3DS flashcarts. GodMode9 can also install it.</li>
+ <li><b>Encrypted</b> games: the .3ds plays on a real 3DS, but Azahar and .cia need a decrypted file. In GodMode9, press A on the .cxi and choose <b>Decrypt file</b>, then convert that.</li></ol>`;
+}
+async function cxiRedraw(){const p=$('#panel');if(!p.classList.contains('open')||!p.querySelector('[data-cxhere]'))return;const y=p.scrollTop;p.classList.add('still');await cxiPanel(p);p.insertAdjacentHTML('beforeend','<i data-cxhere hidden></i>');p.scrollTop=y}
+if(DESK&&window.superheat.onEmuProgress)window.superheat.onEmuProgress((k,pr)=>{
+ if(k!=='cxi'||!cxiConv.busy)return;
+ cxiConv.stage=pr.phase==='downloading'?(pr.tool?'Downloading makerom… ':'')+Math.round((pr.pct||0)*100)+'%':pr.phase==='writing'?'Writing… '+Math.round((pr.pct||0)*100)+'%':pr.phase==='building'?'makerom is building the .cia. Big games take a minute or two.':pr.phase==='unpacking'?'Unpacking makerom…':pr.phase==='finding'?'Finding makerom on GitHub…':cxiConv.stage;
+ cxiConv.pct=pr.phase==='building'?1:pr.pct||cxiConv.pct;
+ const b=document.querySelector('#panel .cxbar');if(b){b.querySelector('.small').textContent=cxiConv.stage;b.querySelector('.bar i').style.width=Math.round(cxiConv.pct*100)+'%'}
+});
+async function cxiAction(e){
+ const p=$('#panel');if(!p.querySelector('[data-cxhere]'))return;
+ if(e.target.closest('[data-cxpick]')){const got=await window.superheat.pickCxi();got.forEach(x=>{if(!cxiConv.extra.includes(x))cxiConv.extra.push(x)});await cxiRedraw();return}
+ if(e.target.closest('[data-cxrm]')){await window.superheat.removeMakerom();cxiConv.makerom=null;toast('Removed makerom');await cxiRedraw();return}
+ if(e.target.closest('[data-cxweb]')){$('#cxiFile').click();return}
+ const b=e.target.closest('[data-cxgo]');if(!b||b.disabled||cxiConv.busy)return;
+ const fmt=b.dataset.cxgo,src=b.dataset.cxp,i=cxiConv.info[src]||{};
+ if(fmt==='cia'&&i.encrypted){snd('error');toast('This game is encrypted. Decrypt it in GodMode9 first (see the steps at the bottom)');return}
+ cxiConv.busy=`Making ${cxiBase(src).replace(/\.cxi$/i,'.'+fmt)}`;cxiConv.stage='Choose where to save it…';cxiConv.pct=0;cxiConv.last=null;await cxiRedraw();
+ try{const r=await window.superheat.convertCxi(src,fmt);
+  if(r){cxiConv.last=r.out;if(fmt==='cia')cxiConv.makerom=cxiConv.makerom||true;snd('profile');toast('Saved '+cxiBase(r.out))}}
+ catch(err){snd('error');toast('Could not convert: '+cxiErr(err))}
+ cxiConv.busy=null;if(fmt==='cia')cxiConv.makerom=await window.superheat.makeromState().catch(()=>cxiConv.makerom);await cxiRedraw();
+}
+async function cxiWebFile(f){
+ if(!f||cxiConv.busy)return;
+ cxiConv.busy='Making '+f.name.replace(/\.cxi$/i,'')+'.3ds';cxiConv.stage='Reading…';cxiConv.pct=.3;await cxiRedraw();
+ try{const h=new Uint8Array(await f.slice(0,0x600).arrayBuffer()),r=CXI.header(h,f.size);
+  const out=new Blob([r.bytes,f.slice(0,r.info.size)],{type:'application/octet-stream'}),name=f.name.replace(/\.cxi$/i,'')+'.3ds';
+  const a=document.createElement('a');a.href=URL.createObjectURL(out);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},120000);
+  cxiConv.last=name;snd('profile');toast('Downloading '+name+(r.info.encrypted?' · encrypted: plays on a real 3DS':''))}
+ catch(err){snd('error');toast('Could not convert: '+cxiErr(err))}
+ cxiConv.busy=null;await cxiRedraw();
+}
 /* ---- cheats: per-game codes, applied through the emulator's cheat engine ---- */
 const CHEAT_KINDS={nes:'Game Genie codes, like SXIOPO',snes:'Game Genie or Pro Action Replay codes, like 7E0DBE09',n64:'GameShark codes, like 8033B21E 0008',psx:'GameShark codes, like 800B1234 0063',
  gb:'GameShark or Game Genie codes, like 010F48DA',gba:'GameShark, Action Replay or CodeBreaker codes, like 82003E3C 0063',nds:'Action Replay codes',atari2600:'',atari5200:'',atari7800:'',lynx:'',jaguar:''};
@@ -1144,7 +1209,7 @@ if(DESK&&window.superheat.onUpdateProgress)window.superheat.onUpdateProgress(p=>
 /* ---- themes: each profile keeps its own ---- */
 const THEMES=[['classic','Classic Waves','The original flowing waves'],['synth','Sunset Grid','A neon sun over a moving grid'],['ember','Embers','Sparks rising from a fire'],['stars','Starfield','Flying through the stars']];
 function applyTheme(id){if(!THEMES.some(t=>t[0]===id)&&id!=='ultra')id='classic';document.body.dataset.theme=id;
- const m=document.querySelector('meta[name=theme-color]');if(m)m.content=id==='ultra'?'#eef2f5':'#061545'}
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=id==='ultra'?'#0c47b8':'#061545'}
 async function setTheme(id,quiet){const p=prof();if(!p)return;p.theme=id;await M.put('profiles',profiles);applyTheme(id);W.energy=1.6;if(!quiet)snd('select')}
 /* a secret only a mouse can find: click the SuperHeat logo (top right) five times quickly */
 {let hits=[];document.addEventListener('pointerdown',e=>{
@@ -1161,6 +1226,7 @@ async function openPanel(kind){
  if(kind==='controls'){if(!ctlMap)await loadControls();controlsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='cheats'){await cheatsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='to3ds'){await to3dsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
+ if(kind==='cxi'){await cxiPanel(p);p.insertAdjacentHTML('beforeend','<i data-cxhere hidden></i>');[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='rando'){randoPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='settings'){settingsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='desk'){await deskPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
@@ -1182,7 +1248,8 @@ async function openPanel(kind){
  [...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();
 }
 const closePanel=()=>{$('#panel').classList.remove('open');$('#panel').setAttribute('aria-hidden','true');hints()};
-$('#panel').addEventListener('click',e=>{cheatsAction(e);to3dsAction(e);randoAction(e);deskAction(e);settingsAction(e);controlsAction(e);playersAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
+$('#cxiFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';cxiWebFile(f)});
+$('#panel').addEventListener('click',e=>{cheatsAction(e);to3dsAction(e);cxiAction(e);randoAction(e);deskAction(e);settingsAction(e);controlsAction(e);playersAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
 $('#fBios').onclick=()=>openPanel('bios');$('#fSet').onclick=()=>openPanel('settings');$('#fPlayers').onclick=()=>openPanel('players');$('#fDesk').onclick=()=>openPanel('desk');$('#fHelp').onclick=()=>openPanel('help');
 
 /* ---- saves ---- */
@@ -1409,10 +1476,10 @@ function drawLock(){
 setInterval(drawLock,20000);
 
 /* ---- profiles ---- */
-function drawMe(){const p=prof();applyTheme(p&&p.theme);$('#meAv').textContent=p.name.trim()[0]?p.name.trim()[0].toUpperCase():'?';$('#meAv').style.cssText=av(p);$('#meName').textContent=p.name}
+function drawMe(){const p=prof();applyTheme(p&&p.theme);$('#meAv').innerHTML=avInner(p);$('#meAv').style.cssText=av(p);$('#meName').textContent=p.name}
 async function showWho(){
  const counts={};saves.forEach(v=>{const k=v.profile||1;counts[k]=(counts[k]||0)+1});
- $('#profs').innerHTML=profiles.map(p=>`<div class="prof" style="--i:${p.id-1}"><button class="pcard" data-p="${p.id}"><span class="av" style="${av(p)}">${initial(p)}</span><b>${esc(p.name)}</b>${admin.on&&p.id===1?'<span class="adm">ADMIN</span>':''}<small>${p.id===pid?'Signed in':(counts[p.id]||0)+' save'+(counts[p.id]===1?'':'s')}</small></button><button class="ren" data-ren="${p.id}">Rename</button></div>`).join('');
+ $('#profs').innerHTML=profiles.map(p=>`<div class="prof" style="--i:${p.id-1}"><button class="pcard" data-p="${p.id}"><span class="av" style="${av(p)}">${avInner(p)}</span><b>${esc(p.name)}</b>${admin.on&&p.id===1?'<span class="adm">ADMIN</span>':''}<small>${p.id===pid?'Signed in':(counts[p.id]||0)+' save'+(counts[p.id]===1?'':'s')}</small></button><button class="ren" data-ren="${p.id}">Rename</button></div>`).join('');
  $('#who').classList.remove('leaving');$('#who').hidden=false;hints();
  setTimeout(()=>focusEl($(`.pcard[data-p="${pid||1}"]`)||$('.pcard')),30);
 }
@@ -1844,28 +1911,81 @@ function waveKick(i){W.target=i*0.55;W.energy=Math.min(1.6,W.energy+0.9)}
   if(shoot){shoot.l+=dt;const k=shoot.l/1.1,x=shoot.x+k*Wd*.45,y=shoot.y+k*Ht*.25;const g=cx.createLinearGradient(x-140,y-78,x,y);g.addColorStop(0,'#ff5a1f00');g.addColorStop(1,'#ffb38f');
    cx.save();cx.strokeStyle=g;cx.lineWidth=2.4;cx.shadowColor='#ff5a1f';cx.shadowBlur=12;cx.beginPath();cx.moveTo(x-140,y-78);cx.lineTo(x,y);cx.stroke();cx.restore();if(k>1)shoot=null}
  }
- /* Ultra Chill (secret): green and blue scratches that glint, cold droplets and fizz on white metal */
+ /* Ultra Chill (secret): a green tribal ornament along the right edge of a blue can, with a glint, cold droplets and fizz */
  const drops=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:1.5+Math.random()*4.5,v:0,slide:Math.random()<.18}));
  const fizz=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*3,v:.05+Math.random()*.12,p:Math.random()*7}));
- function slash(x0,y0,len,ang,w,c1,c2,t,k){
-  cx.save();cx.translate(x0,y0);cx.rotate(ang);
-  const g=cx.createLinearGradient(0,0,len,0);g.addColorStop(0,c1+'00');g.addColorStop(.15,c1);g.addColorStop(.85,c2);g.addColorStop(1,c2+'00');
-  cx.fillStyle=g;cx.beginPath();cx.moveTo(0,0);
-  const n=9;for(let i=1;i<=n;i++){const u=i/n,jag=(i%2?1:-1)*w*.35;cx.lineTo(u*len,-w*Math.sin(u*Math.PI)*.9+jag)}
-  for(let i=n;i>=0;i--){const u=i/n,jag=(i%2?-1:1)*w*.25;cx.lineTo(u*len,w*Math.sin(u*Math.PI)*.35+jag)}
-  cx.closePath();cx.fill();
-  const sh=((t*.35+k*.27)%1.6)-.3;if(sh>0&&sh<1){const sg=cx.createLinearGradient(len*(sh-.1),0,len*(sh+.1),0);sg.addColorStop(0,'#ffffff00');sg.addColorStop(.5,'#ffffffcc');sg.addColorStop(1,'#ffffff00');cx.globalCompositeOperation='source-atop';cx.fillStyle=sg;cx.fillRect(0,-w*2,len,w*4)}
-  cx.restore();
+ // tribal accent: an ornament band down the right edge, drawn once per screen size, then animated
+ let tribal=null,tribalKey='';
+ function makeTribal(W0,H0){
+  const bw=Math.round(Math.max(170,Math.min(W0*.26,420))),bh=Math.round(H0+120);
+  const s0=Math.min(2,devicePixelRatio||1),c=document.createElement('canvas');c.width=Math.round(bw*s0);c.height=Math.round(bh*s0);const g=c.getContext('2d');g.scale(s0,s0);g.imageSmoothingQuality='high';
+  let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const DARK='#0a6b35',MID='#14b955',LITE='#6dffa8',EDGE='#04351a';
+  const spineX=y=>bw*.55+Math.sin(y/bh*Math.PI*3)*bw*.16;
+  // sawtooth band: two rails with alternating triangles, following the spine
+  const saw=(y0,y1,off,s)=>{const n=Math.max(4,Math.round((y1-y0)/s));for(let i=0;i<n;i++){const ya=y0+(y1-y0)*i/n,yb=y0+(y1-y0)*(i+1)/n,xa=spineX(ya)+off,xb=spineX(yb)+off;
+    g.beginPath();if(i%2){g.moveTo(xa-s*.45,ya);g.lineTo(xb-s*.45,yb);g.lineTo((xa+xb)/2+s*.45,(ya+yb)/2)}else{g.moveTo(xa+s*.45,ya);g.lineTo(xb+s*.45,yb);g.lineTo((xa+xb)/2-s*.45,(ya+yb)/2)}
+    g.closePath();g.fillStyle=i%2?DARK:MID;g.fill()}
+   [-s*.55,s*.55].forEach(d=>{g.beginPath();for(let y=y0;y<=y1;y+=2)g[y===y0?'moveTo':'lineTo'](spineX(y)+off+d,y);g.lineWidth=2.2;g.lineJoin='round';g.strokeStyle=EDGE;g.stroke()})};
+  // a long pointed blade
+  const blade=(x0,y0,x1,y1,wd,col)=>{const mx=(x0+x1)/2,my=(y0+y1)/2,nx=-(y1-y0),ny=x1-x0,L=Math.hypot(nx,ny)||1;
+   g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(mx+nx/L*wd,my+ny/L*wd,x1,y1);g.quadraticCurveTo(mx+nx/L*wd*.25,my+ny/L*wd*.25,x0,y0);g.closePath();
+   g.fillStyle=col;g.fill();g.lineWidth=1.4;g.strokeStyle=EDGE;g.stroke()};
+  // smooth closed path through points (midpoint quadratic smoothing)
+  const smooth=(pts,close)=>{g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length-1;i++){const[x,y]=pts[i],[x2,y2]=pts[i+1];g.quadraticCurveTo(x,y,(x+x2)/2,(y+y2)/2)}const l=pts[pts.length-1];g.lineTo(l[0],l[1]);if(close)g.closePath()};
+  // a curling wave: a broad swell that tapers as it winds into a tight curl, with flowing streaks and hooked foam
+  const wave=(cx0,cy0,R,dir,a0)=>{
+   const steps=260,turns=1.9,P=u=>{const th=a0+dir*u*turns*Math.PI*2,r=R*(1.25-1.12*Math.pow(u,.85));return[cx0+Math.cos(th)*r,cy0+Math.sin(th)*r,Math.cos(th),Math.sin(th)]};
+   const T=u=>R*.62*Math.pow(1-u,1.15)*Math.pow(Math.min(1,u/.16),.7)+1.2;
+   const side=f=>{const o=[];for(let i=0;i<=steps;i++){const u=i/steps,[x,y,nx,ny]=P(u),t=T(u)*f;o.push([x+nx*t,y+ny*t])}return o};
+   const outer=side(.5),inner=side(-.5);
+   g.beginPath();smooth(outer.concat(inner.reverse()),true);
+   const gr=g.createRadialGradient(cx0,cy0,0,cx0,cy0,R*1.6);gr.addColorStop(0,LITE);gr.addColorStop(.35,MID);gr.addColorStop(1,DARK);
+   g.fillStyle=gr;g.fill();g.lineJoin='round';g.lineWidth=2.4;g.strokeStyle=EDGE;g.stroke();
+   // streaks that flow along the wave and fade into the curl
+   g.save();g.lineCap='round';
+   [-.3,-.1,.1,.3].forEach((f,k)=>{g.beginPath();const s=side(f).slice(0,Math.round(steps*(.62-k*.08)));smooth(s,false);g.lineWidth=1.6;g.strokeStyle=k%2?'#04351acc':'#b8ffd2aa';g.stroke()});
+   g.restore();
+   // foam: little hooked curls riding the crest of the swell
+   g.save();g.lineCap='round';g.strokeStyle='#effff5';g.lineWidth=2;
+   for(let i=8;i<steps*.34;i+=16){const u=i/steps,[x,y,nx,ny]=P(u),t=T(u)*.5+3,fx=x+nx*t,fy=y+ny*t,fr=2.5+R*.07*(1-u);
+    const base=Math.atan2(ny,nx);g.beginPath();g.arc(fx+nx*fr,fy+ny*fr,fr,base+Math.PI,base+Math.PI+dir*Math.PI*1.4,dir<0);g.stroke()}
+   g.restore();
+  };
+ // stipple shading near the spine
+  for(let i=0;i<1600;i++){const y=rnd()*bh,off=(rnd()-.5)*bw*.9,x=spineX(y)+off;const a=Math.max(0,.55-Math.abs(off)/(bw*.5));if(rnd()<a){g.fillStyle=rnd()<.5?'#04351a':'#0a6b35';g.fillRect(x,y,1.6,1.6)}}
+  // the spine pattern, top to bottom
+  saw(0,bh,0,24);
+  for(let y=30,k=0;y<bh;y+=Math.max(100,bw*.5),k++){
+   const side=k%2?1:-1,x=spineX(y),R=Math.max(38,bw*.23)*(.85+rnd()*.3);
+   blade(x,y-10,x+side*bw*.48,y-R*1.4,R*.35,k%2?DARK:MID);
+   blade(x,y+20,x-side*bw*.42,y+R*1.3,R*.28,k%2?MID:DARK);
+   wave(x+side*bw*.22,y+R*.15,R,side,side>0?Math.PI*1.1:-Math.PI*.1);
+   saw(y+R*1.0,y+R*1.9,side*bw*.2,15);
+  }
+  return {c,bw,bh};
+ }
+ function drawTribal(t){
+  const key=Wd+'x'+Ht;if(tribalKey!==key){tribal=makeTribal(Wd,Ht);tribalKey=key}
+  const {c,bw,bh}=tribal,x=Wd-bw*.92,y=-60+Math.sin(t*.35)*18;
+  // fade the inner edge so the band sits as an accent along the right side
+  cx.save();cx.globalAlpha=Wd<700?.5:.9;cx.imageSmoothingQuality='high';cx.drawImage(c,x,y,bw,bh);cx.restore();
+  // a glint sweeping down through the ornament
+  const gy=((t*140)%(bh+400))-200;
+  cx.save();cx.beginPath();cx.rect(x,0,bw,Ht);cx.clip();
+  const gl=cx.createLinearGradient(0,gy-120,0,gy+120);gl.addColorStop(0,'#ffffff00');gl.addColorStop(.5,'#c8ffe0');gl.addColorStop(1,'#ffffff00');
+  cx.globalCompositeOperation='overlay';cx.globalAlpha=.55;cx.fillStyle=gl;cx.fillRect(x,gy-120,bw,240);cx.restore();
+  cx.save();cx.globalCompositeOperation='destination-out';const m=cx.createLinearGradient(x,0,x+bw*.3,0);m.addColorStop(0,'#000');m.addColorStop(1,'#0000');cx.fillStyle=m;cx.fillRect(x-2,0,bw*.3,Ht);cx.restore();
  }
  function drawUltra(dt){
-  const t=W.t,L=Math.min(Wd,Ht)*.95,bx=Wd*.6,by=Ht*.1;
-  [['#0a84ff','#13d468',0],['#13d468','#0a84ff',1],['#0a84ff','#3ad1ff',2]].forEach(([a,b,k])=>slash(bx+k*Wd*.075,by+k*Ht*.02,L,1.05+k*.03,Math.max(10,L*.035),a,b,t,k));
+  const t=W.t;
+  drawTribal(t);
   drops.forEach(d=>{if(d.slide){d.v=Math.min(.12,d.v+dt*.02);d.y+=d.v*dt;if(d.y>1.05){d.y=-.02;d.x=Math.random();d.v=0}}
    const x=d.x*Wd,y=d.y*Ht;
-   if(d.slide&&d.v>.02){const tg=cx.createLinearGradient(x,y-60,x,y);tg.addColorStop(0,'#9fb3c200');tg.addColorStop(1,'#9fb3c255');cx.fillStyle=tg;cx.fillRect(x-d.r*.5,y-60,d.r,60)}
-   const g=cx.createRadialGradient(x-d.r*.3,y-d.r*.35,d.r*.1,x,y,d.r);g.addColorStop(0,'#ffffffee');g.addColorStop(.5,'#c9d6df66');g.addColorStop(1,'#7f95a666');
+   if(d.slide&&d.v>.02){const tg=cx.createLinearGradient(x,y-60,x,y);tg.addColorStop(0,'#ffffff00');tg.addColorStop(1,'#ffffff30');cx.fillStyle=tg;cx.fillRect(x-d.r*.5,y-60,d.r,60)}
+   const g=cx.createRadialGradient(x-d.r*.3,y-d.r*.35,d.r*.1,x,y,d.r);g.addColorStop(0,'#ffffffdd');g.addColorStop(.5,'#cfe4ff55');g.addColorStop(1,'#0a3fa833');
    cx.fillStyle=g;cx.beginPath();cx.ellipse(x,y,d.r*.85,d.r,0,0,7);cx.fill()});
-  cx.strokeStyle='#0a84ff55';cx.lineWidth=1.2;
+  cx.strokeStyle='#cfe4ff66';cx.lineWidth=1.2;
   fizz.forEach(b=>{b.y-=b.v*dt*(1+W.energy);if(b.y<-.03){b.y=1.03;b.x=Math.random()}const x=b.x*Wd+Math.sin(t*3+b.p)*4,y=b.y*Ht;cx.beginPath();cx.arc(x,y,b.r,0,7);cx.stroke()});
  }
  const FX={classic:drawClassic,synth:drawSynth,ember:drawEmber,stars:drawStars,ultra:drawUltra};
@@ -2031,6 +2151,10 @@ function settingsPanel(p){
  <p class="small">${esc(prof().name)}'s theme. Each profile keeps its own.</p>
  <div class="themes">${THEMES.map(([id,n,d])=>`<button class="thm" data-theme-pick="${id}" aria-pressed="${(prof().theme||'classic')===id}"><span class="sw th-${id}"></span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
  ${prof().theme==='ultra'?'<p class="small" style="margin-top:8px">Using a secret theme. Pick one above to switch back.</p>':''}
+ <h3 class="sh">Avatar</h3>
+ <p class="small">${esc(prof().name)}'s picture. Each avatar can belong to only one profile at a time.</p>
+ <div class="avpick"><button class="avp" data-av-pick="" aria-pressed="${!prof().avatar}" aria-label="Letter"><span class="av" style="background:linear-gradient(150deg,${PCOL[prof().id-1][0]},${PCOL[prof().id-1][1]})">${initial(prof())}</span><small>Letter</small></button>${AVATARS.map(a=>{const t=avTakenBy(a.id,prof().id);
+  return `<button class="avp" data-av-pick="${a.id}" aria-pressed="${prof().avatar===a.id}" ${t?'disabled':''} aria-label="${esc(a.name)}${t?', used by '+esc(t.name):''}"><span class="av" style="background:linear-gradient(150deg,${a.bg[0]},${a.bg[1]})">${avSvg(a)}</span><small>${t?esc(t.name):esc(a.name)}</small></button>`}).join('')}</div>
  <h3 class="sh">Sound</h3>
  ${tg('music',cfg.music,'Home menu music','Neon Drive · 80s synthwave')}
  ${vol('mvol',cfg.mvol,'Music volume')}
@@ -2052,6 +2176,7 @@ function settingsPanel(p){
  ${upd.error?`<p class="small" style="color:#ffb4a2">${esc(upd.error)}</p>`:''}`:''}
  <h3 class="sh">Modded 3DS</h3>
  <p class="small">Download your DS and Game Boy games as one zip, laid out for a modded 3DS's SD card, with a step-by-step guide.</p><div class="acts"><button class="btn" data-3ds>Copy games to a 3DS</button></div>
+ <p class="small">Turn a 3DS game (.cxi) into a .3ds card image or an installable .cia.</p><div class="acts"><button class="btn" data-cxi>Convert .cxi games</button></div>
  <h3 class="sh">Backup</h3>
  ${DESK?`<p class="small">One file holding every game in your library, all four profiles, every save (save slots and in-game saves), cover art and settings. PS2, GameCube, Wii, 3DS and Xbox games stay where they are on your disk; the backup remembers their locations.</p><div class="acts"><button class="btn go" data-exp>Export everything</button><button class="btn" data-imp>Import a backup</button></div>`:'<p class="small">Export and import are in the SuperHeat desktop app.</p>'}
  ${DESK?'<h3 class="sh">SuperHeat</h3><div class="acts"><button class="btn warn" data-quit>Quit SuperHeat</button></div>':''}`;
@@ -2074,12 +2199,16 @@ async function settingsAction(e){
   reopenSettings()}
  if(v){const k=v.dataset.vol;cfg[k]=Math.max(0,Math.min(10,cfg[k]+(+v.dataset.d)));await M.put('settings',cfg);applyAudio();reopenSettings()}
  if(tr){cfg.track=+tr.dataset.trk;cfg.music=true;await M.put('settings',cfg);snd('select');A.stop(0.2);setTimeout(musicTick,250);reopenSettings()}
+ const ap=e.target.closest('[data-av-pick]');if(ap&&!ap.disabled){const id=ap.dataset.avPick||null,p=prof();
+  if(id&&avTakenBy(id,p.id)){toast('That avatar belongs to '+avTakenBy(id,p.id).name);return}
+  p.avatar=id;if(!id)delete p.avatar;await M.put('profiles',profiles);drawMe();snd('select');reopenSettings();const b=$(`#panel [data-av-pick="${id||''}"]`);b&&b.focus();return}
  const tp=e.target.closest('[data-theme-pick]');if(tp){await setTheme(tp.dataset.themePick);reopenSettings();return}
  if(e.target.closest('[data-upd-check]')){await checkUpdate(true);return}
  if(e.target.closest('[data-upd-go]')){installUpdate();return}
  if(e.target.closest('[data-upd-page]')&&upd.info){window.superheat.openExternal?window.superheat.openExternal(upd.info.page):window.open(upd.info.page,'_blank');return}
  if(e.target.closest('[data-exp]'))exportAll(e.target.closest('[data-exp]'));
  if(e.target.closest('[data-3ds]')){to3ds.pick=null;openPanel('to3ds')}
+ if(e.target.closest('[data-cxi]')){openPanel('cxi')}
  if(e.target.closest('[data-imp]'))importAll();
  if(e.target.closest('[data-quit]')){snd('off');setTimeout(()=>window.superheat.quit(),400)}
 }

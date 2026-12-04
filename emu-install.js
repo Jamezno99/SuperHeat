@@ -232,4 +232,50 @@ async function installRandomizer(opts) {
   }
 }
 
-module.exports = { SOURCES, scoreAsset, pickDownload, unpack, findProgram, installEmulator, walk, installRandomizer, jreAssetFor, download };
+/* makerom (Project_CTR, open source): builds a .cia from a .cxi */
+function makeromAssetFor(platform, arch) {
+  if (platform === 'win32') return /^makerom-v[\d.]+-win_x86_64\.zip$/i;
+  if (platform === 'darwin') return arch === 'arm64' ? /^makerom-v[\d.]+-macos_arm64\.zip$/i : /^makerom-v[\d.]+-macos_x86_64\.zip$/i;
+  if (arch === 'x64') return /^makerom-v[\d.]+-ubuntu_x86_64\.zip$/i;
+  return null;
+}
+async function installMakerom(opts) {
+  const { root, platform, arch, fetchFn, sevenZip, onProgress = () => {} } = opts;
+  const want = makeromAssetFor(platform, arch);
+  if (!want) throw new Error('makerom has no download for this computer');
+  const dir = path.join(root, 'makerom'), tmp = path.join(root, '_download_makerom');
+  await fsp.mkdir(tmp, { recursive: true });
+  try {
+    onProgress({ phase: 'finding' });
+    let a = null;
+    try { a = (await releaseAssetsAll('3DSGuy/Project_CTR', fetchFn)).find((x) => want.test(x.name)); } catch (e) { /* use the known release below */ }
+    if (!a) {
+      const suffix = platform === 'win32' ? 'win_x86_64' : platform === 'darwin' ? (arch === 'arm64' ? 'macos_arm64' : 'macos_x86_64') : 'ubuntu_x86_64';
+      const name = `makerom-v0.19.0-${suffix}.zip`;
+      a = { name, url: `https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.19.0/${name}` };
+    }
+    if (!a) throw new Error('Could not find the makerom download');
+    const zip = await download(a.url, path.join(tmp, a.name), fetchFn, (p, got) => onProgress({ phase: 'downloading', pct: p, bytes: got }));
+    onProgress({ phase: 'unpacking' });
+    await fsp.rm(dir, { recursive: true, force: true });
+    await unpack(zip, dir, platform, sevenZip);
+    const exe = (await walk(dir, 3)).find((f) => path.basename(f).toLowerCase() === (platform === 'win32' ? 'makerom.exe' : 'makerom'));
+    if (!exe) throw new Error('Downloaded makerom, but could not find it');
+    if (platform !== 'win32') await fsp.chmod(exe, 0o755).catch(() => {});
+    if (platform === 'darwin') await run('xattr', ['-dr', 'com.apple.quarantine', dir]).catch(() => {});
+    onProgress({ phase: 'done' });
+    return exe;
+  } finally {
+    await fsp.rm(tmp, { recursive: true, force: true }).catch(() => {});
+  }
+}
+// Project_CTR publishes makerom and ctrtool in one repo, so "latest" may be a ctrtool release: look through the recent ones
+async function releaseAssetsAll(repo, fetchFn) {
+  const res = await fetchFn(`https://api.github.com/repos/${repo}/releases?per_page=30`, { headers: { 'User-Agent': 'SuperHeat', Accept: 'application/vnd.github+json' } });
+  if (!res.ok) throw new Error('GitHub answered ' + res.status);
+  const out = [];
+  for (const r of await res.json()) if (!r.draft && !r.prerelease) for (const a of r.assets || []) out.push({ name: a.name, url: a.browser_download_url });
+  return out;
+}
+
+module.exports = { SOURCES, scoreAsset, pickDownload, unpack, findProgram, installEmulator, walk, installRandomizer, jreAssetFor, download, installMakerom, makeromAssetFor };

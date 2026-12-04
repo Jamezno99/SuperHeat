@@ -377,6 +377,73 @@ ipcMain.handle('rando-install', async () => {
     });
   } finally { installing.delete('upr'); }
 });
+/* ---------- .cxi -> .3ds / .cia ---------- */
+const CXI = require('./app/lib/cxi.js');
+const cxiSend = (p) => { if (win && !win.isDestroyed()) win.webContents.send('emu-progress', 'cxi', p); };
+ipcMain.handle('cxi-pick', async () => {
+  const r = await dialog.showOpenDialog(win, { properties: ['openFile', 'multiSelections'], filters: [{ name: '3DS game (.cxi)', extensions: ['cxi'] }] });
+  return r.canceled ? [] : r.filePaths;
+});
+ipcMain.handle('cxi-info', async (_e, src) => {
+  if (typeof src !== 'string' || !/\.cxi$/i.test(src)) throw new Error('Not a .cxi file');
+  const fh = await fsp.open(src, 'r');
+  try { const b = Buffer.alloc(0x600); await fh.read(b, 0, b.length, 0); return CXI.parse(new Uint8Array(b), (await fh.stat()).size); }
+  finally { await fh.close(); }
+});
+ipcMain.handle('makerom-state', async () => {
+  const dir = path.join(EMU_ROOT(), 'makerom');
+  const exe = (await emuInstall.walk(dir, 3).catch(() => [])).find((f) => /^makerom(\.exe)?$/i.test(path.basename(f)));
+  return exe || null;
+});
+ipcMain.handle('makerom-remove', async () => { await fsp.rm(path.join(EMU_ROOT(), 'makerom'), { recursive: true, force: true }); return true; });
+let cxiBusy = false;
+ipcMain.handle('cxi-convert', async (_e, src, fmt) => {
+  if (typeof src !== 'string' || !/\.cxi$/i.test(src) || !['3ds', 'cia'].includes(fmt)) throw new Error('Bad request');
+  if (cxiBusy) throw new Error('Already converting a game');
+  cxiBusy = true;
+  try {
+    const fh = await fsp.open(src, 'r');
+    let head, size;
+    try { const b = Buffer.alloc(0x600); await fh.read(b, 0, b.length, 0); size = (await fh.stat()).size; head = CXI.header(new Uint8Array(b), size); }
+    finally { await fh.close(); }
+    const base = path.basename(src).replace(/\.cxi$/i, '');
+    const r = await dialog.showSaveDialog(win, {
+      defaultPath: path.join(path.dirname(src), base + '.' + fmt),
+      filters: [{ name: fmt === 'cia' ? '3DS installable (.cia)' : '3DS card image (.3ds)', extensions: [fmt] }]
+    });
+    if (r.canceled || !r.filePath) return null;
+    const out = r.filePath;
+    if (path.resolve(out) === path.resolve(src)) throw new Error('Pick a different file name');
+    if (fmt === '3ds') {
+      cxiSend({ phase: 'writing', pct: 0 });
+      const ws = fs.createWriteStream(out);
+      const done = new Promise((res, rej) => { ws.on('finish', res); ws.on('error', rej); });
+      ws.write(Buffer.from(head.bytes));
+      let got = 0, last = 0;
+      const rs = fs.createReadStream(src, { start: 0, end: head.info.size - 1, highWaterMark: 1 << 22 });
+      rs.on('data', (c) => { got += c.length; const t = Date.now(); if (t - last > 200) { last = t; cxiSend({ phase: 'writing', pct: got / head.info.size }); } });
+      rs.on('error', (e) => ws.destroy(e));
+      rs.pipe(ws);
+      await done;
+    } else {
+      let exe = null;
+      const dir = path.join(EMU_ROOT(), 'makerom');
+      exe = (await emuInstall.walk(dir, 3).catch(() => [])).find((f) => /^makerom(\.exe)?$/i.test(path.basename(f)));
+      if (!exe) exe = await emuInstall.installMakerom({ root: EMU_ROOT(), platform: process.platform, arch: process.arch, fetchFn: net.fetch, sevenZip: sevenZipPath(), onProgress: (p) => cxiSend({ ...p, tool: true }) });
+      cxiSend({ phase: 'building' });
+      // makerom reads "file:index:id", so give it the plain file name (a Windows drive letter has a colon too)
+      const args = ['-f', 'cia', '-ignoresign', '-target', 'p', '-o', out, '-i', path.basename(src) + ':0:0'];
+      await new Promise((res, rej) => execFile(exe, args, { cwd: path.dirname(src), maxBuffer: 1 << 24, windowsHide: true }, (err, so, se) => {
+        if (err) { const msg = String(se || so || err.message).split(/\r?\n/).filter((l) => /error|fail|invalid/i.test(l)).slice(-2).join(' ').trim(); rej(new Error(msg || 'makerom could not build the .cia')); }
+        else res();
+      }));
+      if (!(await exists(out))) throw new Error('makerom finished but no .cia was written');
+    }
+    cxiSend({ phase: 'done' });
+    return { out, info: head.info };
+  } catch (e) { cxiSend({ phase: 'error' }); throw e; }
+  finally { cxiBusy = false; }
+});
 ipcMain.handle('rando-launch', async (_e, java, jar) => {
   if (typeof java !== 'string' || typeof jar !== 'string' || !/PokeRandoZX\.jar$/i.test(jar)) throw new Error('Bad request');
   if (!(await exists(jar))) throw new Error('Universal Pokémon Randomizer is not installed');

@@ -27,5 +27,10 @@ contextBridge.exposeInMainWorld('superheat', {
   installRandomizer: () => ipcRenderer.invoke('rando-install'),
   launchRandomizer: (java, jar) => ipcRenderer.invoke('rando-launch', java, jar),
   removeRandomizer: () => ipcRenderer.invoke('rando-remove'),
+  pickCxi: () => ipcRenderer.invoke('cxi-pick'),
+  cxiInfo: (src) => ipcRenderer.invoke('cxi-info', src),
+  convertCxi: (src, fmt) => ipcRenderer.invoke('cxi-convert', src, fmt),
+  makeromState: () => ipcRenderer.invoke('makerom-state'),
+  removeMakerom: () => ipcRenderer.invoke('makerom-remove'),
   onEmuProgress: (cb) => ipcRenderer.on('emu-progress', (_e, key, p) => cb(key, p))
 });
