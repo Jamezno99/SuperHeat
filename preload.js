@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('superheat', {
   findEmulator: (key) => ipcRenderer.invoke('find-emulator', key),
   launch: (exe, args) => ipcRenderer.invoke('launch', exe, args),
   kill: (id) => ipcRenderer.invoke('kill', id),
+  emuPrepare: (key, exe, game, opts) => ipcRenderer.invoke('emu-prepare', key, exe, game, opts),
   onExit: (cb) => ipcRenderer.on('desk-exit', (_e, id, code) => cb(id, code)),
   fetchArt: (system, name) => ipcRenderer.invoke('fetch-art', system, name),
   getSettings: () => ipcRenderer.invoke('get-settings'),

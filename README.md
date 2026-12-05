@@ -54,7 +54,9 @@ PS2, GameCube, Wii, 3DS, Xbox and Xbox 360 need the desktop app. Games and saves
 | Xbox | [xemu](https://xemu.app) | Needs the BIOS, MCPX boot ROM and hard-drive image from your own console, set up in xemu |
 | Xbox 360 | [Xenia Canary](https://xenia.jp) | Windows only |
 
-Open **Desktop consoles** (the monitor icon on the home screen) and click **Install all**, or **Install** for one emulator. SuperHeat downloads the official latest release for your computer, sets it up inside its own folder and links it automatically. **Update** gets a newer version and **Remove** deletes it. Already have an emulator? Use **Use my own copy** or **Browse…** instead. Then choose each console's games folder and click **Scan for games**. Set up your controller once inside each emulator. These emulators keep their own saves, shared by every SuperHeat profile.
+Open **Desktop consoles** (the monitor icon on the home screen) and click **Install all**, or **Install** for one emulator. SuperHeat downloads the official latest release for your computer, sets it up inside its own folder and links it automatically. **Update** gets a newer version and **Remove** deletes it. Already have an emulator? Use **Use my own copy** or **Browse…** instead. Then choose each console's games folder and click **Scan for games**. These emulators keep their own saves, shared by every SuperHeat profile.
+
+SuperHeat sets each emulator up so it feels built in: games open straight into full screen with no emulator windows or menus, your controller works with the same buttons as the other consoles, and holding **Select + Start** closes the game and brings you back to SuperHeat. In PS2, GameCube, Wii and 3DS games, **Select + R1** saves, **Select + L1** loads and holding **Select + R2** fast-forwards. SuperHeat also picks a sharper picture for your graphics card. It only changes settings that are still at the emulator's defaults, so anything you change in an emulator's own settings stays the way you set it. The first PS2 and Xbox game still opens each emulator's one-time setup, which asks for the console's BIOS files.
 
 ## Features
 

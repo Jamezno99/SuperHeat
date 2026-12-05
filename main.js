@@ -9,6 +9,7 @@ const os = require('os');
 const { spawn, execFile } = require('child_process');
 const emuInstall = require('./emu-install');
 const system = require('./system');
+const emuTune = require('./emu-tune');
 
 const APP_DIR = path.join(__dirname, 'app');
 const SCHEME = 'superheat';
@@ -17,6 +18,9 @@ protocol.registerSchemesAsPrivileged([
   { scheme: SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } }
 ]);
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+// Keep reading the controller while a desktop emulator covers SuperHeat (for Select + Start to close it).
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
+app.commandLine.appendSwitch('disable-background-timer-throttling');
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
@@ -55,7 +59,7 @@ function createWindow() {
     width: 1280, height: 800, minWidth: 900, minHeight: 600,
     backgroundColor: '#061545', title: 'SuperHeat', autoHideMenuBar: true,
     icon: path.join(__dirname, 'build', 'icon-256.png'),
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   });
   win.removeMenu();
   win.loadURL(`${SCHEME}://app/index.html`);
@@ -195,11 +199,23 @@ ipcMain.handle('launch', async (_e, exe, args) => {
   child.on('exit', (code) => { procs.delete(id); if (win && !win.isDestroyed()) { win.webContents.send('desk-exit', id, code); win.focus(); } });
   return id;
 });
+// Sets up an emulator so it opens straight into the game, full screen, with SuperHeat's controls.
+ipcMain.handle('emu-prepare', async (_e, key, exe, game, opts) => {
+  if (typeof key !== 'string' || typeof exe !== 'string' || typeof game !== 'string') throw new Error('Bad request');
+  try { return await emuTune.prepare(app, key, exe, game, opts || {}); }
+  catch (e) { console.error('emu-prepare', e); return null; }
+});
+// Closes the emulator the way its own close button would (so it saves), then forces it if it hangs.
 ipcMain.handle('kill', async (_e, id) => {
   const child = procs.get(id);
   if (!child) return false;
-  if (process.platform === 'win32') execFile('taskkill', ['/pid', String(child.pid), '/T', '/F'], () => {});
+  if (process.platform === 'win32') execFile('taskkill', ['/pid', String(child.pid), '/T'], () => {});
   else child.kill('SIGTERM');
+  setTimeout(() => {
+    if (!procs.has(id)) return;
+    if (process.platform === 'win32') execFile('taskkill', ['/pid', String(child.pid), '/T', '/F'], () => {});
+    else child.kill('SIGKILL');
+  }, 6000);
   return true;
 });
 

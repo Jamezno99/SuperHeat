@@ -1647,7 +1647,7 @@ async function openPanel(kind){
   <div class="acts" style="margin:12px 0"><button class="btn go" data-open-ctl>Change controls</button></div>
   <p><b>Home screen with a controller</b> (Xbox or PlayStation): D-pad or left stick moves, A / ✕ selects, B / ○ goes back, LB / RB or L1 / R1 switch console, X / □ adds games, Y / △ opens this help, Menu / Options starts the highlighted game.</p>
   <p><b>Home screen with a keyboard</b>: arrow keys move, Enter selects, Esc goes back, Q / E switch console, + adds games, ? opens help.</p>
-  <p><b>Consoles</b>: ${SYS.filter(s=>!s.desk).map(s=>esc(s.full)).join(', ')} play right inside SuperHeat. ${DESK?'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 launch their desktop emulators: set them up under Desktop consoles.':STORE?'':'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 need the <a href="'+RELEASES+'">SuperHeat desktop app</a>.'}</p>
+  <p><b>Consoles</b>: ${SYS.filter(s=>!s.desk).map(s=>esc(s.full)).join(', ')} play right inside SuperHeat. ${DESK?'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 launch their desktop emulators: set them up under Desktop consoles. They open full screen with your controller ready; hold Select + Start to close the game and come back here. Select + R1 saves and Select + L1 loads in PS2, GameCube, Wii and 3DS games, and Select + R2 (hold) fast-forwards.':STORE?'':'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 need the <a href="'+RELEASES+'">SuperHeat desktop app</a>.'}</p>
   <p><b>Profiles</b>: up to four players share the library with separate saves. Pick the profile chip at the top right (or press View / Share on a controller) to switch.</p>
   <p><b>Shortcuts while playing</b> (hold Select, the View / Share button, then press):</p>
   <ul class="keys"><li>Save progress<kbd>Select + R1</kbd></li><li>Load your last save<kbd>Select + L1</kbd></li><li>Saves screen, with pictures<kbd>Select + Y</kbd></li><li>Fast-forward (hold)<kbd>Select + R2</kbd></li><li>Rewind (hold)<kbd>Select + L2</kbd></li><li>Change screen filter<kbd>Select + X</kbd></li><li>Pause and open Home<kbd>Select + Start</kbd></li><li>Save / load on a keyboard<kbd>F5 / F9</kbd></li><li>Saves screen on a keyboard<kbd>F7</kbd></li><li>Rewind / filter on a keyboard<kbd>Backspace / F8</kbd></li></ul>
@@ -1735,9 +1735,15 @@ async function launchDesk(g){
  if(!DESK){toast(STORE?s.full+' games aren\'t supported in this app':s.full+' games need the SuperHeat desktop app');return}
  if(!exe){if(window.superheat.installEmulator){toast('Installing '+e.name+'…');if(await installEmu(s.desk))launchDesk(await G.get(g.key)||g)}else{toast('Set up '+e.name+' first');openPanel('desk')}return}
  if(deskRun){toast('Close the game that is running first');return}
- try{const id=await window.superheat.launch(exe,e.args(g.path));deskRun={id,key:g.key,t0:Date.now()};snd('start');musicTick();
+ let args=e.args(g.path),prep=null;
+ // SuperHeat sets the emulator up first: full screen, controller, Select + Start to close, picture quality.
+ if(window.superheat.emuPrepare){const pad=!!(navigator.getGamepads&&[...navigator.getGamepads()].some(Boolean));
+  prep=await window.superheat.emuPrepare(s.desk,exe,g.path,{pad}).catch(()=>null);if(prep&&prep.args)args=prep.args}
+ try{const id=await window.superheat.launch(exe,args);deskRun={id,key:g.key,t0:Date.now()};snd('start');musicTick();
   g.lastBy=Object.assign({},g.lastBy,{[pid]:Date.now()});await G.put(g).catch(()=>{});
-  toast('Starting '+title(g.name)+' in '+e.name);await refresh();
+  toast(prep&&prep.firstRun==='pcsx2'?'First PS2 game: PCSX2 asks for your PS2 BIOS once. After that, games open straight in.':
+   prep&&prep.firstRun==='xemu'?'First Xbox game: xemu asks for its Xbox files once. After that, games open straight in.':
+   'Starting '+title(g.name)+'. Hold Select + Start to close it.');await refresh();
  }catch(err){toast('Could not start '+e.name+': '+String(err.message||err).slice(0,80))}
 }
 if(DESK)window.superheat.onExit(async id=>{if(deskRun&&deskRun.id===id){const r=deskRun;deskRun=null;await addPlay(r.key,Math.round((Date.now()-r.t0)/1000));toast('Game closed');refresh()}});
@@ -2258,6 +2264,10 @@ window.addEventListener('gamepaddisconnected',()=>{const any=navigator.getGamepa
   const dirs={left:b(14)||ax<-.55,right:b(15)||ax>.55,up:b(12)||ay<-.55,down:b(13)||ay>.55};
   if(bootUp()){if(p.buttons.some((x,i)=>x.pressed&&!held[id+':'+i]))bootDone&&bootDone();p.buttons.forEach((x,i)=>held[id+':'+i]=x.pressed);continue}
   if(ctlCap){p.buttons.forEach((x,i)=>held[id+':'+i]=x.pressed);continue}
+  // A desktop emulator is running: SuperHeat ignores the controller except Select + Start (held) to close it.
+  if(deskRun){p.buttons.forEach((x,i)=>held[id+':'+i]=x.pressed);
+   if(b(8)&&b(9)){if(!deskRun.hold)deskRun.hold=now;else if(now-deskRun.hold>700&&!deskRun.closing){deskRun.closing=1;window.superheat.kill(deskRun.id)}}else deskRun.hold=0;
+   continue}
   const e={a:edge(0),b:edge(1),x:edge(2),y:edge(3),lb:edge(4),rb:edge(5),sel:edge(8),st:edge(9),home:edge(16)};
   if(!homeUp()){
    if(started&&(e.home||(b(8)&&b(9)&&(e.sel||e.st))))openHome();
