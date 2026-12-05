@@ -409,14 +409,44 @@ ipcMain.handle('rando-install', async () => {
 const CXI = require('./app/lib/cxi.js');
 const cxiSend = (p) => { if (win && !win.isDestroyed()) win.webContents.send('emu-progress', 'cxi', p); };
 ipcMain.handle('cxi-pick', async () => {
-  const r = await dialog.showOpenDialog(win, { properties: ['openFile', 'multiSelections'], filters: [{ name: '3DS game (.cxi)', extensions: ['cxi'] }] });
+  const r = await dialog.showOpenDialog(win, { properties: ['openFile', 'multiSelections'], filters: [{ name: '3DS game (.cxi, .cia, .3ds)', extensions: ['cxi', 'cia', '3ds', 'cci'] }] });
   return r.canceled ? [] : r.filePaths;
 });
-ipcMain.handle('cxi-info', async (_e, src) => {
-  if (typeof src !== 'string' || !/\.cxi$/i.test(src)) throw new Error('Not a .cxi file');
+// Works out how to turn a .cxi or a .cia into a .3ds: the card header, and which bytes of the source go where.
+async function cardPlan(src) {
   const fh = await fsp.open(src, 'r');
-  try { const b = Buffer.alloc(0x600); await fh.read(b, 0, b.length, 0); return CXI.parse(new Uint8Array(b), (await fh.stat()).size); }
-  finally { await fh.close(); }
+  const read = async (at, n) => { const b = Buffer.alloc(n); const { bytesRead } = await fh.read(b, 0, n, at); return new Uint8Array(b.subarray(0, bytesRead)); };
+  try {
+    const size = (await fh.stat()).size;
+    if (/\.cxi$/i.test(src)) {
+      const head = CXI.header(await read(0, 0x600), size);
+      return { head, copy: [{ from: 0, size: head.info.size }], kind: 'cxi' };
+    }
+    const layout = CXI.ciaLayout(await read(0, CXI.CIA_HEAD), size);
+    const meta = CXI.ciaContents(layout, await read(layout.tmdOffset, layout.tmdSize));
+    const parts = CXI.ciaCheck(meta);
+    const heads = [];
+    for (const c of parts) heads.push({ index: c.index, h: await read(c.offset, 0x600), size: c.size });
+    const head = CXI.build(heads);
+    head.info.ciaVersion = meta.versionText;
+    return { head, copy: head.parts.map((p) => ({ from: parts.find((c) => c.index === p.index).offset, size: p.size })), kind: 'cia' };
+  } finally { await fh.close(); }
+}
+const CARD_SRC = /\.(cxi|cia|3ds|cci)$/i;
+// A .3ds only turns into a .cia (with makerom), so it only needs its game's details.
+async function cardInfo(src) {
+  const fh = await fsp.open(src, 'r');
+  const read = async (at, n) => { const b = Buffer.alloc(n); const { bytesRead } = await fh.read(b, 0, n, at); return new Uint8Array(b.subarray(0, bytesRead)); };
+  try {
+    const size = (await fh.stat()).size, lay = CXI.cardLayout(await read(0, 0x200), size);
+    return { ...CXI.parse(await read(lay.gameOffset, 0x600), lay.gameSize), kind: '3ds', size };
+  } finally { await fh.close(); }
+}
+ipcMain.handle('cxi-info', async (_e, src) => {
+  if (typeof src !== 'string' || !CARD_SRC.test(src)) throw new Error('Not a .cxi, .cia or .3ds file');
+  if (/\.(3ds|cci)$/i.test(src)) return cardInfo(src);
+  const plan = await cardPlan(src);
+  return { ...plan.head.info, kind: plan.kind, size: plan.copy.reduce((s, c) => s + c.size, 0) };
 });
 ipcMain.handle('makerom-state', async () => {
   const dir = path.join(EMU_ROOT(), 'makerom');
@@ -426,15 +456,16 @@ ipcMain.handle('makerom-state', async () => {
 ipcMain.handle('makerom-remove', async () => { await fsp.rm(path.join(EMU_ROOT(), 'makerom'), { recursive: true, force: true }); return true; });
 let cxiBusy = false;
 ipcMain.handle('cxi-convert', async (_e, src, fmt) => {
-  if (typeof src !== 'string' || !/\.cxi$/i.test(src) || !['3ds', 'cia'].includes(fmt)) throw new Error('Bad request');
+  if (typeof src !== 'string' || !CARD_SRC.test(src) || !['3ds', 'cia'].includes(fmt)) throw new Error('Bad request');
+  if (/\.cia$/i.test(src) && fmt !== '3ds') throw new Error('This file is already a .cia');
+  const fromCard = /\.(3ds|cci)$/i.test(src);
+  if (fromCard && fmt !== 'cia') throw new Error('This file is already a .3ds');
   if (cxiBusy) throw new Error('Already converting a game');
   cxiBusy = true;
   try {
-    const fh = await fsp.open(src, 'r');
-    let head, size;
-    try { const b = Buffer.alloc(0x600); await fh.read(b, 0, b.length, 0); size = (await fh.stat()).size; head = CXI.header(new Uint8Array(b), size); }
-    finally { await fh.close(); }
-    const base = path.basename(src).replace(/\.cxi$/i, '');
+    const plan = fromCard ? { head: { info: await cardInfo(src) } } : await cardPlan(src), head = plan.head;
+    if (fromCard && head.info.encrypted) throw new Error('This .3ds is encrypted. In GodMode9, press A on it and choose "Decrypt file" first, or use GodMode9\'s "Build CIA from file"');
+    const base = path.basename(src).replace(CARD_SRC, '');
     const r = await dialog.showSaveDialog(win, {
       defaultPath: path.join(path.dirname(src), base + '.' + fmt),
       filters: [{ name: fmt === 'cia' ? '3DS installable (.cia)' : '3DS card image (.3ds)', extensions: [fmt] }]
@@ -447,11 +478,19 @@ ipcMain.handle('cxi-convert', async (_e, src, fmt) => {
       const ws = fs.createWriteStream(out);
       const done = new Promise((res, rej) => { ws.on('finish', res); ws.on('error', rej); });
       ws.write(Buffer.from(head.bytes));
+      // Copies each part (the game, then its manual and Download Play data for a .cia) one after another.
+      const total = plan.copy.reduce((s, c) => s + c.size, 0);
       let got = 0, last = 0;
-      const rs = fs.createReadStream(src, { start: 0, end: head.info.size - 1, highWaterMark: 1 << 22 });
-      rs.on('data', (c) => { got += c.length; const t = Date.now(); if (t - last > 200) { last = t; cxiSend({ phase: 'writing', pct: got / head.info.size }); } });
-      rs.on('error', (e) => ws.destroy(e));
-      rs.pipe(ws);
+      try {
+        for (const part of plan.copy) {
+          const rs = fs.createReadStream(src, { start: part.from, end: part.from + part.size - 1, highWaterMark: 1 << 22 });
+          for await (const c of rs) {
+            if (!ws.write(c)) await new Promise((res) => ws.once('drain', res));
+            got += c.length; const t = Date.now(); if (t - last > 200) { last = t; cxiSend({ phase: 'writing', pct: got / total }); }
+          }
+        }
+        ws.end();
+      } catch (e) { ws.destroy(e); }
       await done;
     } else {
       let exe = null;
@@ -460,7 +499,8 @@ ipcMain.handle('cxi-convert', async (_e, src, fmt) => {
       if (!exe) exe = await emuInstall.installMakerom({ root: EMU_ROOT(), platform: process.platform, arch: process.arch, fetchFn: net.fetch, sevenZip: sevenZipPath(), onProgress: (p) => cxiSend({ ...p, tool: true }) });
       cxiSend({ phase: 'building' });
       // makerom reads "file:index:id", so give it the plain file name (a Windows drive letter has a colon too)
-      const args = ['-f', 'cia', '-ignoresign', '-target', 'p', '-o', out, '-i', path.basename(src) + ':0:0'];
+      const args = fromCard ? ['-ccitocia', path.basename(src), '-ignoresign', '-o', out]
+        : ['-f', 'cia', '-ignoresign', '-target', 'p', '-o', out, '-i', path.basename(src) + ':0:0'];
       await new Promise((res, rej) => execFile(exe, args, { cwd: path.dirname(src), maxBuffer: 1 << 24, windowsHide: true }, (err, so, se) => {
         if (err) { const msg = String(se || so || err.message).split(/\r?\n/).filter((l) => /error|fail|invalid/i.test(l)).slice(-2).join(' ').trim(); rej(new Error(msg || 'makerom could not build the .cia')); }
         else res();

@@ -1170,31 +1170,32 @@ var cxiConv={extra:[],info:{},busy:null,pct:0,stage:'',makerom:undefined,last:nu
 const cxiErr=e=>String(e&&e.message||e).replace(/^Error invoking remote method[^:]*: (Error: )?/,'').slice(0,140);
 const cxiBase=f=>String(f).split(/[\\/]/).pop();
 async function cxiPanel(p){
- const lib=DESK?(await G.all()).filter(g=>g.sys==='3ds'&&g.path&&/\.cxi$/i.test(g.path)).sort((a,b)=>title(a.name).localeCompare(title(b.name))):[];
+ const lib=DESK?(await G.all()).filter(g=>g.sys==='3ds'&&g.path&&/\.(cxi|cia|3ds|cci)$/i.test(g.path)).sort((a,b)=>title(a.name).localeCompare(title(b.name))):[];
  const rows=[...lib.map(g=>({path:g.path,name:title(g.name)})),...cxiConv.extra.filter(x=>!lib.some(g=>g.path===x)).map(x=>({path:x,name:title(cxiBase(x))}))];
  if(DESK){if(cxiConv.makerom===undefined)cxiConv.makerom=await window.superheat.makeromState().catch(()=>null);
   for(const r of rows)if(!cxiConv.info[r.path])cxiConv.info[r.path]=await window.superheat.cxiInfo(r.path).catch(e=>({error:cxiErr(e)}))}
- const tag=i=>!i?'':i.error?`<span style="color:#ffb4a2">${esc(i.error)}</span>`:`${(i.size/1048576).toFixed(0)} MB · ${i.encrypted?'Encrypted':'Decrypted'}${i.productCode?' · '+esc(i.productCode):''}`;
+ const tag=i=>!i?'':i.error?`<span style="color:#ffb4a2">${esc(i.error)}</span>`:`${i.kind==='cia'?'.cia · ':i.kind==='3ds'?'.3ds · ':''}${(i.size/1048576).toFixed(0)} MB · ${i.encrypted?'Encrypted':'Decrypted'}${i.ciaVersion?' · version '+esc(i.ciaVersion):''}${i.productCode?' · '+esc(i.productCode):''}`;
  const busy=cxiConv.busy;
  p.innerHTML=`<h2>Convert 3DS games <button class="btn sm" data-close>Close</button></h2>
- <p>A <b>.cxi</b> is a 3DS game taken out of its package (GodMode9 makes these). Turn it into a <b>.3ds</b> card image, for Azahar and flashcarts, or a <b>.cia</b>, which installs onto a modded 3DS's HOME menu. Your .cxi file isn't changed.</p>
+ <p>Turn a <b>.cxi</b> (a 3DS game taken out of its package, which GodMode9 and the randomizer make) or a <b>.cia</b> (an installable 3DS game) into a <b>.3ds</b> card image, for Azahar and flashcarts. A .cxi or a <b>.3ds</b> can become a <b>.cia</b>, which installs onto a modded 3DS's HOME menu. Your original file isn't changed.</p>
  ${busy?`<div class="cxbar"><b>${esc(busy)}</b><br><span class="small">${esc(cxiConv.stage)}</span><div class="bar"><i style="width:${Math.round(cxiConv.pct*100)}%"></i></div></div>`:''}
  ${cxiConv.last?`<p class="small" style="color:#9be7b0">Saved ${esc(cxiBase(cxiConv.last))}</p>`:''}
  ${DESK?`<h3 class="sh">Games${rows.length?' ('+rows.length+')':''}</h3>
  ${rows.length?rows.map(r=>{const i=cxiConv.info[r.path]||{},bad=!!i.error;return `<div class="tgl" style="cursor:default"><span><b>${esc(r.name)}</b><small>${tag(i)}</small></span>
-  <span class="acts" style="flex:none;margin:0"><button class="btn sm" data-cxgo="3ds" data-cxp="${esc(r.path)}" ${busy||bad?'disabled':''}>.3ds</button><button class="btn sm go" data-cxgo="cia" data-cxp="${esc(r.path)}" ${busy||bad?'disabled':''}>.cia</button></span></div>`}).join('')
-  :'<p class="small">No .cxi games in your library. Choose a file below.</p>'}
- <div class="acts" style="margin-top:10px"><button class="btn" data-cxpick ${busy?'disabled':''}>Choose .cxi files…</button></div>
+  <span class="acts" style="flex:none;margin:0">${/\.(3ds|cci)$/i.test(r.path)?'':`<button class="btn sm" data-cxgo="3ds" data-cxp="${esc(r.path)}" ${busy||bad?'disabled':''}>.3ds</button>`}${/\.cia$/i.test(r.path)?'':`<button class="btn sm go" data-cxgo="cia" data-cxp="${esc(r.path)}" ${busy||bad?'disabled':''}>.cia</button>`}</span></div>`}).join('')
+  :'<p class="small">No .cxi, .cia or .3ds games in your library. Choose a file below.</p>'}
+ <div class="acts" style="margin-top:10px"><button class="btn" data-cxpick ${busy?'disabled':''}>Choose 3DS game files…</button></div>
  <h3 class="sh">makerom</h3>
  <p class="small">Making a .cia uses makerom, a free, open-source 3DS tool. SuperHeat downloads it from GitHub (about 1 MB) the first time. ${cxiConv.makerom?'It is installed.':'Not downloaded yet.'}</p>
  ${cxiConv.makerom?'<div class="acts"><button class="btn sm warn" data-cxrm>Remove makerom</button></div>':''}`
- :`<div class="acts"><button class="btn go" data-cxweb ${busy?'disabled':''}>Choose a .cxi file → .3ds</button></div>
- <p class="small">Making a .cia needs the <a href="${RELEASES}" target="_blank" rel="noopener" style="color:var(--orange)">SuperHeat desktop app</a>.</p>`}
+ :`<div class="acts"><button class="btn go" data-cxweb ${busy?'disabled':''}>Choose a .cxi or .cia file → .3ds</button></div>
+ <p class="small">Making a .cia (from a .cxi or a .3ds) needs the <a href="${RELEASES}" target="_blank" rel="noopener" style="color:var(--orange)">SuperHeat desktop app</a>.</p>`}
  <h3 class="sh">Using them</h3>
  <ol class="small" style="padding-left:18px;line-height:1.6">
  <li><b>.cia</b>: copy it to the 3DS's SD card (custom firmware needed, see 3ds.hacks.guide), open <b>FBI</b>, go to SD, pick the file and choose <b>Install CIA</b>. It appears on the HOME menu.</li>
  <li><b>.3ds</b>: plays in Azahar (SuperHeat's 3DS emulator) and on 3DS flashcarts. GodMode9 can also install it.</li>
- <li><b>Encrypted</b> games: the .3ds plays on a real 3DS, but Azahar and .cia need a decrypted file. In GodMode9, press A on the .cxi and choose <b>Decrypt file</b>, then convert that.</li></ol>`;
+ <li><b>Encrypted</b> games: in GodMode9, press A on the file and choose <b>Decrypt file</b>, then convert that. An encrypted .cxi still makes a .3ds for a real 3DS. An encrypted .cia or .3ds can't be converted here, but GodMode9's <b>Build CIA from file</b> handles encrypted .3ds files.</li>
+ <li><b>Updates and DLC</b> come as .cia files too, but they aren't whole games, so they can't become a .3ds. Install them in Azahar instead.</li></ol>`;
 }
 async function cxiRedraw(){const p=$('#panel');if(!p.classList.contains('open')||!p.querySelector('[data-cxhere]'))return;const y=p.scrollTop;p.classList.add('still');await cxiPanel(p);p.insertAdjacentHTML('beforeend','<i data-cxhere hidden></i>');p.scrollTop=y}
 if(DESK&&window.superheat.onEmuProgress)window.superheat.onEmuProgress((k,pr)=>{
@@ -1211,7 +1212,7 @@ async function cxiAction(e){
  const b=e.target.closest('[data-cxgo]');if(!b||b.disabled||cxiConv.busy)return;
  const fmt=b.dataset.cxgo,src=b.dataset.cxp,i=cxiConv.info[src]||{};
  if(fmt==='cia'&&i.encrypted){snd('error');toast('This game is encrypted. Decrypt it in GodMode9 first (see the steps at the bottom)');return}
- cxiConv.busy=`Making ${cxiBase(src).replace(/\.cxi$/i,'.'+fmt)}`;cxiConv.stage='Choose where to save it…';cxiConv.pct=0;cxiConv.last=null;await cxiRedraw();
+ cxiConv.busy=`Making ${cxiBase(src).replace(/\.(cxi|cia|3ds|cci)$/i,'.'+fmt)}`;cxiConv.stage='Choose where to save it…';cxiConv.pct=0;cxiConv.last=null;await cxiRedraw();
  try{const r=await window.superheat.convertCxi(src,fmt);
   if(r){cxiConv.last=r.out;if(fmt==='cia')cxiConv.makerom=cxiConv.makerom||true;snd('profile');toast('Saved '+cxiBase(r.out))}}
  catch(err){snd('error');toast('Could not convert: '+cxiErr(err))}
@@ -1219,9 +1220,16 @@ async function cxiAction(e){
 }
 async function cxiWebFile(f){
  if(!f||cxiConv.busy)return;
- cxiConv.busy='Making '+f.name.replace(/\.cxi$/i,'')+'.3ds';cxiConv.stage='Reading…';cxiConv.pct=.3;await cxiRedraw();
- try{const h=new Uint8Array(await f.slice(0,0x600).arrayBuffer()),r=CXI.header(h,f.size);
-  const out=new Blob([r.bytes,f.slice(0,r.info.size)],{type:'application/octet-stream'}),name=f.name.replace(/\.cxi$/i,'')+'.3ds';
+ if(/\.(3ds|cci)$/i.test(f.name)){snd('error');toast('Turning a .3ds into a .cia needs the SuperHeat desktop app');return}
+ const isCia=/\.cia$/i.test(f.name),base=f.name.replace(/\.(cxi|cia)$/i,'');
+ cxiConv.busy='Making '+base+'.3ds';cxiConv.stage='Reading…';cxiConv.pct=.3;await cxiRedraw();
+ const read=async(at,n)=>new Uint8Array(await f.slice(at,at+n).arrayBuffer());
+ try{let r,pieces;
+  if(isCia){const L=CXI.ciaLayout(await read(0,CXI.CIA_HEAD),f.size),M=CXI.ciaContents(L,await read(L.tmdOffset,L.tmdSize)),parts=CXI.ciaCheck(M),heads=[];
+   for(const c of parts)heads.push({index:c.index,h:await read(c.offset,0x600),size:c.size});
+   r=CXI.build(heads);pieces=r.parts.map(p=>{const c=parts.find(x=>x.index===p.index);return f.slice(c.offset,c.offset+p.size)})}
+  else{r=CXI.header(await read(0,0x600),f.size);pieces=[f.slice(0,r.info.size)]}
+  const out=new Blob([r.bytes,...pieces],{type:'application/octet-stream'}),name=base+'.3ds';
   const a=document.createElement('a');a.href=URL.createObjectURL(out);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},120000);
   cxiConv.last=name;snd('profile');toast('Downloading '+name+(r.info.encrypted?' · encrypted: plays on a real 3DS':''))}
  catch(err){snd('error');toast('Could not convert: '+cxiErr(err))}
@@ -2662,7 +2670,7 @@ function settingsPanel(p){
  ${upd.error?`<p class="small" style="color:#ffb4a2">${esc(upd.error)}</p>`:''}`:''}
  ${STORE?'':`<h3 class="sh">Modded 3DS</h3>
  <p class="small">Download your DS and Game Boy games as one zip, laid out for a modded 3DS's SD card, with a step-by-step guide.</p><div class="acts"><button class="btn" data-3ds>Copy games to a 3DS</button></div>
- <p class="small">Turn a 3DS game (.cxi) into a .3ds card image or an installable .cia.</p><div class="acts"><button class="btn" data-cxi>Convert .cxi games</button></div>`}
+ <p class="small">Turn a 3DS game into a .3ds card image or an installable .cia (from .cxi, .cia or .3ds files).</p><div class="acts"><button class="btn" data-cxi>Convert 3DS games</button></div>`}
  ${DESK||!STORE?'<h3 class="sh">Backup</h3>':''}
  ${DESK?`<p class="small">One file holding every game in your library, all four profiles, every save (save slots and in-game saves), cover art and settings. PS2, GameCube, Wii, 3DS and Xbox games stay where they are on your disk; the backup remembers their locations.</p><div class="acts"><button class="btn go" data-exp>Export everything</button><button class="btn" data-imp>Import a backup</button></div>`:STORE?'':'<p class="small">Export and import are in the SuperHeat desktop app.</p>'}
  ${DESK?'<h3 class="sh">SuperHeat</h3><div class="acts"><button class="btn warn" data-quit>Quit SuperHeat</button></div>':''}`;

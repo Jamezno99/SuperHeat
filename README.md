@@ -90,7 +90,7 @@ SuperHeat sets each emulator up so it feels built in: games open straight into f
 - ROM hack patcher: **Apply a patch** on a game's page takes an .ips, .ups or .bps file (or a .zip holding one) and adds the patched game as a new copy, checking that the patch matches your version of the game.
 - Collections: make your own shelves, like "Couch co-op" or "Finish these". Each profile has its own; they appear next to Favorites.
 - Year in Review: Settings → **Year in Review** shows each profile's hours played, top games, longest streak, biggest day and a month-by-month chart.
-- Convert 3DS games: Settings → **Convert .cxi games** turns a .cxi into a .3ds card image (desktop and web) or an installable .cia (desktop app, using the open-source [makerom](https://github.com/3DSGuy/Project_CTR), downloaded on first use).
+- Convert 3DS games: Settings → **Convert 3DS games** turns a .cxi or a decrypted .cia into a .3ds card image (desktop and web), keeping the game's manual and Download Play parts. A .cxi or a .3ds can also become an installable .cia (desktop app, using the open-source [makerom](https://github.com/3DSGuy/Project_CTR), downloaded on first use). Updates and DLC can't become .3ds files, since they aren't whole games.
 - Universal Pokémon Randomizer (desktop app): one-click install from **Desktop consoles**, for many more options and Pokémon games up to the 3DS. SuperHeat downloads Java for it if your computer doesn't have it.
 
 Play games you own. SuperHeat does not include any games or BIOS files.
