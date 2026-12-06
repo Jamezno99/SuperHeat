@@ -298,6 +298,8 @@ body.nav #pin :focus{outline:3px solid #fff;outline-offset:3px}
 #lockBtn.open{background:#ff5a1f33;box-shadow:inset 0 0 0 1px #ff5a1f88}
 .pcard .adm{display:inline-block;margin-top:2px;font-size:11px;font-weight:900;letter-spacing:.06em;background:var(--orange);color:#fff;border-radius:6px;padding:1px 7px}
 body.dsmode .stagep{background:radial-gradient(80% 70% at 50% 40%,#14318f,#020a24 75%)}
+body.bdrop #player{background:transparent}body.bdrop .stagep{background:radial-gradient(60% 75% at 50% 50%,#020a2400 0,#020a2440 70%,#020a2499 100%)}
+body.bdrop #player>:first-child{background:#061545e6}
 
 #game{width:100%;height:100%}
 /* panel */
@@ -2156,6 +2158,11 @@ function rename(id){
 $('#profs').addEventListener('click',e=>{const c=e.target.closest('[data-p]'),r=e.target.closest('[data-ren]');if(c)choose(+c.dataset.p);if(r)rename(+r.dataset.ren)});
 $('#meBtn').onclick=()=>showWho();
 
+/* ---- backdrop beside handheld games: the profile's theme instead of plain navy ---- */
+const BDROP_NAMES={moving:'Your theme, moving',still:'Your theme, still',plain:'Plain'};
+const bdropMode=()=>BDROP_NAMES[cfg.bdrop]?cfg.bdrop:'moving';
+window.addEventListener('resize',()=>{if(document.body.classList.contains('bdrop')&&bdropMode()==='still')setTimeout(()=>window.wavesOnce&&window.wavesOnce(),80)});
+function applyBdrop(){const on=started&&document.body.classList.contains('dsmode')&&bdropMode()!=='plain';document.body.classList.toggle('bdrop',on);if(on&&window.wavesOnce)window.wavesOnce()}
 /* ---- handheld shells ---- */
 const SHELL_KIND={nds:'ds',gb:'gb',gba:'gba',lynx:'lynx'};
 const HS_KEYS={ArrowUp:'ud',ArrowDown:'ud',ArrowLeft:'lr',ArrowRight:'lr',z:'a',x:'b',a:'x',s:'y',Enter:'start',v:'select',q:'l',e:'r'};
@@ -2356,6 +2363,7 @@ async function startGame(key,slot){
  if(useTouchPad(g.sys))buildPocket(g.sys);
  else if(SHELL_KIND[g.sys]&&SHELL_KIND[g.sys]!=='ds')buildHandheld(SHELL_KIND[g.sys]);
  if(g.sys==='nds'){buildDS();window.EJS_defaultOptions={melonds_screen_layout:'Top/Bottom',melonds_screen_gap:String(DS_GAP)}}
+ applyBdrop();
  window.EJS_defaultOptions=Object.assign(window.EJS_defaultOptions||{},{rewindEnabled:rewindOn(g.sys)?'enabled':'disabled',shader:filterOf(g.sys)});
  syncEjsSettings(key,g.sys);
  pokeOf(g).then(pk=>{$('#randBtn').hidden=!(pk&&!pk.why)});
@@ -2703,14 +2711,18 @@ function waveKick(i){W.target=i*0.55;W.energy=Math.min(1.6,W.energy+0.9)}
   fizz.forEach(b=>{b.y-=b.v*dt*(1+W.energy);if(b.y<-.03){b.y=1.03;b.x=Math.random()}const x=b.x*Wd+Math.sin(t*3+b.p)*4,y=b.y*Ht;cx.beginPath();cx.arc(x,y,b.r,0,7);cx.stroke()});
  }
  const FX={classic:drawClassic,synth:drawSynth,ember:drawEmber,stars:drawStars,ultra:drawUltra};
+ let inGameSkip=0;
  function frame(now){
+  // behind a running game the waves draw at most 30 times a second, to leave the emulator room
+  if(document.body.classList.contains('bdrop')&&$('#home').hidden&&W.last&&now-W.last<32){if(W.run&&!still.matches)requestAnimationFrame(frame);return}
   const dt=Math.min(.05,(now-(W.last||now))/1000);W.last=now;
   W.t+=dt;W.shift+=(W.target-W.shift)*Math.min(1,dt*2.2);W.energy*=Math.pow(.25,dt);
   cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,Wd,Ht);
   (FX[document.body.dataset.theme]||drawClassic)(dt);
   if(W.run&&!still.matches)requestAnimationFrame(frame);
  }
- const want=()=>(!$('#home').hidden||!$('#who').hidden)&&document.visibilityState==='visible';
+ const want=()=>(!$('#home').hidden||!$('#who').hidden||(document.body.classList.contains('bdrop')&&bdropMode()==='moving'))&&document.visibilityState==='visible';
+ window.wavesOnce=()=>requestAnimationFrame(t=>{const r=W.run;W.run=false;W.last=0;frame(t);W.run=r});
  setInterval(()=>{const w=want();if(w&&!W.run){W.run=true;W.last=0;requestAnimationFrame(frame)}else if(!w)W.run=false},250);
  still.addEventListener&&still.addEventListener('change',()=>{W.run=false});
  requestAnimationFrame(frame);
@@ -2877,6 +2889,7 @@ function settingsPanel(p){
  p.innerHTML=`<h2>Settings <button class="btn sm" data-close>Close</button></h2>
  <h3 class="sh">Playing</h3>
  ${tg('rewind',cfg.rewind!==false,'Rewind','Hold Select + L2, Backspace, or REWIND on a phone to go back a few seconds. Works for NES, SNES, Game Boy, GBA, Genesis, Atari and Lynx games, and uses some extra memory')}
+ <button class="tgl" data-bdrop style="cursor:pointer"><span><b>Around handheld games</b><small>What fills the space beside DS, Game Boy, GBA and Lynx games</small></span><span class="fv">${esc(BDROP_NAMES[bdropMode()])}</span></button>
  <p class="small" style="margin-top:12px">Screen filter for each console (Select + X or F8 changes it while you play):</p>
  ${FILTER_SYS.filter(id=>games.some(g=>g.sys===id)).map(id=>`<button class="tgl" data-filt="${id}" style="cursor:pointer"><span><b>${esc(sysOf(id).full)}</b><small>${esc((FILTERS.find(f=>f[0]===filterOf(id))||FILTERS[0])[2])}</small></span><span class="fv">${esc(filterName(id))}</span></button>`).join('')||'<p class="small">Add some games first.</p>'}
  <h3 class="sh">Your year</h3>
@@ -2931,6 +2944,7 @@ async function settingsAction(e){
  const ad=e.target.closest('[data-adm]');
  if(ad){const a=ad.dataset.adm;if(a==='lock')lockNow();if(a==='unlock')await requireAdmin();if(a==='pin')await changePin();reopenSettings();return}
  if(t&&t.dataset.tg==='admin'){if(admin.on)await disableAdmin();else await enableAdmin();reopenSettings();return}
+ if(e.target.closest('[data-bdrop]')){const o=Object.keys(BDROP_NAMES);cfg.bdrop=o[(o.indexOf(bdropMode())+1)%o.length];await M.put('settings',cfg);snd('select');applyBdrop();reopenSettings();return}
  const fl=e.target.closest('[data-filt]');if(fl){await cycleFilter(fl.dataset.filt,false);reopenSettings();return}
  if(t){const k=t.dataset.tg;
   if(k==='autostart'||k==='fullscreen'){sys2[k]=!sys2[k];try{sys2=await window.superheat.setSettings({[k]:sys2[k]})||sys2}catch(err){toast('Could not change that setting')}}

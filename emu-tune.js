@@ -137,6 +137,12 @@ async function tuneAzahar(exe, game, ctx) {
   qtClaim(file, ini, 'Renderer', 'use_disk_shader_cache', 'true');
   if (ctx.gpu !== 'weak') qtClaim(file, ini, 'Renderer', 'graphics_api', '2');
   qtClaim(file, ini, 'Audio', 'enable_audio_stretching', 'true');
+  // Keeps sound at normal speed when the game itself slows down (Pokémon X/Y battles), instead of stuttering.
+  qtClaim(file, ini, 'Audio', 'enable_realtime_audio', 'true');
+  // SuperHeat's navy behind the screens instead of black.
+  qtClaim(file, ini, 'Renderer', 'bg_red', '0.0235');
+  qtClaim(file, ini, 'Renderer', 'bg_green', '0.0824');
+  qtClaim(file, ini, 'Renderer', 'bg_blue', '0.2706');
   // Buttons follow the 3DS layout by position (Xbox B = 3DS A), like Azahar's own auto-setup.
   const P = 'profiles\\1\\';
   const pads = { button_a: AZ_BTN.a, button_b: AZ_BTN.b, button_x: AZ_BTN.x, button_y: AZ_BTN.y, button_up: AZ_BTN.up, button_down: AZ_BTN.down,
