@@ -92,6 +92,11 @@ SuperHeat sets each emulator up so it feels built in: games open straight into f
 - Year in Review: Settings → **Year in Review** shows each profile's hours played, top games, longest streak, biggest day and a month-by-month chart.
 - Convert 3DS games: Settings → **Convert 3DS games** turns a .cxi or a decrypted .cia into a .3ds card image (desktop and web), keeping the game's manual and Download Play parts. A .cxi or a .3ds can also become an installable .cia (desktop app, using the open-source [makerom](https://github.com/3DSGuy/Project_CTR), downloaded on first use). Updates and DLC can't become .3ds files, since they aren't whole games.
 - Universal Pokémon Randomizer (desktop app): one-click install from **Desktop consoles**, for many more options and Pokémon games up to the 3DS. SuperHeat downloads Java for it if your computer doesn't have it.
+- One-click 3DS randomizing (desktop app): on the page of Pokémon X, Y, Omega Ruby, Alpha Sapphire, Sun, Moon, Ultra Sun or Ultra Moon, **Randomize** runs Universal Pokémon Randomizer with your saved settings file (and the game update, if you use one), then puts the result in Azahar, on your 3DS's SD card, or both. Switch between the randomized and normal game any time.
+- 3DS SD card (desktop app): Settings → **3DS SD card** finds your 3DS's SD card, shows free space, turns Luma game patching on or off, turns randomized games and mods in `luma/titles` on or off, and copies .cia files over to install with FBI.
+- Run tracker: Settings → **Run tracker** keeps track of a Nuzlocke or other challenge run: what you caught on each route, who fainted, and your badges. A randomizer log fills in every route with the Pokémon found there.
+- Per-game controls: **Controls** on a game's page gives that game its own button layout, for that player only. Other games keep the player's usual layout.
+- Save sync: Settings → **Save sync** carries save slots and in-game saves between your devices (for example your PC and phone) through a private GitHub repository of yours, using a fine-grained token that can only touch that repository. The newest save wins. Saves kept by the desktop emulators aren't included.
 
 Play games you own. SuperHeat does not include any games or BIOS files.
 

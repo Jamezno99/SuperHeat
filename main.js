@@ -10,6 +10,7 @@ const { spawn, execFile } = require('child_process');
 const emuInstall = require('./emu-install');
 const system = require('./system');
 const emuTune = require('./emu-tune');
+const ctr = require('./ctr-tools');
 
 const APP_DIR = path.join(__dirname, 'app');
 const SCHEME = 'superheat';
@@ -522,6 +523,49 @@ ipcMain.handle('rando-launch', async (_e, java, jar) => {
   child.unref();
   return true;
 });
+/* ---------- one-click 3DS randomizing and 3DS SD cards ---------- */
+const ctrSend = (p) => { if (win && !win.isDestroyed()) win.webContents.send('emu-progress', 'ctr', p); };
+const str = (v) => typeof v === 'string' && v.length < 4096;
+ipcMain.handle('ctr-pick', async (_e, kind) => {
+  const f = { settings: [{ name: 'Randomizer settings (.rnqs)', extensions: ['rnqs'] }], update: [{ name: '3DS game update (.cia)', extensions: ['cia'] }],
+    cia: [{ name: '3DS games to install (.cia)', extensions: ['cia'] }] }[kind];
+  if (!f) throw new Error('Bad request');
+  const r = await dialog.showOpenDialog(win, { properties: kind === 'cia' ? ['openFile', 'multiSelections'] : ['openFile'], filters: f });
+  return r.canceled ? [] : r.filePaths;
+});
+ipcMain.handle('ctr-randomize', async (_e, o) => {
+  if (!o || ![o.java, o.jar, o.game, o.settings].every(str) || (o.update && !str(o.update)) || (o.azahar && !str(o.azahar)) || (o.sd && !str(o.sd))) throw new Error('Bad request');
+  if (!/PokeRandoZX\.jar$/i.test(o.jar) || !/\.(3ds|cci|cxi|cia)$/i.test(o.game) || (o.update && !/\.cia$/i.test(o.update))) throw new Error('Bad request');
+  try {
+    return await ctr.randomize3ds({ java: o.java, jar: o.jar, game: o.game, update: o.update || null, settings: o.settings,
+      workRoot: path.join(EMU_ROOT(), 'upr'), azahar: o.azahar || null, sd: o.sd || null }, ctrSend);
+  } catch (e) { ctrSend({ phase: 'error' }); throw e; }
+});
+ipcMain.handle('ctr-last', (_e, tid) => (str(tid) ? ctr.lastResult(path.join(EMU_ROOT(), 'upr'), tid) : null));
+ipcMain.handle('ctr-log', async (_e, tid) => {
+  if (!str(tid) || !/^[0-9A-F]{16}$/i.test(tid)) return '';
+  return fsp.readFile(path.join(EMU_ROOT(), 'upr', 'out', tid.toUpperCase() + '.log'), 'utf8').catch(() => '');
+});
+ipcMain.handle('ctr-mod-state', (_e, exe, tid) => (str(exe) && str(tid) ? ctr.azaharModState(exe, tid) : null));
+ipcMain.handle('ctr-mod-toggle', (_e, exe, tid, on) => { if (!str(exe) || !str(tid)) throw new Error('Bad request'); return ctr.azaharModToggle(exe, tid, !!on); });
+ipcMain.handle('sd-list', () => ctr.sdList());
+ipcMain.handle('sd-patching', (_e, root, on) => { if (!str(root)) throw new Error('Bad request'); return ctr.sdSetPatching(root, !!on); });
+ipcMain.handle('sd-title-toggle', (_e, root, tid, on) => { if (!str(root) || !str(tid)) throw new Error('Bad request'); return ctr.sdToggleTitle(root, tid, !!on); });
+ipcMain.handle('sd-title-remove', (_e, root, tid) => { if (!str(root) || !str(tid)) throw new Error('Bad request'); return ctr.sdRemoveTitle(root, tid); });
+ipcMain.handle('sd-title-send', async (_e, root, tid) => {
+  if (!str(root) || !str(tid)) throw new Error('Bad request');
+  const last = await ctr.lastResult(path.join(EMU_ROOT(), 'upr'), tid);
+  if (!last) throw new Error('Randomize this game first');
+  try { await ctr.sdInstallTitle(root, last.folder, tid, (p) => ctrSend({ phase: 'sd', pct: p })); ctrSend({ phase: 'done' }); }
+  catch (e) { ctrSend({ phase: 'error' }); throw e; }
+  return ctr.sdInfo(root);
+});
+ipcMain.handle('sd-cias', async (_e, root, files) => {
+  if (!str(root) || !Array.isArray(files) || !files.every(str)) throw new Error('Bad request');
+  try { const r = await ctr.sdCopyCias(root, files, (p, name) => ctrSend({ phase: 'cia', pct: p, name })); ctrSend({ phase: 'done' }); return r; }
+  catch (e) { ctrSend({ phase: 'error' }); throw e; }
+});
+ipcMain.handle('sd-cia-remove', (_e, root, name) => { if (!str(root)) throw new Error('Bad request'); return ctr.sdRemoveCia(root, name); });
 ipcMain.handle('rando-remove', async () => {
   await fsp.rm(path.join(EMU_ROOT(), 'upr'), { recursive: true, force: true });
   await fsp.rm(path.join(EMU_ROOT(), 'java'), { recursive: true, force: true });

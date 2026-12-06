@@ -27,6 +27,7 @@
       "emu-install.js",
       "system.js",
       "emu-tune.js",
+      "ctr-tools.js",
       "app/**/*",
       "build/icon-256.png"
     ],

@@ -131,6 +131,12 @@ async function tuneAzahar(exe, game, ctx) {
   qtClaim(file, ini, 'UI', 'confirmClose', 'false');
   qtClaim(file, ini, 'UI', 'hideInactiveMouse', 'true');
   qtClaim(file, ini, 'Renderer', 'resolution_factor', String(s.n3ds));
+  // Smooth play: compile new graphics in the background instead of freezing for them (the main cause of
+  // stutter), use Vulkan, and stretch the sound over slow moments instead of crackling.
+  qtClaim(file, ini, 'Renderer', 'async_shader_compilation', 'true');
+  qtClaim(file, ini, 'Renderer', 'use_disk_shader_cache', 'true');
+  if (ctx.gpu !== 'weak') qtClaim(file, ini, 'Renderer', 'graphics_api', '2');
+  qtClaim(file, ini, 'Audio', 'enable_audio_stretching', 'true');
   // Buttons follow the 3DS layout by position (Xbox B = 3DS A), like Azahar's own auto-setup.
   const P = 'profiles\\1\\';
   const pads = { button_a: AZ_BTN.a, button_b: AZ_BTN.b, button_x: AZ_BTN.x, button_y: AZ_BTN.y, button_up: AZ_BTN.up, button_down: AZ_BTN.down,

@@ -352,6 +352,9 @@ body.nav #panel :focus{outline:3px solid var(--orange);outline-offset:3px}
 #panel .chrow{display:flex;gap:8px;align-items:center}#panel .chrow .tgl{flex:1}
 #panel .chin{display:block;width:100%;margin:0 0 10px;font:600 16px Archivo,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid #ffffff33;background:#00000033;color:#fff;resize:vertical}
 #panel textarea.chin{font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase}#panel textarea.chin::placeholder{text-transform:none;font-family:Archivo,sans-serif}
+#panel .runrow{background:var(--glass);border-radius:12px;padding:10px 12px;margin:8px 0;border-left:4px solid transparent}#panel .runrow.caught{border-left-color:#3ddc84}#panel .runrow.dead{border-left-color:#ff5a5a;opacity:.8}#panel .runrow.missed{opacity:.6}
+#panel .runrow .rh b{display:block}#panel .runrow .rh small{display:block;opacity:.75;font-size:12px;margin-top:2px;line-height:1.4}
+#panel .runrow .rf{display:flex;gap:8px;margin-top:8px}#panel .runrow input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid #ffffff33;background:#00000033;color:#fff}
 #panel .rdone{margin-top:16px;padding:14px;border-radius:12px;background:#ff5a1f22;border:1px solid #ff5a1f66;line-height:1.5}
 a.btn{text-decoration:none;color:#fff}
 #boot{position:fixed;inset:0;z-index:80;background:#000;container-type:size;cursor:pointer;overflow:hidden}
@@ -597,7 +600,7 @@ body[data-theme=ultra] .info .desc a{color:#7cffb0}
 <div id="drop">Drop games to add them</div>
 <div id="hints" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
-<input type="file" id="file" hidden><input type="file" id="many" multiple hidden><input type="file" id="bios" hidden><input type="file" id="cover" accept="image/*" hidden><input type="file" id="cxiFile" hidden><input type="file" id="patchFile" hidden>
+<input type="file" id="file" hidden><input type="file" id="many" multiple hidden><input type="file" id="bios" hidden><input type="file" id="cover" accept="image/*" hidden><input type="file" id="cxiFile" hidden><input type="file" id="runLog" accept=".log,.txt,text/plain" hidden><input type="file" id="patchFile" hidden>
 
 <script src="lib/jszip.min.js"></script>
 <script src="lib/audio.js"></script>
@@ -714,7 +717,7 @@ function db(){if(!dbp)dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('su
  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return dbp}
 async function tx(store,mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction(store,mode);const r=fn(t.objectStore(store));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
 const G={all:()=>tx('games','readonly',s=>s.getAll()).catch(()=>[]),get:k=>tx('games','readonly',s=>s.get(k)).catch(()=>null),put:g=>tx('games','readwrite',s=>s.put(g)),del:k=>tx('games','readwrite',s=>s.delete(k)).catch(()=>{})};
-const M={get:k=>tx('meta','readonly',s=>s.get(k)).then(r=>r&&r.value).catch(()=>null),put:(k,v)=>tx('meta','readwrite',s=>s.put({key:k,value:v})).catch(()=>{})};
+const M={get:k=>tx('meta','readonly',s=>s.get(k)).then(r=>r&&r.value).catch(()=>null),put:(k,v)=>tx('meta','readwrite',s=>s.put({key:k,value:v})).catch(()=>{}),delete:k=>tx('meta','readwrite',s=>s.delete(k)).catch(()=>{})};
 const PCOL=[['#ff7a3d','#d63c05'],['#3d8bff','#1446c8'],['#2bd18f','#0b7a5c'],['#b07bff','#5a2fc9']];
 let profiles=[1,2,3,4].map(i=>({id:i,name:'Player '+i})),pid=0;
 /* ---- profile avatars: 10 original 16x16 pixel characters; each can be used by one profile at a time ---- */
@@ -906,14 +909,16 @@ function drawInfo(){
   info.innerHTML=`<h1>${esc(title(g.name))}</h1>
   <div class="meta"><span>${esc(s.full)}</span>${detailsMeta(g)}<span>Plays in ${esc(e.name)}</span>${g.cover&&g.coverAuto==='art'?'<span>Box art found online</span>':''}<span>${run?'Running now':'Last played: '+esc(when(lastOf(g)))}</span>${playOf(g)?`<span class="pt">${esc(playText(playOf(g)))}</span>`:''}<span>${sz(gsize(g))}</span></div>
   <div class="acts">${run?'<button class="btn go" data-a="deskclose">Close game</button>':`<button class="btn go" data-a="start">${ready?'Start':'Install '+esc(e.name)}</button>`}<button class="btn" data-a="fav" aria-pressed="${isFav(g)}">${isFav(g)?'★ Favorite':'☆ Favorite'}</button><button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
-  ${detailsDesc(g)}<p class="hint">${esc(e.name)} opens in its own window and keeps this game's saves itself, shared by every profile. Set up your controller in ${esc(e.name)} once.</p>`;return}
+  ${detailsDesc(g)}<p class="hint">${esc(e.name)} opens full screen with your controller ready; hold Select + Start to close the game. ${esc(e.name)} keeps this game's saves itself, shared by every profile.</p>`;
+  if(g.sys==='3ds')pokeOf(g).then(pk=>{const cur=sel>0?shown()[sel-1]:null;if(pk&&pk.ctr&&cur&&cur.key===g.key){const rm=info.querySelector('[data-a="cover"]');if(rm&&!info.querySelector('[data-a="rando"]')){const b=document.createElement('button');b.className='btn';b.dataset.a='rando';b.textContent='Randomize';rm.before(b)}}});
+  return}
  $('#cap').textContent='';
  if(!pokeCache.has(g.key))pokeOf(g).then(pk=>{const cur=sel>0?shown()[sel-1]:null;if(pk&&cur&&cur.key===g.key){const rm=info.querySelector('[data-a="cover"]');if(rm&&!info.querySelector('[data-a="rando"]')){const b=document.createElement('button');b.className='btn';b.dataset.a='rando';b.textContent='Randomize';rm.before(b)}}});
  if(!g.details)ensureDetails(g);
  info.innerHTML=`<h1>${esc(title(g.name))}</h1>
  <div class="meta"><span>${esc(s.full)}</span>${detailsMeta(g)}${g.cover&&g.coverAuto?'<span>Cover captured from the game</span>':''}<span>${now?'Playing now':'Last played: '+esc(when(lastOf(g)))}</span>${playOf(g)?`<span class="pt">${esc(playText(playOf(g)))}</span>`:''}<span>${sv.length} save${sv.length===1?'':'s'}</span><span>${sz(gsize(g))}</span></div>
  ${detailsDesc(g)}<div class="acts"><button class="btn go" data-a="start">${now?'Resume':sv.length?'Start new':'Start'}</button>${now?'<button class="btn" data-a="close">Close game</button>':''}${sv.length&&!now?'<button class="btn" data-a="continue">Continue from last save</button>':''}
- <button class="btn" data-a="fav" aria-pressed="${isFav(g)}">${isFav(g)?'★ Favorite':'☆ Favorite'}</button><button class="btn" data-a="cols">Collections${cols.some(c=>inCol(g,c))?' ('+cols.filter(c=>inCol(g,c)).length+')':''}</button>${g.blob?'<button class="btn" data-a="patch">Apply a patch</button>':''}${FILTER_SYS.includes(g.sys)?`<button class="btn" data-a="filter">Filter: ${esc(filterName(g.sys))}</button>`:''}<button class="btn" data-a="cheats">Cheats${(g.cheats||[]).some(c=>c.on)?' ('+g.cheats.filter(c=>c.on).length+' on)':''}</button>${now?'<button class="btn" data-a="grab">Use this screen as cover</button>':''}${pokeCache.get(g.key)?'<button class="btn" data-a="rando">Randomize</button>':''}<button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
+ <button class="btn" data-a="fav" aria-pressed="${isFav(g)}">${isFav(g)?'★ Favorite':'☆ Favorite'}</button><button class="btn" data-a="cols">Collections${cols.some(c=>inCol(g,c))?' ('+cols.filter(c=>inCol(g,c)).length+')':''}</button>${g.blob?'<button class="btn" data-a="patch">Apply a patch</button>':''}${FILTER_SYS.includes(g.sys)?`<button class="btn" data-a="filter">Filter: ${esc(filterName(g.sys))}</button>`:''}${g.path?'':'<button class="btn" data-a="gctl">Controls</button>'}<button class="btn" data-a="cheats">Cheats${(g.cheats||[]).some(c=>c.on)?' ('+g.cheats.filter(c=>c.on).length+' on)':''}</button>${now?'<button class="btn" data-a="grab">Use this screen as cover</button>':''}${pokeCache.get(g.key)?'<button class="btn" data-a="rando">Randomize</button>':''}<button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
  ${sv.length?`<p class="sub">Saved progress</p><div class="slots">${sv.map(v=>{let st='';if(v.shot){const u=URL.createObjectURL(v.shot);slotUrls.push(u);st=`style="background-image:url('${u}')"`}
   return `<div class="slot" style="--i:${sv.indexOf(v)}" role="button" tabindex="0" data-slot="${v.id}"><div class="sh" ${st}>${v.shot?'':'SAVE'}</div><div class="tx"><b>${v.auto?'Auto-save':'Save'}</b><small>${esc(when(v.time))}</small></div><button class="rm" data-rm="${v.id}" aria-label="Delete save">×</button></div>`}).join('')}</div>`:'<p class="hint">No saves yet. Use Save progress while playing; SuperHeat also auto-saves every two minutes.</p>'}`;
 }
@@ -954,7 +959,8 @@ $('#info').addEventListener('click',async e=>{
  if(act==='cols'&&g){colGame=g.key;openPanel('cols');return}
  if(act==='colmanage'){colGame=null;openPanel('cols');return}
  if(act==='patch'&&g){if(await requireAdmin()){patchSt={game:g.key,file:null,bytes:null,name:'',err:null,done:null,busy:false};openPanel('patch')}return}
- if(act==='rando'&&g){const pk=pokeCache.get(g.key);if(pk&&pk.why){randoWhy=g;openPanel('randowhy');return}if(await requireAdmin())openRando(g)}
+ if(act==='gctl'&&g){openGameControls(g);return}
+ if(act==='rando'&&g){const pk=pokeCache.get(g.key);if(pk&&pk.why){randoWhy=g;openPanel('randowhy');return}if(pk&&pk.ctr){if(await requireAdmin())openR3(g,pk);return}if(await requireAdmin())openRando(g)}
  if(act==='cover')$('#cover').click();
  if(act==='close')askClose();
  if(act==='grab'&&g){const b=await snap();if(b){g.cover=b;g.coverAuto=false;await G.put(g).catch(()=>{});await refresh();toast('Cover art updated')}else toast('Could not capture the screen')}
@@ -1024,6 +1030,7 @@ async function pokeOf(g){
     pk={why:is7z?'7z':'version',code,region:REGION[code.slice(3)]||'',hdr}}
   }
  }catch(e){}}
+ if(g.sys==='3ds'&&DESK&&g.path&&window.superheat.cxiInfo&&/\.(3ds|cci|cxi|cia)$/i.test(g.path)){try{const i=await window.superheat.cxiInfo(g.path);if(P3DS[i.titleId])pk={ctr:true,name:P3DS[i.titleId],titleId:i.titleId}}catch(e){}}
  pokeCache.set(g.key,pk);return pk;
 }
 let randoOpts={starters:true,wild:true,trainers:true,similar:true,noLegends:true},randoGame=null,randoDone=null;
@@ -1054,6 +1061,216 @@ function randoWhyPanel(p){const g=randoWhy,pk=(g&&pokeCache.get(g.key))||{};
  :`<p>SuperHeat's randomizer knows the English (USA) releases of Red, Blue, Yellow, Gold, Silver, Crystal, Ruby, Sapphire, Emerald, FireRed and LeafGreen. <b>${esc(title(g.name))}</b> doesn't match any of them${pk.code?` (game code <b>${esc(pk.code)}</b>${pk.region?', the '+esc(pk.region)+' version':''})`:''}.</p>
  <p class="small">${pk.region&&pk.region!=='USA'?'Other regions keep their data in different places, so they need their own support.':'It may be a ROM hack, a translation or a different revision.'} For a USA copy the button randomizes right away. On the desktop app, the Universal Pokémon Randomizer (Desktop consoles → Tools) handles many more versions.</p>`}`}
 function openRando(g){randoGame=g;randoDone=null;openPanel('rando')}
+/* ---- one-click 3DS randomizing (desktop app): Universal Pokémon Randomizer's command line, sent to Azahar and/or the SD card ---- */
+const P3DS={'0004000000055D00':'Pokémon X','0004000000055E00':'Pokémon Y','000400000011C400':'Pokémon Omega Ruby','000400000011C500':'Pokémon Alpha Sapphire','0004000000164800':'Pokémon Sun','0004000000175E00':'Pokémon Moon','00040000001B5000':'Pokémon Ultra Sun','00040000001B5100':'Pokémon Ultra Moon'};
+const gb=n=>n==null?'':(n/1073741824).toFixed(n<10737418240?1:0)+' GB';
+const sdLabel=sd=>{const r=sd.root.replace(/[\\/]+$/,'');return /^[A-Z]:$/i.test(r)?'SD card ('+r.toUpperCase()+')':'SD card ('+cxiBase(r)+')'};
+let r3={g:null,tid:'',name:'',toAz:true,sd:null,sds:[],busy:null,pct:null,done:null,err:null,mod:null};
+async function openR3(g,pk){
+ r3=Object.assign(r3,{g,tid:pk.titleId,name:pk.name,done:null,err:null,busy:r3.busy});
+ deskCfg.r3=deskCfg.r3||{upd:{}};
+ openPanel('rando3ds');
+ r3.sds=await window.superheat.sdList().catch(()=>[]);if(r3.sd&&!r3.sds.some(x=>x.root===r3.sd))r3.sd=null;
+ const exe=deskCfg.emu.azahar;r3.mod=exe?await window.superheat.ctrModState(exe,r3.tid).catch(()=>null):null;
+ r3Redraw();
+}
+function r3Panel(p){
+ const c=deskCfg.r3||{upd:{}},set=c.settings,upd=(c.upd||{})[r3.tid],exe=deskCfg.emu.azahar,busy=!!r3.busy;
+ const sdRow=sd=>`<button class="tgl" data-r3sd="${esc(sd.root)}" aria-pressed="${r3.sd===sd.root}" ${busy?'disabled':''}><span><b>3DS ${esc(sdLabel(sd))}</b><small>${sd.luma?(sd.patching===false?'Luma game patching is off: SuperHeat will turn it on':'Puts it in luma/titles'):'No Luma3DS found on this card'}${sd.free!=null?' · '+gb(sd.free)+' free':''}</small></span><i></i></button>`;
+ p.innerHTML=`<h2>Randomize ${esc(r3.name)} <button class="btn sm" data-close>Close</button></h2>
+ <p>Makes a randomized version of <b>${esc(title(r3.g.name))}</b> with Universal Pokémon Randomizer and your own settings, then puts it where you play. Your game file isn't changed.</p>
+ ${!deskCfg.rando?`<div class="cxbar"><b>Universal Pokémon Randomizer isn't installed</b><br><span class="small">Install it once under Desktop consoles → Tools.</span><div class="acts" style="margin-top:10px"><button class="btn sm go" data-r3inst>Go to Desktop consoles</button></div></div>`:''}
+ <h3 class="sh">1. Your settings</h3>
+ <p class="path ${set?'ok':''}">${set?esc(cxiBase(set)):'No settings file chosen yet'}</p>
+ <div class="acts"><button class="btn sm${set?'':' go'}" data-r3set ${busy?'disabled':''}>Choose settings file…</button>${deskCfg.rando?`<button class="btn sm" data-r3make ${busy?'disabled':''}>Make settings in the randomizer</button>`:''}</div>
+ <p class="small">In the randomizer: click <b>Open ROM</b> and pick this game, choose your options, then <b>Settings → Save Settings</b>. Pick that .rnqs file here; SuperHeat remembers it for next time.</p>
+ <h3 class="sh">2. Game update (optional)</h3>
+ <p class="path ${upd?'ok':''}">${upd?esc(cxiBase(upd)):'None: randomize the game as it is'}</p>
+ <div class="acts"><button class="btn sm" data-r3upd ${busy?'disabled':''}>Choose update .cia…</button>${upd?`<button class="btn sm" data-r3noupd ${busy?'disabled':''}>No update</button>`:''}</div>
+ <p class="small">Use the same update that's on your 3DS (1.5 for X and Y), or none if your 3DS has none. It has to be decrypted: in GodMode9, press A on it and choose <b>Decrypt file</b>. ${exe?'SuperHeat installs it in Azahar too, so both match.':''}</p>
+ <h3 class="sh">3. Where to play it</h3>
+ ${exe?`<button class="tgl" data-r3az aria-pressed="${r3.toAz}" ${busy?'disabled':''}><span><b>This PC</b><small>Adds it to Azahar, so ${esc(title(r3.g.name))} plays randomized in SuperHeat</small></span><i></i></button>`:'<p class="small">Set up Azahar under Desktop consoles to play it on this PC.</p>'}
+ ${r3.sds.map(sdRow).join('')||`<p class="small">Plug in your 3DS's SD card to put it there as well. <button class="btn sm" data-r3look ${busy?'disabled':''}>Look again</button></p>`}
+ <div class="acts" style="margin-top:16px"><button class="btn go" data-r3go ${busy||!deskCfg.rando||!set||!((exe&&r3.toAz)||r3.sd)?'disabled':''}>${busy?'Working…':'Randomize'}</button></div>
+ ${busy?`<div class="cxbar"><b>${esc(r3.busy)}</b><br><span class="small">${r3.pct==null?'This takes about a minute.':''}</span><div class="bar"><i style="width:${r3.pct==null?100:Math.round(r3.pct*100)}%${r3.pct==null?';opacity:.35':''}"></i></div></div>`:''}
+ ${r3.err?`<div class="cxbar"><b>Couldn't randomize</b><br><span class="small">${esc(r3.err)}</span></div>`:''}
+ ${r3.done?`<div class="rdone"><b>Done.</b> ${r3.done.sent.length===2?'It plays randomized on this PC, and it\'s on the SD card':r3.done.sent[0]==='azahar'?'It plays randomized on this PC':'It\'s on the SD card'}.${r3.done.starters.length?`<br>Starters: ${r3.done.starters.map(esc).join(', ')}`:''}
+  ${r3.done.warnings.length?`<ul class="small" style="margin:8px 0 0 18px;padding:0">${r3.done.warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
+  ${r3.done.sent.includes('sd')?'<p class="small" style="margin:8px 0 0">On the 3DS: make sure the same update is installed, then start a <b>new game</b>.</p>':''}
+  <div class="acts" style="margin-top:10px">${r3.done.sent.includes('azahar')?'<button class="btn sm go" data-r3play>Play it</button>':''}${r3.done.log?'<button class="btn sm" data-r3run>Start a run tracker</button>':''}</div></div>`:''}
+ ${exe&&r3.mod&&(r3.mod.on||r3.mod.off)?`<h3 class="sh">On this PC</h3><button class="tgl" data-r3mod aria-pressed="${r3.mod.on}" ${busy?'disabled':''}><span><b>Play the randomized version</b><small>${r3.mod.on?'On: the game plays randomized':'Off: the game plays as normal. Your randomized version is kept'}</small></span><i></i></button>`:''}
+ ${r3.sds.length?'<p class="small" style="margin-top:14px">More for your SD card, like turning randomized versions on and off or copying games to install, is in <b>Settings → 3DS SD card</b>.</p>':''}`;
+}
+function r3Redraw(){const p=$('#panel');if(!p.classList.contains('open')||!p.querySelector('[data-r3here]'))return;p.classList.add('still');const a=document.activeElement,sel=a&&a.attributes?[...a.attributes].map(x=>x.name).find(n=>n.startsWith('data-r3')):null;r3Panel(p);p.insertAdjacentHTML('beforeend','<i data-r3here hidden></i>');const n=sel&&p.querySelector('['+sel+']');if(n)n.focus();hints()}
+if(DESK&&window.superheat.onEmuProgress)window.superheat.onEmuProgress((k,pr)=>{if(k!=='ctr')return;
+ if(r3.busy){if(pr.phase==='randomizing'){r3.busy='Randomizing '+r3.name+'…';r3.pct=null}else if(pr.phase==='azahar'){r3.busy='Adding it to Azahar…';r3.pct=pr.pct==null?null:pr.pct}else if(pr.phase==='sd'){r3.busy='Copying to the SD card…';r3.pct=pr.pct==null?null:pr.pct}
+  const b=document.querySelector('#panel [data-r3here]')&&document.querySelector('#panel .cxbar');if(b&&b.querySelector('b')){b.querySelector('b').textContent=r3.busy;const i=b.querySelector('.bar i');if(i){i.style.width=(r3.pct==null?100:Math.round(r3.pct*100))+'%';i.style.opacity=r3.pct==null?.35:1}const sm=b.querySelector('.small');if(sm)sm.textContent=r3.pct==null?'This takes about a minute.':''}}
+ sdProgress(pr);
+});
+const logStarters=log=>[...String(log).matchAll(/^Set starter \d+ to (.+)$/gm)].map(m=>m[1].trim());
+async function r3Action(e){
+ const p=$('#panel');if(!p.querySelector('[data-r3here]'))return;const t=e.target;
+ const c=deskCfg.r3=deskCfg.r3||{upd:{}};c.upd=c.upd||{};
+ if(t.closest('[data-r3inst]')){openPanel('desk');return}
+ if(t.closest('[data-r3make]')){try{await window.superheat.launchRandomizer(deskCfg.rando.java,deskCfg.rando.jar);toast('Opening Universal Pokémon Randomizer…')}catch(err){toast(String(err.message||err).replace(/^Error invoking remote method '[^']+': (Error: )?/,''))}return}
+ if(t.closest('[data-r3set]')){const f=(await window.superheat.ctrPick('settings'))[0];if(f){c.settings=f;await saveDesk();snd('select');r3Redraw()}return}
+ if(t.closest('[data-r3upd]')){const f=(await window.superheat.ctrPick('update'))[0];if(f){c.upd[r3.tid]=f;await saveDesk();snd('select');r3Redraw()}return}
+ if(t.closest('[data-r3noupd]')){delete c.upd[r3.tid];await saveDesk();snd('select');r3Redraw();return}
+ if(t.closest('[data-r3az]')){r3.toAz=!r3.toAz;snd('select');r3Redraw();return}
+ const sdb=t.closest('[data-r3sd]');if(sdb){r3.sd=r3.sd===sdb.dataset.r3sd?null:sdb.dataset.r3sd;snd('select');r3Redraw();return}
+ if(t.closest('[data-r3look]')){r3.sds=await window.superheat.sdList().catch(()=>[]);toast(r3.sds.length?'Found your SD card':'No 3DS SD card found');r3Redraw();return}
+ if(t.closest('[data-r3mod]')){try{r3.mod=await window.superheat.ctrModToggle(deskCfg.emu.azahar,r3.tid,!r3.mod.on);snd('select');toast(r3.mod.on?'The randomized version is on':'Back to the normal game')}catch(err){toast('Could not switch: '+cxiErr(err))}r3Redraw();return}
+ if(t.closest('[data-r3play]')){closePanel();startGame(r3.g.key,null);return}
+ if(t.closest('[data-r3run]')&&r3.done){const run=await newRun({name:r3.name+' randomizer run',game:r3.g.key,log:r3.done.log});runSt.open=run.id;openPanel('runs');return}
+ if(t.closest('[data-r3go]')&&!r3.busy){
+  const exe=deskCfg.emu.azahar;
+  r3.busy='Starting the randomizer…';r3.pct=null;r3.err=null;r3.done=null;r3Redraw();
+  try{
+   if(r3.sd&&r3.sds.find(x=>x.root===r3.sd&&x.luma&&x.patching===false))await window.superheat.sdPatching(r3.sd,true).catch(()=>{});
+   const res=await window.superheat.ctrRandomize({java:deskCfg.rando.java,jar:deskCfg.rando.jar,game:r3.g.path,settings:c.settings,update:c.upd[r3.tid]||null,azahar:exe&&r3.toAz?exe:null,sd:r3.sd||null});
+   r3.done={sent:res.sent,warnings:res.warnings,starters:logStarters(res.log),log:res.log};snd('profile');
+   if(res.log)await M.put('randolog:'+r3.g.key,{tid:res.tid,when:Date.now(),log:res.log});
+   if(exe)r3.mod=await window.superheat.ctrModState(exe,r3.tid).catch(()=>r3.mod);
+   if(r3.sd)r3.sds=await window.superheat.sdList().catch(()=>r3.sds);
+  }catch(err){snd('error');r3.err=cxiErr(err)}
+  r3.busy=null;r3.pct=null;r3Redraw();return}
+}
+
+/* ---- run tracker (Nuzlocke): routes from a randomizer log, catches, faints, badges ---- */
+const RUN_METHOD=/\s+(Grass\/Cave|Doubles Grass|Shaking Spots|Surfing Spots|Surfing|Fishing Spots|Fishing|Rough Terrain|Horde\w*|Rock Smash|Old Rod|Good Rod|Super Rod|\w+ Flowers|Tall Grass|Dark Grass|Long Grass|Ambush\w*|Sky Battle|Headbutt\w*|Swarm|Morning|Day|Night|Dexnav|Trees?|Caves?|Shallow Water|Bubbling Spots|Rustling Grass|Dust Clouds|Shadows|Water|Grass|#\d+|\(\w+\))$/i;
+function parseRandoLog(log){
+ const out={starters:logStarters(log),seed:(/^Random Seed:\s*(\S+)/m.exec(log)||[])[1]||'',game:'',areas:[]};
+ const head=/^Settings String:.*$/m.exec(log);
+ const w=log.indexOf('--Wild Pokemon--');if(w<0)return out;
+ const end=log.indexOf('\n--',w+16),body=log.slice(w,end<0?undefined:end).split(/\r?\n/);
+ const by=new Map();let cur=null;
+ for(const line of body){
+  const m=/^Set #\d+\s*(?:- (.*?))?\s*\(rate=\d+\)/.exec(line);
+  if(m){let n=(m[1]||'Unknown area').trim();for(let i=0;i<4&&RUN_METHOD.test(n);i++)n=n.replace(RUN_METHOD,'').trim();cur=n||'Unknown area';if(!by.has(cur))by.set(cur,new Set());continue}
+  if(!cur||!line.trim()){if(!line.trim())cur=cur;continue}
+  const e=/^(?:\w+ SOS:\s+|\s+SOS:\s+)?(.+?) Lv/.exec(line);if(e)by.get(cur).add(e[1].trim());
+ }
+ out.areas=[...by].map(([n,set])=>({n,pool:[...set]}));
+ return out;
+}
+let runs=null,runSt={open:null,filter:'all'};
+async function loadRuns(){runs=(await M.get('runs:'+pid))||[];return runs}
+const saveRuns=()=>M.put('runs:'+pid,runs);
+async function newRun({name,game,log}){
+ if(!runs)await loadRuns();
+ const info=log?parseRandoLog(log):{starters:[],areas:[],seed:''};
+ const routes=[];
+ if(info.starters.length)routes.push({n:'Starter',pool:info.starters,mon:'',nick:'',st:''});
+ else routes.push({n:'Starter',pool:[],mon:'',nick:'',st:''});
+ for(const a of info.areas)routes.push({n:a.n,pool:a.pool,mon:'',nick:'',st:''});
+ const run={id:'r'+Date.now().toString(36),name:name||'New run',game:game||null,created:Date.now(),badges:0,seed:info.seed,routes};
+ runs.unshift(run);await saveRuns();return run;
+}
+function runCounts(r){const c={caught:0,dead:0,missed:0,todo:0};for(const x of r.routes){if(x.st==='caught')c.caught++;else if(x.st==='dead')c.dead++;else if(x.st==='missed')c.missed++;else c.todo++}return c}
+async function runsPanel(p){
+ if(!runs)await loadRuns();
+ const r=runSt.open&&runs.find(x=>x.id===runSt.open);
+ if(!r){
+  const lib=(await G.all());const logs=[];
+  for(const g of lib.filter(g=>g.sys==='3ds'||g.rando)){const l=await M.get('randolog:'+g.key);if(l)logs.push({g,l})}
+  p.innerHTML=`<h2>Run tracker <button class="btn sm" data-close>Close</button></h2>
+  <p>Keep track of a Nuzlocke or any challenge run: what you caught on each route, who fainted, and your badges. Saved for ${esc(prof().name)} only.</p>
+  ${runs.length?`<h3 class="sh">Your runs</h3>${runs.map(x=>{const c=runCounts(x),g=x.game&&lib.find(y=>y.key===x.game);return `<button class="tgl" data-run="${x.id}"><span><b>${esc(x.name)}</b><small>${g?esc(title(g.name))+' · ':''}${x.badges} badge${x.badges===1?'':'s'} · ${c.caught} alive · ${c.dead} fainted</small></span><i style="visibility:hidden"></i></button>`}).join('')}`:''}
+  <h3 class="sh">Start a run</h3>
+  ${logs.map(({g,l})=>`<button class="btn" data-runlog="${esc(g.key)}" style="margin:4px 6px 4px 0">${esc(title(g.name))}: your last randomized version</button>`).join('')}
+  <div class="acts"><button class="btn go" data-runfile>From a randomizer log…</button><button class="btn" data-runblank>Blank run</button></div>
+  <p class="small">A randomizer log fills in every route with the Pokémon you can find there. Universal Pokémon Randomizer saves it next to the game as a .log file when <b>Save log</b> is on. A blank run starts with no routes; add them as you go.</p>`;
+  return;
+ }
+ const c=runCounts(r),f=runSt.filter;
+ const shown=r.routes.map((x,i)=>[x,i]).filter(([x])=>f==='all'||(f==='todo'?!x.st:x.st==='caught'||x.st==='dead'));
+ const st=(i,k,l,cur)=>`<button class="btn sm${cur===k?' go':''}" data-rst="${i}:${k}" aria-pressed="${cur===k}">${l}</button>`;
+ p.innerHTML=`<h2>${esc(r.name)} <button class="btn sm" data-close>Close</button></h2>
+ <div class="acts"><button class="btn sm" data-runback>All runs</button></div>
+ <div class="cxbar"><b>${c.caught} alive · ${c.dead} fainted · ${c.missed} missed</b> <span class="small">· ${c.todo} route${c.todo===1?'':'s'} to go</span>
+  <div class="acts" style="margin-top:10px;align-items:center"><span class="small" style="margin-right:6px">Badges</span><button class="btn sm" data-rbadge="-1" aria-label="One badge fewer">−</button><b style="min-width:2ch;text-align:center">${r.badges}</b><button class="btn sm" data-rbadge="1" aria-label="One more badge">+</button></div></div>
+ ${c.caught?`<p class="small"><b>Team and box:</b> ${r.routes.filter(x=>x.st==='caught').map(x=>esc(x.nick?x.nick+' ('+x.mon+')':x.mon||'?')).join(', ')}</p>`:''}
+ <div class="acts">${[['all','All routes'],['todo','To do'],['caught','Caught']].map(([k,l])=>`<button class="btn sm${f===k?' go':''}" data-rfil="${k}">${l}</button>`).join('')}</div>
+ ${shown.map(([x,i])=>`<div class="runrow${x.st?' '+x.st:''}"><div class="rh"><b>${esc(x.n)}</b>${x.pool.length?`<small>${x.pool.slice(0,10).map(esc).join(' · ')}${x.pool.length>10?` · +${x.pool.length-10} more`:''}</small>`:''}</div>
+  <div class="rf"><input data-rmon="${i}" value="${esc(x.mon)}" placeholder="Pokémon" list="rpool${i}" aria-label="Pokémon met on ${esc(x.n)}"><datalist id="rpool${i}">${x.pool.map(m=>`<option value="${esc(m)}">`).join('')}</datalist>
+  <input data-rnick="${i}" value="${esc(x.nick)}" placeholder="Nickname" aria-label="Nickname"></div>
+  <div class="acts" style="margin:6px 0 0">${st(i,'caught','Caught',x.st)}${st(i,'dead','Fainted',x.st)}${st(i,'missed','Missed',x.st)}</div></div>`).join('')||'<p class="small">Nothing here.</p>'}
+ <h3 class="sh">Add a route</h3>
+ <div class="chrow"><input id="rnew" placeholder="Route or area name" style="flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid #ffffff33;background:#00000033;color:#fff"><button class="btn sm" data-radd>Add</button></div>
+ <h3 class="sh">This run</h3>
+ <div class="chrow"><input id="rname" value="${esc(r.name)}" aria-label="Run name" style="flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid #ffffff33;background:#00000033;color:#fff"><button class="btn sm" data-rrename>Rename</button></div>
+ <div class="acts"><button class="btn sm warn" data-rdel>Delete this run</button></div>
+ ${r.seed?`<p class="small">Randomizer seed ${esc(r.seed)}</p>`:''}`;
+}
+async function runsRedraw(){const p=$('#panel');if(!p.classList.contains('open')||!p.querySelector('[data-runshere]'))return;p.classList.add('still');const a=document.activeElement,keep=a&&a.attributes?[...a.attributes].map(x=>x.name+'="'+x.value+'"').find(n=>/^data-(r\w+|run\w*)=/.test(n)):null;await runsPanel(p);p.insertAdjacentHTML('beforeend','<i data-runshere hidden></i>');const n=keep&&p.querySelector('['+keep+']');if(n)n.focus();hints()}
+async function runsAction(e){
+ const p=$('#panel');if(!p.querySelector('[data-runshere]'))return;const t=e.target;
+ const op=t.closest('[data-run]');if(op){runSt.open=op.dataset.run;runSt.filter='all';snd('select');await runsRedraw();p.scrollTop=0;return}
+ if(t.closest('[data-runback]')){runSt.open=null;await runsRedraw();return}
+ const lg=t.closest('[data-runlog]');if(lg){const g=(await G.get(lg.dataset.runlog)),l=await M.get('randolog:'+lg.dataset.runlog);const run=await newRun({name:title(g.name)+' run',game:g.key,log:l.log});runSt.open=run.id;snd('profile');await runsRedraw();return}
+ if(t.closest('[data-runfile]')){$('#runLog').click();return}
+ if(t.closest('[data-runblank]')){const run=await newRun({name:'New run'});runSt.open=run.id;snd('profile');await runsRedraw();return}
+ const r=runSt.open&&runs.find(x=>x.id===runSt.open);if(!r)return;
+ const bd=t.closest('[data-rbadge]');if(bd){r.badges=Math.max(0,Math.min(16,r.badges+(+bd.dataset.rbadge)));await saveRuns();snd('select');await runsRedraw();return}
+ const fl=t.closest('[data-rfil]');if(fl){runSt.filter=fl.dataset.rfil;await runsRedraw();return}
+ const sb=t.closest('[data-rst]');if(sb){const [i,k]=sb.dataset.rst.split(':');const x=r.routes[+i];x.st=x.st===k?'':k;await saveRuns();snd(k==='dead'?'error':'select');await runsRedraw();return}
+ if(t.closest('[data-radd]')){const v=($('#rnew').value||'').trim();if(!v)return;r.routes.push({n:v,pool:[],mon:'',nick:'',st:''});await saveRuns();snd('select');await runsRedraw();return}
+ if(t.closest('[data-rrename]')){const v=($('#rname').value||'').trim();if(v){r.name=v;await saveRuns();toast('Renamed')}return}
+ if(t.closest('[data-rdel]')){if(!confirm('Delete "'+r.name+'"? This can\'t be undone.'))return;runs=runs.filter(x=>x!==r);await saveRuns();runSt.open=null;toast('Run deleted');await runsRedraw();return}
+}
+$('#panel').addEventListener('change',async e=>{
+ if(!$('#panel').querySelector('[data-runshere]'))return;
+ const r=runSt.open&&runs&&runs.find(x=>x.id===runSt.open);if(!r)return;
+ const m=e.target.closest('[data-rmon]'),n=e.target.closest('[data-rnick]');
+ if(m){const x=r.routes[+m.dataset.rmon];x.mon=m.value.trim();if(x.mon&&!x.st)x.st='caught';await saveRuns();runsRedraw()}
+ if(n){r.routes[+n.dataset.rnick].nick=n.value.trim();await saveRuns()}
+});
+
+/* ---- 3DS SD card helper (desktop app) ---- */
+let sdSt={list:[],root:null,busy:null,pct:null,err:null,loaded:false,sendable:[]};
+function sdProgress(pr){if(!sdSt.busy)return;if(pr.phase==='cia'){sdSt.busy='Copying '+(pr.name||'games')+'…'}sdSt.pct=pr.pct==null?sdSt.pct:pr.pct;
+ const b=document.querySelector('#panel [data-sdhere]')&&document.querySelector('#panel .cxbar');if(b&&b.querySelector('b')){b.querySelector('b').textContent=sdSt.busy;const i=b.querySelector('.bar i');if(i)i.style.width=Math.round((sdSt.pct||0)*100)+'%'}}
+async function sdLoad(){sdSt.list=await window.superheat.sdList().catch(()=>[]);sdSt.loaded=true;if(!sdSt.list.some(x=>x.root===sdSt.root))sdSt.root=sdSt.list[0]?sdSt.list[0].root:null}
+function sdPanel(p){
+ const sd=sdSt.list.find(x=>x.root===sdSt.root),busy=!!sdSt.busy;
+ const usedPct=sd&&sd.total?Math.round((1-sd.free/sd.total)*100):null;
+ p.innerHTML=`<h2>3DS SD card <button class="btn sm" data-close>Close</button></h2>
+ <p>Plug your 3DS's SD card into this PC to check it, put randomized games on it, and copy games over to install with FBI.</p>
+ ${!sdSt.loaded?'<p class="small">Looking for your SD card…</p>':!sdSt.list.length?`<div class="cxbar"><b>No 3DS SD card found</b><br><span class="small">Put the card in your PC (with an adapter if it's a microSD). SuperHeat looks for the Nintendo 3DS and luma folders on it.</span><div class="acts" style="margin-top:10px"><button class="btn sm go" data-sdlook>Look again</button></div></div>`:`
+ ${sdSt.list.length>1?`<div class="acts">${sdSt.list.map(x=>`<button class="btn sm${x.root===sdSt.root?' go':''}" data-sdpick="${esc(x.root)}">${esc(sdLabel(x))}</button>`).join('')}</div>`:''}
+ <h3 class="sh">${esc(sdLabel(sd))}</h3>
+ ${usedPct!=null?`<div class="cxbar" style="margin-top:0"><b>${gb(sd.free)} free</b> <span class="small">of ${gb(sd.total)}</span><div class="bar"><i style="width:${usedPct}%"></i></div></div>`:''}
+ <button class="tgl" data-sdpatch aria-pressed="${sd.patching===true}" ${!sd.luma||sd.patching===null||busy?'disabled':''}><span><b>Luma game patching</b><small>${!sd.luma?'Luma3DS isn\'t on this card, so randomized games and mods can\'t load':sd.patching===null?'Couldn\'t read Luma\'s settings. Check it in Luma\'s menu: hold Select while turning the 3DS on':sd.patching?'On: randomized games and mods in luma/titles load':'Off: randomized games won\'t load until this is on'}</small></span><i></i></button>
+ <h3 class="sh">Randomized games and mods</h3>
+ ${sd.titles.length?sd.titles.map(t=>`<div class="chrow"><button class="tgl" data-sdt="${t.id}" aria-pressed="${t.on}" ${busy?'disabled':''}><span><b>${esc(t.name||t.id)}</b><small>${t.on?'On':'Off: the game plays as normal'}${t.name?'':' · '+t.id}</small></span><i></i></button><button class="btn sm warn" data-sdtrm="${t.id}" ${busy?'disabled':''} aria-label="Remove ${esc(t.name||t.id)} from the card">Remove</button></div>`).join(''):'<p class="small">None yet. Randomize a 3DS Pokémon game from its page in SuperHeat and pick this card.</p>'}
+ ${sdSt.sendable.length?`<div class="acts">${sdSt.sendable.filter(x=>!sd.titles.some(t=>t.id===x.tid&&t.on)).map(x=>`<button class="btn sm" data-sdsend="${x.tid}" ${busy?'disabled':''}>Put your randomized ${esc(P3DS[x.tid]||x.tid)} on the card</button>`).join('')}</div>`:''}
+ <h3 class="sh">Games to install</h3>
+ <p class="small">Copies .cia files to the card's cias folder. On the 3DS, open <b>FBI → SD → cias</b> and install them.</p>
+ ${sd.cias.length?sd.cias.map(n=>`<div class="chrow"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n)}</span><button class="btn sm" data-sdcrm="${esc(n)}" ${busy?'disabled':''}>Remove</button></div>`).join(''):''}
+ <div class="acts"><button class="btn sm go" data-sdcia ${busy?'disabled':''}>Copy .cia files…</button><button class="btn sm" data-sdlook ${busy?'disabled':''}>Refresh</button></div>
+ ${!sd.gm9?'<p class="small">Tip: GodMode9 (gm9 folder) isn\'t on this card. You need it to decrypt updates for the randomizer.</p>':''}
+ <p class="small">When you're done, eject the card in Windows before taking it out.</p>`}
+ ${busy?`<div class="cxbar"><b>${esc(sdSt.busy)}</b><div class="bar"><i style="width:${Math.round((sdSt.pct||0)*100)}%"></i></div></div>`:''}
+ ${sdSt.err?`<div class="cxbar"><b>That didn't work</b><br><span class="small">${esc(sdSt.err)}</span></div>`:''}`;
+}
+function sdRedraw(){const p=$('#panel');if(!p.classList.contains('open')||!p.querySelector('[data-sdhere]'))return;p.classList.add('still');sdPanel(p);p.insertAdjacentHTML('beforeend','<i data-sdhere hidden></i>');hints()}
+async function sdRefresh(){await sdLoad();sdSt.sendable=[];for(const tid of Object.keys(P3DS)){const l=await window.superheat.ctrLast(tid).catch(()=>null);if(l)sdSt.sendable.push({tid})}sdRedraw()}
+async function sdDo(label,fn){if(sdSt.busy)return;sdSt.busy=label;sdSt.pct=0;sdSt.err=null;sdRedraw();
+ try{const info=await fn();if(info&&info.root){const i=sdSt.list.findIndex(x=>x.root===info.root);if(i>=0)sdSt.list[i]=info}snd('select')}catch(err){snd('error');sdSt.err=cxiErr(err)}
+ sdSt.busy=null;sdRedraw()}
+async function sdAction(e){
+ const p=$('#panel');if(!p.querySelector('[data-sdhere]'))return;const t=e.target,root=sdSt.root;
+ if(t.closest('[data-sdlook]')){sdSt.err=null;await sdRefresh();return}
+ const pk=t.closest('[data-sdpick]');if(pk){sdSt.root=pk.dataset.sdpick;sdRedraw();return}
+ const sd=sdSt.list.find(x=>x.root===root);if(!sd)return;
+ if(t.closest('[data-sdpatch]')){await sdDo('Changing Luma\'s settings…',()=>window.superheat.sdPatching(root,!sd.patching));return}
+ const tg=t.closest('[data-sdt]');if(tg){const ti=sd.titles.find(x=>x.id===tg.dataset.sdt);await sdDo('Switching…',()=>window.superheat.sdTitleToggle(root,tg.dataset.sdt,!ti.on));return}
+ const rm=t.closest('[data-sdtrm]');if(rm){await sdDo('Removing…',()=>window.superheat.sdTitleRemove(root,rm.dataset.sdtrm));return}
+ const se=t.closest('[data-sdsend]');if(se){await sdDo('Copying to the SD card…',()=>window.superheat.sdTitleSend(root,se.dataset.sdsend));return}
+ if(t.closest('[data-sdcia]')){const files=await window.superheat.ctrPick('cia');if(files.length)await sdDo('Copying games…',()=>window.superheat.sdCias(root,files));return}
+ const cr=t.closest('[data-sdcrm]');if(cr){await sdDo('Removing…',()=>window.superheat.sdCiaRemove(root,cr.dataset.sdcrm));return}
+}
+
 async function randoAction(e){
  const p=$('#panel');if(!randoGame||!p.querySelector('[data-rgo]'))return;
  const t=e.target.closest('[data-rtg]');
@@ -1634,7 +1851,7 @@ async function openPanel(kind){
  panelBack=false;
  const p=$('#panel');p.classList.remove('still');snd('open');ctlCap=null;
  if(kind==='players'){playersPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
- if(kind==='controls'){if(!ctlMap)await loadControls();controlsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
+ if(kind==='controls'){if(!ctlMap)await loadControls();if(!ctlScopeNext)ctlScope=null;ctlScopeNext=false;controlsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='cheats'){await cheatsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='to3ds'){await to3dsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='cxi'){await cxiPanel(p);p.insertAdjacentHTML('beforeend','<i data-cxhere hidden></i>');[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
@@ -1643,6 +1860,9 @@ async function openPanel(kind){
  if(kind==='saves'){savesPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');(p.querySelector('[data-sv-load]')||p.querySelector('[data-close]')).focus();hints();return}
  if(kind==='year'){yearPick=null;await yearPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='sys'){p.innerHTML='<h2>System <button class="btn sm" data-close>Close</button></h2><p class="small">Loading…</p>';[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');sysSt.err=null;sysSt.wifi=sysSt.bt=null;sysSt.roots=null;sysSt.flist=null;if(sysSt.info&&sysSt.info.os)sysSt.view='home';await sysLoad();sysPanel(p);p.insertAdjacentHTML('beforeend','<i data-syshere hidden></i>');[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));(p.querySelector('[data-sys-view],[data-fs-root]')||p.querySelector('[data-close]')).focus();hints();return}
+ if(kind==='runs'){await runsPanel(p);p.insertAdjacentHTML('beforeend','<i data-runshere hidden></i>');[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
+ if(kind==='rando3ds'){r3Panel(p);p.insertAdjacentHTML('beforeend','<i data-r3here hidden></i>');[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
+ if(kind==='sd'){sdSt.err=null;sdSt.sendable=sdSt.sendable||[];sdPanel(p);p.insertAdjacentHTML('beforeend','<i data-sdhere hidden></i>');[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();sdRefresh();return}
  if(kind==='randowhy'){randoWhyPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='rando'){randoPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='settings'){settingsPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
@@ -1669,7 +1889,11 @@ const closePanel=()=>{$('#panel').classList.remove('open');$('#panel').setAttrib
 $('#panel').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='wfPass'||e.target.id==='fsName')){e.preventDefault();const g=$('#panel [data-osk-submit]');g&&g.click();return}if(e.key==='Enter'&&e.target.id==='colNew'){e.preventDefault();$('#panel [data-col-new]').click()}if(e.key==='Enter'&&e.target.id==='colRen'){e.preventDefault();$('#panel [data-col-save]').click()}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-sv-load]')){e.preventDefault();e.target.click()}});
 $('#patchFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';patchFile(f)});
 $('#cxiFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';cxiWebFile(f)});
-$('#panel').addEventListener('click',e=>{sysAction(e);colsAction(e);patchAction(e);savesAction(e);yearAction(e);cheatsAction(e);to3dsAction(e);cxiAction(e);randoAction(e);deskAction(e);settingsAction(e);controlsAction(e);playersAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
+$('#runLog').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const text=await f.text();const info=parseRandoLog(text);if(!info.areas.length&&!info.starters.length){snd('error');toast("That file doesn't look like a randomizer log");return}
+  const run=await newRun({name:f.name.replace(/\.(nds|gba|gbc|gb|3ds|cxi)?\.?log$/i,'').replace(/\.log$/i,'')+' run',log:text});runSt.open=run.id;snd('profile');toast(info.areas.length+' routes added');await runsRedraw()}
+ catch(err){snd('error');toast('Could not read that file')}});
+$('#panel').addEventListener('click',e=>{syncAction(e);runsAction(e);r3Action(e);sdAction(e);sysAction(e);colsAction(e);patchAction(e);savesAction(e);yearAction(e);cheatsAction(e);to3dsAction(e);cxiAction(e);randoAction(e);deskAction(e);settingsAction(e);controlsAction(e);playersAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
 $('#fBios').onclick=()=>openPanel('bios');if(DESK&&window.superheat.sysInfo){$('#fSys').hidden=false;window.superheat.sysInfo().then(i=>{sysSt.info=i;if(i&&i.os){$('#fSys').setAttribute('aria-label','System');$('#fSys .tip').textContent='System'}}).catch(()=>{})}$('#fSys').onclick=()=>openPanel('sys');if(PIOS)$('#fDesk').hidden=true;if(STORE){$('#fDesk').hidden=true;$('#fBios').hidden=true}$('#fSet').onclick=()=>openPanel('settings');$('#fPlayers').onclick=()=>openPanel('players');$('#fDesk').onclick=()=>openPanel('desk');$('#fHelp').onclick=()=>openPanel('help');
 
 /* ---- saves ---- */
@@ -1917,7 +2141,7 @@ const whoUp=()=>!$('#who').hidden;
 async function choose(id){
  snd('profile');
  if(started&&id!==pid){flush();await saveNow(true);try{sessionStorage.setItem('sh-profile',String(id))}catch(e){}M.put('lastProfile',id);setTimeout(()=>location.reload(),400);return}
- pid=id;loadControls();M.put('lastProfile',id);try{sessionStorage.setItem('sh-profile',String(id))}catch(e){}
+ pid=id;runs=null;runSt.open=null;loadControls();M.put('lastProfile',id);try{sessionStorage.setItem('sh-profile',String(id))}catch(e){}
  const c=$(`.pcard[data-p="${id}"]`);c&&c.classList.add('go');$('#who').classList.add('leaving');
  drawMe();drawLock();sel=shown().length?1:0;
  setTimeout(()=>{$('#who').hidden=true;$('#who').classList.remove('leaving');draw(true);replay($('#home'),'enter');place();toast('Welcome, '+prof().name);focusEl($('#row .tile.sel'))},480);
@@ -2104,6 +2328,7 @@ function showHome(on){
 }
 $('#homeBtn').onclick=()=>{refresh().then(()=>{sel=shown().findIndex(g=>g.key===current)+1;draw(true);showHome(true)})};
 async function startGame(key,slot){
+ if(syncSt.promise&&!started){toast('Finishing save sync…');await Promise.race([syncSt.promise,new Promise(r=>setTimeout(r,15000))])}
  const gd=await G.get(key);if(gd&&gd.path){launchDesk(gd);return}
  if(started){
   if(key===current){showHome(false);if(slot)loadSlot(slot);return}
@@ -2116,6 +2341,7 @@ async function startGame(key,slot){
  $('#ptitle').textContent=title(g.name)+'  ·  '+sysOf(g.sys).full;
  $('#player').hidden=false;showHome(false);closePanel();
  await loadControls();
+ ctlActive=await M.get(gctlKey(key)).catch(()=>null)||null;if(ctlActive)ctlActive=Object.assign(ctlCopy(CTL_DEFAULT),ctlActive);
  const gname=title(g.name)+' ['+g.sys+']'+(pid>1?' P'+pid:'');
  Object.assign(window,{
   EJS_defaultControls:ctlForGame('ejs-'+key+'-'+g.sys+'-'+gname+'-settings',await seatControls()),
@@ -2511,7 +2737,13 @@ const PAD_BTN=['BUTTON_1','BUTTON_2','BUTTON_3','BUTTON_4','LEFT_TOP_SHOULDER','
 const PAD_NAME={BUTTON_1:'A / ✕',BUTTON_2:'B / ○',BUTTON_3:'X / □',BUTTON_4:'Y / △',LEFT_TOP_SHOULDER:'LB / L1',RIGHT_TOP_SHOULDER:'RB / R1',LEFT_BOTTOM_SHOULDER:'LT / L2',RIGHT_BOTTOM_SHOULDER:'RT / R2',SELECT:'View / Share',START:'Menu / Options',LEFT_STICK:'Left stick click',RIGHT_STICK:'Right stick click',DPAD_UP:'D-pad up',DPAD_DOWN:'D-pad down',DPAD_LEFT:'D-pad left',DPAD_RIGHT:'D-pad right','LEFT_STICK_X:+1':'Left stick right','LEFT_STICK_X:-1':'Left stick left','LEFT_STICK_Y:+1':'Left stick down','LEFT_STICK_Y:-1':'Left stick up','RIGHT_STICK_X:+1':'Right stick right','RIGHT_STICK_X:-1':'Right stick left','RIGHT_STICK_Y:+1':'Right stick down','RIGHT_STICK_Y:-1':'Right stick up'};
 const keyLabel=v=>!v?'None':v.length===1?v.toUpperCase():v.replace(/\b\w/g,c=>c.toUpperCase());
 const padLabel=v=>!v?'None':PAD_NAME[v]||v;
-let ctlMap=null,ctlCap=null;
+let ctlMap=null,ctlCap=null,ctlActive=null,ctlScope=null;
+// per-game layouts: a full copy of the player's layout with changes, stored per player and game
+const gctlKey=k=>'gctl:'+pid+':'+k;
+let ctlScopeNext=false;
+async function openGameControls(g){if(!ctlMap)await loadControls();const own=await M.get(gctlKey(g.key)).catch(()=>null);ctlScope={key:g.key,name:title(g.name),own:!!own,map:own?Object.assign(ctlCopy(CTL_DEFAULT),own):ctlCopy(ctlMap)};ctlScopeNext=true;openPanel('controls')}
+const ctlEdit=()=>ctlScope?ctlScope.map:ctlMap;
+async function saveCtlEdit(){if(ctlScope){await M.put(gctlKey(ctlScope.key),ctlScope.map)}else await saveControls()}
 const ctlCopy=m=>JSON.parse(JSON.stringify(m));
 async function loadControls(){const m=await M.get('controls:'+pid);ctlMap=Object.assign(ctlCopy(CTL_DEFAULT),m||{});applyShellKeys();return ctlMap}
 async function saveControls(){await M.put('controls:'+pid,ctlMap);applyShellKeys()}
@@ -2526,20 +2758,27 @@ function applyShellKeys(){
 }
 // the emulator stores controls per game: make every game use this player's layout
 function ctlForGame(storeKey,others){
- const all=Object.assign({0:ctlCopy(ctlMap||CTL_DEFAULT),1:{},2:{},3:{}},others||{});
+ const all=Object.assign({0:ctlCopy(ctlActive||ctlMap||CTL_DEFAULT),1:{},2:{},3:{}},others||{});
  try{const raw=localStorage.getItem(storeKey);if(raw){const o=JSON.parse(raw);o.controlSettings=all;localStorage.setItem(storeKey,JSON.stringify(o))}}catch(e){}
  return all;
 }
 function pullControls(){
  try{const c=window.EJS_emulator&&window.EJS_emulator.controls&&window.EJS_emulator.controls[0];
-  if(c&&ctlMap&&JSON.stringify(c)!==JSON.stringify(ctlMap)){const m=ctlCopy(c);for(const k in m){if(typeof m[k].value==='number')m[k].value=KEYMAP[m[k].value]||''}ctlMap=Object.assign(ctlCopy(CTL_DEFAULT),m);saveControls()}}catch(e){}
+  const base=ctlActive||ctlMap;
+  if(c&&base&&JSON.stringify(c)!==JSON.stringify(base)){const m=ctlCopy(c);for(const k in m){if(typeof m[k].value==='number')m[k].value=KEYMAP[m[k].value]||''}
+   if(ctlActive&&current){ctlActive=Object.assign(ctlCopy(CTL_DEFAULT),m);M.put(gctlKey(current),ctlActive)}else{ctlMap=Object.assign(ctlCopy(CTL_DEFAULT),m);saveControls()}}}catch(e){}
 }
 setInterval(()=>{if(started)pullControls()},20000);
 function controlsPanel(p){
- const rows=CTL_ROWS.map(([i,l])=>{const m=ctlMap[i]||{},capK=ctlCap&&ctlCap.i===i&&ctlCap.kind==='key',capP=ctlCap&&ctlCap.i===i&&ctlCap.kind==='pad';
+ const E=ctlEdit();
+ const rows=CTL_ROWS.map(([i,l])=>{const m=E[i]||{},capK=ctlCap&&ctlCap.i===i&&ctlCap.kind==='key',capP=ctlCap&&ctlCap.i===i&&ctlCap.kind==='pad';
   return `<div class="cr"><span>${esc(l)}</span><button class="cb${capK?' cap':''}" data-ck="${i}">${capK?'Press a key…':esc(keyLabel(m.value))}</button><button class="cb${capP?' cap':''}" data-cp="${i}">${capP?'Press a button…':esc(padLabel(m.value2))}</button></div>`}).join('');
- p.innerHTML=`<h2>Controls <button class="btn sm" data-close>Close</button></h2>
- <p>${esc(prof().name)}'s layout. It applies to every game ${esc(prof().name)} plays and is saved for this player only. Pick a box, then press the key or controller button you want.</p>
+ const head=ctlScope?`<h2>Controls: ${esc(ctlScope.name)} <button class="btn sm" data-close>Close</button></h2>
+ <p>${ctlScope.own?`A layout just for this game, for ${esc(prof().name)}. Other games keep ${esc(prof().name)}'s usual layout.`:`This game uses ${esc(prof().name)}'s usual layout. Change any button below to give this game its own layout.`} Pick a box, then press the key or controller button you want.</p>
+ ${ctlScope.own?'<div class="acts"><button class="btn sm" data-cgame-off>Use the usual layout again</button></div>':''}`
+ :`<h2>Controls <button class="btn sm" data-close>Close</button></h2>
+ <p>${esc(prof().name)}'s layout. It applies to every game ${esc(prof().name)} plays and is saved for this player only. Pick a box, then press the key or controller button you want. To change buttons for just one game, use <b>Controls</b> on that game's page.</p>`;
+ p.innerHTML=head+`
  <div class="cr ch"><span>Button</span><span>Keyboard</span><span>Controller</span></div>${rows}
  <div class="acts" style="margin-top:14px"><button class="btn sm" data-creset>Reset to default</button></div>
  <p class="small">On the home screen the arrow keys, Enter and Esc, and the D-pad and A/B buttons always move around the menus.</p>`;
@@ -2551,7 +2790,7 @@ function startCapture(kind,i){
 }
 function finishCapture(val){
  const {kind,i}=ctlCap,field=kind==='key'?'value':'value2';ctlCap=null;
- if(val!==undefined){for(const k in ctlMap)if(+k!==i&&ctlMap[k][field]===val)ctlMap[k][field]='';ctlMap[i][field]=val;saveControls();snd('select')}
+ if(val!==undefined){const E=ctlEdit();for(const k in E)if(+k!==i&&E[k][field]===val)E[k][field]='';E[i][field]=val;if(ctlScope)ctlScope.own=true;saveCtlEdit();snd('select')}
  redrawControls();
 }
 function redrawControls(){const p=$('#panel');if(!p.classList.contains('open')||!p.querySelector('[data-ck]'))return;const a=document.activeElement,key=a&&a.dataset?(a.dataset.ck?`[data-ck="${a.dataset.ck}"]`:a.dataset.cp?`[data-cp="${a.dataset.cp}"]`:''):'';p.classList.add('still');controlsPanel(p);const n=key&&p.querySelector(key);if(n)n.focus({focusVisible:true})}
@@ -2575,7 +2814,8 @@ async function controlsAction(e){
  const k=e.target.closest('[data-ck]'),c=e.target.closest('[data-cp]');
  if(k){startCapture('key',+k.dataset.ck);return}
  if(c){if(!(navigator.getGamepads&&[...navigator.getGamepads()].some(Boolean))){toast('Connect a controller and press any button first');return}startCapture('pad',+c.dataset.cp);return}
- if(e.target.closest('[data-creset]')){ctlMap=ctlCopy(CTL_DEFAULT);await saveControls();toast('Controls reset to default');redrawControls()}
+ if(e.target.closest('[data-cgame-off]')&&ctlScope){await M.delete(gctlKey(ctlScope.key));ctlScope.map=ctlCopy(ctlMap);ctlScope.own=false;toast(ctlScope.name+' uses the usual layout again');redrawControls();return}
+ if(e.target.closest('[data-creset]')){if(ctlScope){ctlScope.map=ctlCopy(CTL_DEFAULT);ctlScope.own=true;await saveCtlEdit()}else{ctlMap=ctlCopy(CTL_DEFAULT);await saveControls()}toast('Controls reset to default');redrawControls()}
 }
 
 /* ---- local multiplayer: up to four controllers, one per player ---- */
@@ -2668,9 +2908,13 @@ function settingsPanel(p){
  ${upd.info&&upd.info.newer?`<div class="upd" data-upd><b>SuperHeat ${esc(upd.info.latest)} is available</b>${upd.busy?`<br>${esc(upd.busy)}<div class="bar"><i style="width:${Math.round((upd.pct||0)*100)}%"></i></div>`:`<br><span class="small">${upd.info.asset?updWhat(upd.info):'Download it from the Releases page.'}</span><div class="acts" style="margin-top:10px">${upd.info.asset?'<button class="btn go" data-upd-go>Update now</button>':''}<button class="btn sm" data-upd-page>What's new</button></div>`}</div>`
   :`<div class="acts"><button class="btn" data-upd-check ${upd.checking?'disabled':''}>${upd.checking?'Checking…':'Check for updates'}</button></div>`}
  ${upd.error?`<p class="small" style="color:#ffb4a2">${esc(upd.error)}</p>`:''}`:''}
+ ${STORE?'':`<h3 class="sh">Save sync</h3><div data-synchere>${syncHtml()}</div>`}
+ <h3 class="sh">Challenge runs</h3>
+ <p class="small">Track a Nuzlocke or any challenge run: catches per route, who fainted and your badges. A randomizer log fills in the routes for you.</p><div class="acts"><button class="btn" data-runs>Run tracker</button></div>
  ${STORE?'':`<h3 class="sh">Modded 3DS</h3>
  <p class="small">Download your DS and Game Boy games as one zip, laid out for a modded 3DS's SD card, with a step-by-step guide.</p><div class="acts"><button class="btn" data-3ds>Copy games to a 3DS</button></div>
- <p class="small">Turn a 3DS game into a .3ds card image or an installable .cia (from .cxi, .cia or .3ds files).</p><div class="acts"><button class="btn" data-cxi>Convert 3DS games</button></div>`}
+ <p class="small">Turn a 3DS game into a .3ds card image or an installable .cia (from .cxi, .cia or .3ds files).</p><div class="acts"><button class="btn" data-cxi>Convert 3DS games</button></div>
+ ${DESK&&!PIOS?`<p class="small">Check your 3DS's SD card, turn randomized games on or off, and copy games over to install.</p><div class="acts"><button class="btn" data-sdcard>3DS SD card</button></div>`:''}`}
  ${DESK||!STORE?'<h3 class="sh">Backup</h3>':''}
  ${DESK?`<p class="small">One file holding every game in your library, all four profiles, every save (save slots and in-game saves), cover art and settings. PS2, GameCube, Wii, 3DS and Xbox games stay where they are on your disk; the backup remembers their locations.</p><div class="acts"><button class="btn go" data-exp>Export everything</button><button class="btn" data-imp>Import a backup</button></div>`:STORE?'':'<p class="small">Export and import are in the SuperHeat desktop app.</p>'}
  ${DESK?'<h3 class="sh">SuperHeat</h3><div class="acts"><button class="btn warn" data-quit>Quit SuperHeat</button></div>':''}`;
@@ -2706,6 +2950,8 @@ async function settingsAction(e){
  if(e.target.closest('[data-year]')){openPanel('year')}
  if(e.target.closest('[data-colmanage]')){colGame=null;openPanel('cols')}
  if(e.target.closest('[data-cxi]')){openPanel('cxi')}
+ if(e.target.closest('[data-runs]')){runSt.open=null;openPanel('runs')}
+ if(e.target.closest('[data-sdcard]')){openPanel('sd')}
  if(e.target.closest('[data-imp]'))importAll();
  if(e.target.closest('[data-quit]')){snd('off');setTimeout(()=>window.superheat.quit(),400)}
 }
@@ -2722,6 +2968,126 @@ function installUI(){
 }
 document.addEventListener('click',async e=>{if(e.target.closest('[data-install]')&&installEvt){installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;if($('#panel').classList.contains('open'))reopenSettings()}});
 if(!DESK&&!STORE&&'serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+
+/* ---- save sync: carries save slots and in-game saves between devices through the person's own private GitHub repository ---- */
+let syncCfg=null,syncSt={busy:null,err:null,last:null,promise:null,report:null};
+const SYNC_DIR='superheat-sync';
+async function loadSync(){syncCfg=(await M.get('sync'))||null;return syncCfg}
+const b64of=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+const u8of=b64=>{const s=atob(b64.replace(/\s/g,''));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function sha1(u8){const d=await crypto.subtle.digest('SHA-1',u8);return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function gh(path,opt={}){
+ const r=await fetch('https://api.github.com/repos/'+syncCfg.repo+(path?'/contents/'+path.split('/').map(encodeURIComponent).join('/'):''),{method:opt.method||'GET',cache:'no-store',
+  headers:Object.assign({Authorization:'Bearer '+syncCfg.token,Accept:opt.raw?'application/vnd.github.raw':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},opt.body?{'Content-Type':'application/json'}:{}),
+  body:opt.body?JSON.stringify(opt.body):undefined});
+ if(r.status===404&&opt.miss)return null;
+ if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}
+  throw new Error(r.status===401?'GitHub didn\'t accept the token. It may have expired: make a new one and connect again':r.status===403?'The token can\'t write to that repository. Give it Contents: Read and write':r.status===404?'Repository not found. Check the name, and that the token can see it':r.status===409?'conflict':('GitHub said: '+(m||r.status)))}
+ return opt.raw?new Uint8Array(await r.arrayBuffer()):r.json();
+}
+async function ghPut(path,u8,sha,msg){const r=await gh(path,{method:'PUT',body:Object.assign({message:msg||'SuperHeat save sync',content:b64of(u8)},sha?{sha}:{})});return r.content.sha}
+// Everything on this device that can be synced, keyed by a stable id.
+async function syncLocal(){
+ const items={};
+ for(const v of await S.all()){if(!v.state)continue;const id='slot:'+v.game+'|'+v.profile+'|'+v.time;
+  items[id]={kind:'slot',t:v.time,size:v.state.size,meta:{game:v.game,profile:v.profile,time:v.time,auto:!!v.auto},rec:v}}
+ for(const r of await idbfsDump()){if(!r.contents||!r.contents.length)continue;const id='ingame:'+r.key;
+  items[id]={kind:'ingame',t:new Date(r.timestamp).getTime()||0,size:r.contents.length,meta:{key:r.key,mode:r.mode},rec:r}}
+ return items;
+}
+const syncFile=id=>SYNC_DIR+'/data/'+id.replace(/^slot:/,'s-').replace(/^ingame:/,'g-').replace(/[^\w.-]+/g,'_').slice(0,120)+'-'+id.length;
+async function runSync(why){
+ if(!syncCfg||!syncCfg.repo||!syncCfg.token||!navigator.onLine)return;
+ if(syncSt.promise)return syncSt.promise;
+ syncSt.promise=(async()=>{
+  syncSt.busy='Syncing saves…';syncSt.err=null;syncRedraw();
+  const rep={up:0,down:0};
+  try{
+   for(let attempt=0;attempt<2;attempt++){
+    const mf=await gh(SYNC_DIR+'/manifest.json',{miss:true});
+    const man=mf?JSON.parse(new TextDecoder().decode(u8of(mf.content))):{app:'SuperHeat',v:1,items:{},gone:{}};
+    man.items=man.items||{};man.gone=man.gone||{};
+    const local=await syncLocal(),known=new Set((await M.get('sync:known'))||[]);
+    // a slot that was synced before and isn't here any more was deleted on this device
+    let changed=false;
+    for(const id of known)if(id.startsWith('slot:')&&!local[id]&&man.items[id]){man.gone[id]=Date.now();delete man.items[id];changed=true}
+    for(const [id,it] of Object.entries(local)){
+     if(man.gone[id]&&it.kind==='slot'){const v=it.rec;if(v.id!=null){await S.del(v.id)}continue}
+     const remote=man.items[id];
+     if(remote&&remote.t>=it.t)continue;
+     const u8=it.kind==='slot'?new Uint8Array(await it.rec.state.arrayBuffer()):it.rec.contents;
+     const h=await sha1(u8);if(remote&&remote.h===h)continue;
+     const path=syncFile(id),sha=await ghPut(path,u8,remote&&remote.sha,'Save: '+id.slice(0,80));
+     let shot=null;if(it.kind==='slot'&&it.rec.shot){const su=new Uint8Array(await it.rec.shot.arrayBuffer());shot={sha:await ghPut(path+'.jpg',su,remote&&remote.shot&&remote.shot.sha,'Picture: '+id.slice(0,80))}}
+     man.items[id]={kind:it.kind,t:it.t,h,sha,size:u8.length,meta:it.meta,...(shot?{shot}:{})};delete man.gone[id];changed=true;rep.up++;
+    }
+    // downloads: only while no game is running, so the emulator can't overwrite them
+    if(!started){
+     const rows=[];
+     for(const [id,ri] of Object.entries(man.items)){
+      const li=local[id];if(li&&li.t>=ri.t)continue;
+      const u8=await gh(syncFile(id),{raw:true,miss:true});if(!u8)continue;
+      if(ri.kind==='slot'){
+       let shot=null;if(ri.shot){const su=await gh(syncFile(id)+'.jpg',{raw:true,miss:true});if(su)shot=new Blob([su],{type:'image/jpeg'})}
+       if(li&&li.rec.id!=null)await S.del(li.rec.id);
+       await S.put({game:ri.meta.game,profile:ri.meta.profile,time:ri.meta.time,auto:ri.meta.auto,state:new Blob([u8]),shot})}
+      else rows.push({key:ri.meta.key,val:{mode:ri.meta.mode,timestamp:new Date(ri.t),contents:u8}});
+      rep.down++}
+     if(rows.length){const d=await idbfs();if(d)await new Promise(res=>{const t=d.transaction('FILE_DATA','readwrite');const st=t.objectStore('FILE_DATA');rows.forEach(r=>st.put(r.val,r.key));t.oncomplete=()=>{d.close();res()};t.onerror=()=>{d.close();res()}})}
+     for(const id of Object.keys(man.gone)){const li=local[id];if(li&&li.kind==='slot'&&li.rec.id!=null)await S.del(li.rec.id)}
+    }
+    if(changed){
+     try{await ghPut(SYNC_DIR+'/manifest.json',new TextEncoder().encode(JSON.stringify(man)),mf&&mf.sha,'Update save list')}
+     catch(e){if(String(e.message)==='conflict'&&attempt===0)continue;throw e}
+    }
+    await M.put('sync:known',[...new Set([...Object.keys(man.items)])]);
+    break;
+   }
+   syncCfg.last=Date.now();await M.put('sync',syncCfg);syncSt.report=rep;
+   if(rep.down){saves=await S.all();if(!$('#home').hidden)draw()}
+   if(why==='manual')toast(rep.up||rep.down?`Synced: ${rep.up} sent, ${rep.down} received`:'Saves are up to date');
+  }catch(err){syncSt.err=String(err.message||err);if(why==='manual')toast('Sync failed: '+syncSt.err.slice(0,80))}
+  syncSt.busy=null;syncSt.promise=null;syncRedraw();
+ })();
+ return syncSt.promise;
+}
+function syncHtml(){
+ const c=syncCfg;
+ if(!c||!c.repo)return `<p class="small">Carry your saves between this device and your others, like your PC and phone. Save slots and in-game saves of the built-in consoles are kept in a private GitHub repository of yours${DESK?' (PS2, GameCube, Wii, 3DS and Xbox saves stay in their emulators)':''}.</p>
+  <ol class="small" style="margin:6px 0 10px 18px;padding:0;line-height:1.6"><li>Make a <b>private</b> repository on GitHub, for example <b>superheat-saves</b>: <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a>.</li>
+  <li>Make a token for it: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a>, <b>Only select repositories</b> → that repository, and <b>Contents: Read and write</b>.</li>
+  <li>Enter both below. Do the same on each device you play on.</li></ol>
+  <input id="syncRepo" placeholder="your-name/superheat-saves" autocomplete="off" spellcheck="false" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid #ffffff33;background:#00000033;color:#fff;margin-bottom:8px">
+  <input id="syncToken" type="password" placeholder="Token (github_pat_…)" autocomplete="off" spellcheck="false" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid #ffffff33;background:#00000033;color:#fff">
+  <div class="acts" style="margin-top:10px"><button class="btn go" data-sync-connect ${syncSt.busy?'disabled':''}>${syncSt.busy?esc(syncSt.busy):'Connect'}</button></div>
+  ${syncSt.err?`<p class="small" style="color:#ffb4a2">${esc(syncSt.err)}</p>`:''}
+  <p class="small">The token stays on this device. Anyone with it can read and change that repository, so don't share it.</p>`;
+ return `<p class="small">Connected to <b>${esc(c.repo)}</b>. ${syncSt.busy?esc(syncSt.busy):c.last?'Last synced '+new Date(c.last).toLocaleString()+'.':'Not synced yet.'}</p>
+  ${syncSt.err?`<p class="small" style="color:#ffb4a2">${esc(syncSt.err)}</p>`:''}
+  <button class="tgl" data-sync-auto aria-pressed="${c.auto!==false}"><span><b>Sync automatically</b><small>When SuperHeat opens, after you play, and every few minutes</small></span><i></i></button>
+  <div class="acts"><button class="btn go" data-sync-now ${syncSt.busy?'disabled':''}>Sync now</button><button class="btn warn" data-sync-off>Disconnect</button></div>
+  <p class="small">If the same game was played on two devices, the newest save wins.</p>`;
+}
+function syncRedraw(){const b=document.querySelector('#panel [data-synchere]');if(b){b.innerHTML=syncHtml()}}
+async function syncAction(e){
+ const t=e.target;if(!t.closest('[data-synchere]'))return;
+ if(t.closest('[data-sync-connect]')){
+  const repo=($('#syncRepo').value||'').trim().replace(/^https?:\/\/github\.com\//i,'').replace(/\.git$/,'').replace(/\/+$/,''),token=($('#syncToken').value||'').trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){toast('Enter the repository as your-name/repository');return}
+  if(token.length<20){toast('Paste the token from GitHub');return}
+  syncCfg={repo,token,auto:true,last:null};syncSt.busy='Checking…';syncSt.err=null;syncRedraw();
+  try{const r=await gh('');if(!r.private)throw new Error('That repository is public. Use a private one, so your saves stay yours');
+   if(r.permissions&&!r.permissions.push)throw new Error('The token can\'t write to that repository. Give it Contents: Read and write');
+   await M.put('sync',syncCfg);syncSt.busy=null;snd('profile');toast('Connected to '+repo);syncRedraw();runSync('manual')}
+  catch(err){syncCfg=null;syncSt.busy=null;syncSt.err=String(err.message||err);snd('error');syncRedraw()}
+  return}
+ if(t.closest('[data-sync-now]')){runSync('manual');return}
+ if(t.closest('[data-sync-auto]')){syncCfg.auto=syncCfg.auto===false;await M.put('sync',syncCfg);snd('select');syncRedraw();return}
+ if(t.closest('[data-sync-off]')){askConfirm('Disconnect save sync?','Your saves on this device and in the repository stay where they are. The token is removed from this device.','Disconnect',async()=>{syncCfg=null;await M.put('sync',null);await M.put('sync:known',[]);cancelClose();reopenSettings()});return}
+}
+const syncAuto=why=>{if(syncCfg&&syncCfg.repo&&syncCfg.auto!==false)runSync(why)};
+setInterval(()=>syncAuto('timer'),5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')syncAuto('hide')});
 
 /* in-game saves live in the emulator's own store */
 function idbfs(){return new Promise(res=>{try{const r=indexedDB.open('/data/saves',21);
@@ -2800,7 +3166,9 @@ const tick=()=>$('#clock').textContent=new Date().toLocaleTimeString([],{hour:'n
  if(DESK&&window.superheat.getSettings){try{sys2=await window.superheat.getSettings()||sys2}catch(e){}}
  const ps=await M.get('profiles');if(Array.isArray(ps)&&ps.length===4)profiles=ps;
  let sp=null;try{sp=+sessionStorage.getItem('sh-profile')||null}catch(e){}
+ await loadSync().catch(()=>null);
  await refresh();
+ if(syncCfg&&syncCfg.auto!==false)setTimeout(()=>syncAuto('start'),1500);
  let booted=null;try{booted=sessionStorage.getItem('sh-booted')}catch(e){}
  if(!booted){try{sessionStorage.setItem('sh-booted','1')}catch(e){}await runBoot()}
  if(sp&&profiles.some(p=>p.id===sp)){pid=sp;await loadControls();drawMe();draw(true);replay($('#home'),'enter');if(games.length)select(1)}else{pid=0;drawMe();draw();showWho()}
