@@ -62,6 +62,67 @@ function azaharInstallCia(exe, cia) {
   });
 }
 
+/* ---------------- updates and DLC installed in Azahar ---------------- */
+// A title's version is in its TMD: big-endian u16 at 0x9C into the header, which follows the signature.
+const TMD_SIG = { 0x10000: 0x200, 0x10001: 0x100, 0x10002: 0x3C, 0x10003: 0x200, 0x10004: 0x100, 0x10005: 0x3C };
+function tmdVersion(b) {
+  const sig = TMD_SIG[b.readUInt32BE(0)];
+  if (!sig) return null;
+  const h = Math.ceil((4 + sig) / 64) * 64, v = b.readUInt16BE(h + 0x9C);
+  return { raw: v, text: (v >> 10) + '.' + ((v >> 4) & 63) + '.' + (v & 15), contents: b.readUInt16BE(h + 0x9E) };
+}
+async function titleDirs(exe, high, low) {
+  const base = path.join(await azaharUserDir(exe), 'sdmc', 'Nintendo 3DS'), out = [];
+  for (const a of (await fsp.readdir(base).catch(() => [])).filter((x) => /^[0-9a-f]{32}$/i.test(x)))
+    for (const b of await fsp.readdir(path.join(base, a)).catch(() => [])) {
+      const d = path.join(base, a, b, 'title', high, low);
+      if (await isDir(d)) out.push(d);
+    }
+  return out;
+}
+async function titleInfo(dir) {
+  const content = path.join(dir, 'content');
+  const tmd = (await fsp.readdir(content).catch(() => [])).find((n) => /\.tmd$/i.test(n));
+  let ver = null;
+  if (tmd) try { ver = tmdVersion(await fsp.readFile(path.join(content, tmd))); } catch (e) { /* unreadable */ }
+  let size = 0;
+  for (const n of await fsp.readdir(content).catch(() => [])) size += (await fsp.stat(path.join(content, n)).catch(() => ({ size: 0 }))).size;
+  return { version: ver ? ver.text : null, size };
+}
+async function azaharTitles(exe, tid) {
+  if (!TID.test(tid)) throw new Error('Bad request');
+  const low = tid.slice(8).toLowerCase(), out = {};
+  for (const [kind, high] of [['update', '0004000e'], ['dlc', '0004008c']]) {
+    const dirs = await titleDirs(exe, high, low);
+    out[kind] = dirs.length ? await titleInfo(dirs[0]) : null;
+  }
+  return out;
+}
+async function azaharRemoveTitle(exe, tid, kind) {
+  if (!TID.test(tid) || !['update', 'dlc'].includes(kind)) throw new Error('Bad request');
+  for (const d of await titleDirs(exe, kind === 'update' ? '0004000e' : '0004008c', tid.slice(8).toLowerCase())) await fsp.rm(d, { recursive: true, force: true });
+  return azaharTitles(exe, tid);
+}
+// Checks a .cia is this game's update or DLC before handing it to Azahar.
+async function azaharAddTitle(exe, tid, cia, CXI) {
+  if (!TID.test(tid) || !/\.cia$/i.test(cia)) throw new Error('Bad request');
+  const fh = await fsp.open(cia, 'r');
+  let meta;
+  try {
+    const size = (await fh.stat()).size, head = Buffer.alloc(0x2020);
+    await fh.read(head, 0, head.length, 0);
+    const lay = CXI.ciaLayout(new Uint8Array(head), size), tmd = Buffer.alloc(lay.tmdSize);
+    await fh.read(tmd, 0, tmd.length, lay.tmdOffset);
+    meta = CXI.ciaContents(lay, new Uint8Array(tmd));
+  } finally { await fh.close(); }
+  if (meta.titleId.slice(8) !== tid.slice(8).toUpperCase()) throw new Error("That .cia is for a different game");
+  if (meta.kind === 'game') throw new Error("That .cia is the game itself, not an update or DLC");
+  if (!['update', 'dlc'].includes(meta.kind)) throw new Error("That .cia isn't an update or DLC");
+  if (meta.contents.some((c) => c.encrypted)) throw new Error('That .cia is encrypted. In GodMode9, press A on it and choose Decrypt file, then use that copy');
+  await azaharInstallCia(exe, cia);
+  return { kind: meta.kind, version: meta.versionText, titles: await azaharTitles(exe, tid) };
+}
+
 /* ---------------- copying with progress ---------------- */
 async function listFiles(dir, base = dir, out = []) {
   for (const e of await fsp.readdir(dir, { withFileTypes: true })) {
@@ -268,5 +329,5 @@ async function lastResult(workRoot, tid) {
   return { folder: dir, when: (await fsp.stat(dir)).mtimeMs };
 }
 
-module.exports = { POKE3DS, azaharUserDir, azaharModState, azaharModToggle, azaharHasUpdate, sdList, sdInfo, sdSetPatching, sdToggleTitle, sdRemoveTitle,
+module.exports = { POKE3DS, azaharTitles, azaharRemoveTitle, azaharAddTitle, azaharUserDir, azaharModState, azaharModToggle, azaharHasUpdate, sdList, sdInfo, sdSetPatching, sdToggleTitle, sdRemoveTitle,
   sdInstallTitle, sdCopyCias, sdRemoveCia, randomize3ds, lastResult, _internal: { copyDir, lumaPatching } };

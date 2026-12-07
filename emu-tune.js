@@ -89,6 +89,9 @@ async function detectGpu(app) {
   return gpuTier;
 }
 const SCALE = { strong: { ps2: 3, gc: 3, n3ds: 3, xbox: 2 }, normal: { ps2: 2, gc: 2, n3ds: 2, xbox: 1 }, weak: { ps2: 1, gc: 1, n3ds: 1, xbox: 1 } };
+// Per-game picture presets: Smooth (native resolution, steadiest speed), Sharp (picked for the graphics card), Max (highest sensible).
+const MAX = { strong: { ps2: 4, gc: 4, n3ds: 5, xbox: 3 }, normal: { ps2: 3, gc: 3, n3ds: 3, xbox: 2 }, weak: { ps2: 2, gc: 2, n3ds: 2, xbox: 1 } };
+const scaleFor = (ctx) => ctx.preset === 'smooth' ? { ps2: 1, gc: 1, n3ds: 1, xbox: 1 } : ctx.preset === 'max' ? MAX[ctx.gpu] : SCALE[ctx.gpu];
 
 const HOME = os.homedir();
 const XDG_CONFIG = process.env.XDG_CONFIG_HOME || path.join(HOME, '.config');
@@ -127,7 +130,7 @@ const q = (v) => `"${v}"`;
 async function tuneAzahar(exe, game, ctx) {
   const file = await azaharConfig(exe);
   const { ini } = await readIni(file, '=');
-  const s = SCALE[ctx.gpu];
+  const s = scaleFor(ctx);
   qtClaim(file, ini, 'UI', 'confirmClose', 'false');
   qtClaim(file, ini, 'UI', 'hideInactiveMouse', 'true');
   qtClaim(file, ini, 'Renderer', 'resolution_factor', String(s.n3ds));
@@ -189,7 +192,9 @@ async function tunePcsx2(exe, game, ctx) {
   claim(file, ini, 'UI', 'StartFullscreen', 'true', ['false']);
   claim(file, ini, 'UI', 'HideMouseCursor', 'true', ['false']);
   claim(file, ini, 'UI', 'PauseOnFocusLoss', 'false', ['false']);
-  claim(file, ini, 'EmuCore/GS', 'upscale_multiplier', String(SCALE[ctx.gpu].ps2), ['1', '1.000000']);
+  claim(file, ini, 'EmuCore/GS', 'upscale_multiplier', String(scaleFor(ctx).ps2), ['1', '1.000000']);
+  // Widescreen patches built into PCSX2: many games fill a 16:9 screen instead of showing black bars.
+  claim(file, ini, 'EmuCore', 'EnableWideScreenPatches', ctx.wide ? 'true' : 'false', ['false', 'true']);
   claim(file, ini, 'InputSources', 'SDL', 'true', ['true']);
   // Controller buttons are added next to the keyboard ones, unless a controller is already set up.
   const pad1 = Object.keys(PS2_PAD).flatMap((k) => ini.getAll('Pad1', k));
@@ -271,7 +276,9 @@ async function tuneDolphin(exe, game, ctx) {
   await writeIni(main, r.ini);
   const gfx = path.join(dir, 'GFX.ini');
   r = await readIni(gfx, ' = ');
-  claim(gfx, r.ini, 'Settings', 'InternalResolution', String(SCALE[ctx.gpu].gc), ['1']);
+  claim(gfx, r.ini, 'Settings', 'InternalResolution', String(scaleFor(ctx).gc), ['1']);
+  // GameCube games are 4:3; the widescreen hack shows more of the world at 16:9. Wii games choose 16:9 themselves.
+  claim(gfx, r.ini, 'Settings', 'wideScreenHack', ctx.wide && ctx.sys === 'gc' ? 'True' : 'False', ['False', 'True']);
   await writeIni(gfx, r.ini);
   // Controller layouts use XInput names, which only exist on Windows.
   if (process.platform === 'win32') {
@@ -311,7 +318,7 @@ async function tuneXemu(exe, game, ctx) {
   const boot = ini.get('sys.files', 'bootrom_path');
   if (!existed || !boot || boot === "''" || boot === '""') return { args: ['-dvd_path', game], firstRun: 'xemu' };
   claim(file, ini, 'display.window', 'fullscreen_on_startup', 'true', ['false']);
-  claim(file, ini, 'display.quality', 'surface_scale', String(SCALE[ctx.gpu].xbox), ['1']);
+  claim(file, ini, 'display.quality', 'surface_scale', String(scaleFor(ctx).xbox), ['1']);
   claim(file, ini, 'general', 'show_welcome', 'false', ['true']);
   await writeIni(file, ini);
   return { args: ['-dvd_path', game], tuned: true };
@@ -327,7 +334,7 @@ async function prepare(app, key, exe, game, opts = {}) {
   const fn = TUNERS[key];
   if (!fn) return null;
   if (!state) await loadState(app.getPath('userData'));
-  const ctx = { pad: !!opts.pad, gpu: await detectGpu(app) };
+  const ctx = { pad: !!opts.pad, gpu: await detectGpu(app), sys: String(opts.sys || ''), wide: opts.wide !== false, preset: ['smooth', 'sharp', 'max'].includes(opts.preset) ? opts.preset : 'sharp' };
   const out = await fn(exe, game, ctx);
   await saveState();
   return out;

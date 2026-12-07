@@ -354,6 +354,27 @@ body.nav #panel :focus{outline:3px solid var(--orange);outline-offset:3px}
 #panel .chrow{display:flex;gap:8px;align-items:center}#panel .chrow .tgl{flex:1}
 #panel .chin{display:block;width:100%;margin:0 0 10px;font:600 16px Archivo,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid #ffffff33;background:#00000033;color:#fff;resize:vertical}
 #panel textarea.chin{font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase}#panel textarea.chin::placeholder{text-transform:none;font-family:Archivo,sans-serif}
+#panel .linkbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:10px 0}#panel .lqr{width:170px;height:170px;background:#fff;border-radius:12px;padding:6px;flex:none}#panel .lqr svg{width:100%;height:100%}
+#panel .lcode{font-size:42px;font-weight:900;letter-spacing:.18em;color:var(--orange,#ff8a3d)}
+#joinv{position:fixed;inset:0;z-index:60;background:#020a24;display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none}
+#joinv .jbar{display:flex;gap:12px;align-items:center;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:#061545}#joinv .jst{flex:1;opacity:.85;font-size:14px}
+#joinv .jstage{flex:1;position:relative;display:grid;place-items:center;min-height:0}#joinv video{width:100%;height:100%;object-fit:contain;background:#000}
+#joinv .jmsg{position:absolute;inset:auto 0 40%;text-align:center;padding:12px;font-weight:700}#joinv .jmsg[hidden]{display:none}
+#joinv.padonly .jstage video{display:none}#joinv.padonly .jstage{flex:0 0 auto;min-height:90px}
+#joinv .jpad{display:flex;justify-content:space-between;align-items:center;padding:14px 18px max(18px,env(safe-area-inset-bottom));gap:10px}
+#joinv.haspad:not(.padonly) .jpad{display:none}#joinv.padonly .jpad{flex:1}
+#joinv .jpad i{font-style:normal;display:grid;place-items:center;background:#ffffff1f;border:2px solid #ffffff33;color:#fff;font-weight:800;border-radius:50%}
+#joinv .jpad i.on{background:var(--orange,#ff5a1f);border-color:#fff}
+#joinv .jdp{display:grid;grid-template:repeat(3,58px)/repeat(3,58px)}#joinv .jdp i{border-radius:14px}#joinv .jdp [data-ji="4"]{grid-area:1/2}#joinv .jdp [data-ji="6"]{grid-area:2/1}#joinv .jdp [data-ji="7"]{grid-area:2/3}#joinv .jdp [data-ji="5"]{grid-area:3/2}
+#joinv .jab{display:grid;grid-template:repeat(3,62px)/repeat(3,62px)}#joinv .jab [data-ji="9"]{grid-area:1/2}#joinv .jab [data-ji="1"]{grid-area:2/1}#joinv .jab [data-ji="8"]{grid-area:2/3}#joinv .jab [data-ji="0"]{grid-area:3/2}
+#joinv .jmid{display:grid;grid-template-columns:repeat(2,auto);gap:10px}#joinv .jmid i{border-radius:12px;padding:10px 12px;font-size:12px}
+#panel .galgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+#panel .galt{position:relative;padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3;cursor:pointer}
+#panel .galt:focus-visible,#panel .galt:hover{border-color:var(--orange,#ff5a1f)}#panel .galt img,#panel .galt video{width:100%;height:100%;object-fit:contain;display:block}
+#panel .gplay{position:absolute;right:6px;bottom:6px;background:#000a;color:#fff;font-size:12px;padding:2px 7px;border-radius:8px}
+#panel .galbig img,#panel .galbig video{width:100%;max-height:60vh;object-fit:contain;background:#000;border-radius:12px;display:block}
+@media (max-width:760px){#shotBtn,#recBtn{display:none}}
+#recBtn.rec{background:#d62b2b;color:#fff}.shotflash{position:fixed;inset:0;background:#fff;opacity:.6;z-index:99;pointer-events:none;animation:shf .4s forwards}@keyframes shf{to{opacity:0}}
 #panel .runrow{background:var(--glass);border-radius:12px;padding:10px 12px;margin:8px 0;border-left:4px solid transparent}#panel .runrow.caught{border-left-color:#3ddc84}#panel .runrow.dead{border-left-color:#ff5a5a;opacity:.8}#panel .runrow.missed{opacity:.6}
 #panel .runrow .rh b{display:block}#panel .runrow .rh small{display:block;opacity:.75;font-size:12px;margin-top:2px;line-height:1.4}
 #panel .runrow .rf{display:flex;gap:8px;margin-top:8px}#panel .runrow input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid #ffffff33;background:#00000033;color:#fff}
@@ -559,11 +580,12 @@ body[data-theme=ultra] .info .desc a{color:#7cffb0}
 <div id="boot" hidden aria-label="SuperHeat is starting. Press any button to continue." role="button" tabindex="0"><div class="tube"></div><div class="blogo"><img src="logo-384.png" alt=""></div><div class="bword">SUPER<b>HEAT</b></div><div class="scan"></div><div class="vig"></div><div class="bpress">PRESS ANY BUTTON</div></div>
 <div class="bg"><canvas id="waves" aria-hidden="true"></canvas><div class="pix" id="pix"></div></div>
 
+<div id="joinv" hidden></div>
 <div id="player" hidden>
  <div class="pbar">
   <button class="btn sm" id="homeBtn"><img src="logo-64.png" alt="" style="width:22px;height:22px;border-radius:6px">Home <span class="esck" style="opacity:.6;font-weight:600">(Esc)</span></button>
   <span class="t" id="ptitle"></span>
-  <button class="btn sm" id="randBtn" hidden>Randomize</button><button class="btn sm" id="savesBtn">Saves</button><button class="btn sm" id="cheatBtn">Cheats</button>
+  <button class="btn sm" id="randBtn" hidden>Randomize</button><button class="btn sm" id="linkBtn" title="Play with a friend online, or use your phone as a controller">Invite</button><button class="btn sm" id="shotBtn" title="Screenshot (F10, or Select + R3)">Screenshot</button><button class="btn sm" id="recBtn" title="Record a clip (F6, or Select + L3)">Record</button><button class="btn sm" id="savesBtn">Saves</button><button class="btn sm" id="cheatBtn">Cheats</button>
   <button class="btn sm go" id="saveNow" disabled>Save progress</button>
   <button class="btn sm ghost" id="closeBtn">Close<span class="lg"> game</span></button>
  </div>
@@ -910,7 +932,7 @@ function drawInfo(){
  if(g.path){const e=EMU[s.desk],run=deskRun&&deskRun.key===g.key,ready=!!deskCfg.emu[s.desk];$('#cap').textContent='';if(!g.details)ensureDetails(g);
   info.innerHTML=`<h1>${esc(title(g.name))}</h1>
   <div class="meta"><span>${esc(s.full)}</span>${detailsMeta(g)}<span>Plays in ${esc(e.name)}</span>${g.cover&&g.coverAuto==='art'?'<span>Box art found online</span>':''}<span>${run?'Running now':'Last played: '+esc(when(lastOf(g)))}</span>${playOf(g)?`<span class="pt">${esc(playText(playOf(g)))}</span>`:''}<span>${sz(gsize(g))}</span></div>
-  <div class="acts">${run?'<button class="btn go" data-a="deskclose">Close game</button>':`<button class="btn go" data-a="start">${ready?'Start':'Install '+esc(e.name)}</button>`}<button class="btn" data-a="fav" aria-pressed="${isFav(g)}">${isFav(g)?'★ Favorite':'☆ Favorite'}</button><button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
+  <div class="acts">${run?'<button class="btn go" data-a="deskclose">Close game</button>':`<button class="btn go" data-a="start">${ready?'Start':'Install '+esc(e.name)}</button>`}<button class="btn" data-a="fav" aria-pressed="${isFav(g)}">${isFav(g)?'★ Favorite':'☆ Favorite'}</button>${g.sys==='3ds'&&s.desk==='azahar'?'<button class="btn" data-a="ctrup">Updates & DLC</button>':''}<button class="btn" data-a="preset" title="Picture quality for this game">Picture: ${esc(PRESETS[g.preset||'sharp'])}</button><button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
   ${detailsDesc(g)}<p class="hint">${esc(e.name)} opens full screen with your controller ready; hold Select + Start to close the game. ${esc(e.name)} keeps this game's saves itself, shared by every profile.</p>`;
   if(g.sys==='3ds')pokeOf(g).then(pk=>{const cur=sel>0?shown()[sel-1]:null;if(pk&&pk.ctr&&cur&&cur.key===g.key){const rm=info.querySelector('[data-a="cover"]');if(rm&&!info.querySelector('[data-a="rando"]')){const b=document.createElement('button');b.className='btn';b.dataset.a='rando';b.textContent='Randomize';rm.before(b)}}});
   return}
@@ -920,7 +942,7 @@ function drawInfo(){
  info.innerHTML=`<h1>${esc(title(g.name))}</h1>
  <div class="meta"><span>${esc(s.full)}</span>${detailsMeta(g)}${g.cover&&g.coverAuto?'<span>Cover captured from the game</span>':''}<span>${now?'Playing now':'Last played: '+esc(when(lastOf(g)))}</span>${playOf(g)?`<span class="pt">${esc(playText(playOf(g)))}</span>`:''}<span>${sv.length} save${sv.length===1?'':'s'}</span><span>${sz(gsize(g))}</span></div>
  ${detailsDesc(g)}<div class="acts"><button class="btn go" data-a="start">${now?'Resume':sv.length?'Start new':'Start'}</button>${now?'<button class="btn" data-a="close">Close game</button>':''}${sv.length&&!now?'<button class="btn" data-a="continue">Continue from last save</button>':''}
- <button class="btn" data-a="fav" aria-pressed="${isFav(g)}">${isFav(g)?'★ Favorite':'☆ Favorite'}</button><button class="btn" data-a="cols">Collections${cols.some(c=>inCol(g,c))?' ('+cols.filter(c=>inCol(g,c)).length+')':''}</button>${g.blob?'<button class="btn" data-a="patch">Apply a patch</button>':''}${FILTER_SYS.includes(g.sys)?`<button class="btn" data-a="filter">Filter: ${esc(filterName(g.sys))}</button>`:''}${g.path?'':'<button class="btn" data-a="gctl">Controls</button>'}<button class="btn" data-a="cheats">Cheats${(g.cheats||[]).some(c=>c.on)?' ('+g.cheats.filter(c=>c.on).length+' on)':''}</button>${now?'<button class="btn" data-a="grab">Use this screen as cover</button>':''}${pokeCache.get(g.key)?'<button class="btn" data-a="rando">Randomize</button>':''}<button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
+ <button class="btn" data-a="fav" aria-pressed="${isFav(g)}">${isFav(g)?'★ Favorite':'☆ Favorite'}</button><button class="btn" data-a="cols">Collections${cols.some(c=>inCol(g,c))?' ('+cols.filter(c=>inCol(g,c)).length+')':''}</button>${g.blob?'<button class="btn" data-a="patch">Apply a patch</button>':''}${FILTER_SYS.includes(g.sys)?`<button class="btn" data-a="filter">Filter: ${esc(filterName(g.sys))}</button>`:''}${g.path?'':'<button class="btn" data-a="gctl">Controls</button><button class="btn" data-a="gallery">Gallery</button>'}<button class="btn" data-a="cheats">Cheats${(g.cheats||[]).some(c=>c.on)?' ('+g.cheats.filter(c=>c.on).length+' on)':''}</button>${now?'<button class="btn" data-a="grab">Use this screen as cover</button>':''}${pokeCache.get(g.key)?'<button class="btn" data-a="rando">Randomize</button>':''}<button class="btn" data-a="cover">${g.cover?'Change cover art':'Add cover art'}</button><button class="btn warn" data-a="remove">Remove</button></div>
  ${sv.length?`<p class="sub">Saved progress</p><div class="slots">${sv.map(v=>{let st='';if(v.shot){const u=URL.createObjectURL(v.shot);slotUrls.push(u);st=`style="background-image:url('${u}')"`}
   return `<div class="slot" style="--i:${sv.indexOf(v)}" role="button" tabindex="0" data-slot="${v.id}"><div class="sh" ${st}>${v.shot?'':'SAVE'}</div><div class="tx"><b>${v.auto?'Auto-save':'Save'}</b><small>${esc(when(v.time))}</small></div><button class="rm" data-rm="${v.id}" aria-label="Delete save">×</button></div>`}).join('')}</div>`:'<p class="hint">No saves yet. Use Save progress while playing; SuperHeat also auto-saves every two minutes.</p>'}`;
 }
@@ -962,6 +984,9 @@ $('#info').addEventListener('click',async e=>{
  if(act==='colmanage'){colGame=null;openPanel('cols');return}
  if(act==='patch'&&g){if(await requireAdmin()){patchSt={game:g.key,file:null,bytes:null,name:'',err:null,done:null,busy:false};openPanel('patch')}return}
  if(act==='gctl'&&g){openGameControls(g);return}
+ if(act==='gallery'&&g){openGallery(g);return}
+ if(act==='ctrup'&&g){openCtrUp(g);return}
+ if(act==='preset'&&g){const o=Object.keys(PRESETS);g.preset=o[(o.indexOf(g.preset||'sharp')+1)%o.length];await G.put(g);const m=games.find(x=>x.key===g.key);if(m)m.preset=g.preset;snd('select');toast(PRESET_HELP[g.preset]);drawInfo();return}
  if(act==='rando'&&g){const pk=pokeCache.get(g.key);if(pk&&pk.why){randoWhy=g;openPanel('randowhy');return}if(pk&&pk.ctr){if(await requireAdmin())openR3(g,pk);return}if(await requireAdmin())openRando(g)}
  if(act==='cover')$('#cover').click();
  if(act==='close')askClose();
@@ -1131,7 +1156,7 @@ async function r3Action(e){
    if(r3.sd&&r3.sds.find(x=>x.root===r3.sd&&x.luma&&x.patching===false))await window.superheat.sdPatching(r3.sd,true).catch(()=>{});
    const res=await window.superheat.ctrRandomize({java:deskCfg.rando.java,jar:deskCfg.rando.jar,game:r3.g.path,settings:c.settings,update:c.upd[r3.tid]||null,azahar:exe&&r3.toAz?exe:null,sd:r3.sd||null});
    r3.done={sent:res.sent,warnings:res.warnings,starters:logStarters(res.log),log:res.log};snd('profile');
-   if(res.log)await M.put('randolog:'+r3.g.key,{tid:res.tid,when:Date.now(),log:res.log});
+   if(res.log)await M.put('randolog:'+r3.g.key,{tid:res.tid,when:Date.now(),log:res.log,withUpdate:!!res.withUpdate});
    if(exe)r3.mod=await window.superheat.ctrModState(exe,r3.tid).catch(()=>r3.mod);
    if(r3.sd)r3.sds=await window.superheat.sdList().catch(()=>r3.sds);
   }catch(err){snd('error');r3.err=cxiErr(err)}
@@ -1227,6 +1252,41 @@ $('#panel').addEventListener('change',async e=>{
  if(m){const x=r.routes[+m.dataset.rmon];x.mon=m.value.trim();if(x.mon&&!x.st)x.st='caught';await saveRuns();runsRedraw()}
  if(n){r.routes[+n.dataset.rnick].nick=n.value.trim();await saveRuns()}
 });
+
+/* ---- 3DS updates and DLC in Azahar (desktop app) ---- */
+let cu={g:null,tid:'',titles:null,busy:null,err:null,mod:null,rlog:null};
+async function openCtrUp(g){
+ cu={g,tid:'',titles:null,busy:null,err:null,mod:null,rlog:null};openPanel('ctrup');
+ try{const i=await window.superheat.cxiInfo(g.path);cu.tid=i.titleId}catch(err){cu.err="Couldn't read this game's file: "+cxiErr(err)}
+ if(cu.tid){const exe=deskCfg.emu.azahar;cu.titles=await window.superheat.ctrTitles(exe,cu.tid).catch(()=>({update:null,dlc:null}));cu.mod=await window.superheat.ctrModState(exe,cu.tid).catch(()=>null);cu.rlog=await M.get('randolog:'+g.key).catch(()=>null)}
+ cuRedraw();
+}
+function cuPanel(p){
+ const t=cu.titles,busy=!!cu.busy,row=(k,label)=>{const x=t&&t[k];return `<div class="chrow"><span style="flex:1"><b>${label}</b><br><span class="small">${x?'Installed'+(x.version?' · version '+esc(x.version):'')+' · '+Math.max(1,Math.round(x.size/1048576))+' MB':'Not installed'}</span></span>${x?`<button class="btn sm warn" data-curm="${k}" ${busy?'disabled':''}>Remove</button>`:''}</div>`};
+ const mismatch=cu.mod&&cu.mod.on&&cu.rlog&&t&&(!!cu.rlog.withUpdate!==!!t.update);
+ p.innerHTML=`<h2>Updates & DLC <button class="btn sm" data-close>Close</button></h2>
+ <p>What Azahar has installed for <b>${esc(title(cu.g.name))}</b>${cu.tid?` <span class="small">(${cu.tid})</span>`:''}. Updates fix bugs; DLC adds extra content.</p>
+ ${!t&&!cu.err?'<p class="small">Checking…</p>':''}
+ ${t?row('update','Update')+row('dlc','DLC'):''}
+ ${mismatch?`<div class="cxbar"><b>Your randomized version doesn't match</b><br><span class="small">It was made ${cu.rlog.withUpdate?'with':'without'} an update, but Azahar ${t.update?'has':'has no'} update now, so some of the randomizing may not show up. Randomize again from the game's page with ${t.update?'the same update':'no update'}.</span></div>`:''}
+ ${t?`<div class="acts"><button class="btn go" data-cuadd ${busy?'disabled':''}>Install an update or DLC (.cia)…</button></div>
+ <p class="small">The file has to be this game's update or DLC, and decrypted (in GodMode9, press A on it and choose <b>Decrypt file</b>). SuperHeat checks it before installing.</p>`:''}
+ ${busy?`<div class="cxbar"><b>${esc(cu.busy)}</b><div class="bar"><i style="width:100%;opacity:.35"></i></div></div>`:''}
+ ${cu.err?`<div class="cxbar"><b>That didn't work</b><br><span class="small">${esc(cu.err)}</span></div>`:''}`;
+}
+function cuRedraw(){const p=$('#panel');if(!p.classList.contains('open')||!p.querySelector('[data-cuhere]'))return;p.classList.add('still');cuPanel(p);p.insertAdjacentHTML('beforeend','<i data-cuhere hidden></i>');hints()}
+async function cuAction(e){
+ const p=$('#panel');if(!p.querySelector('[data-cuhere]')||cu.busy)return;const t=e.target,exe=deskCfg.emu.azahar;
+ const busyCheck=()=>{if(deskRun){toast('Close the game first');return true}return false};
+ if(t.closest('[data-cuadd]')){if(busyCheck())return;const f=(await window.superheat.ctrPick('update'))[0];if(!f)return;
+  cu.busy='Installing in Azahar…';cu.err=null;cuRedraw();
+  try{const r=await window.superheat.ctrTitleAdd(exe,cu.tid,f);cu.titles=r.titles;snd('profile');toast((r.kind==='dlc'?'DLC':'Update '+r.version)+' installed')}catch(err){snd('error');cu.err=cxiErr(err)}
+  cu.busy=null;cuRedraw();return}
+ const rm=t.closest('[data-curm]');if(rm){if(busyCheck())return;const k=rm.dataset.curm;
+  askConfirm('Remove the '+(k==='dlc'?'DLC':'update')+'?','You can install it again later from its .cia file. Your save isn\'t touched.','Remove',async()=>{cancelClose();
+   try{cu.titles=await window.superheat.ctrTitleRemove(exe,cu.tid,k);snd('select');toast(k==='dlc'?'DLC removed':'Update removed')}catch(err){cu.err=cxiErr(err)}
+   openPanel('ctrup')});return}
+}
 
 /* ---- 3DS SD card helper (desktop app) ---- */
 let sdSt={list:[],root:null,busy:null,pct:null,err:null,loaded:false,sendable:[]};
@@ -1862,6 +1922,11 @@ async function openPanel(kind){
  if(kind==='saves'){savesPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');(p.querySelector('[data-sv-load]')||p.querySelector('[data-close]')).focus();hints();return}
  if(kind==='year'){yearPick=null;await yearPanel(p);[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='sys'){p.innerHTML='<h2>System <button class="btn sm" data-close>Close</button></h2><p class="small">Loading…</p>';[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');sysSt.err=null;sysSt.wifi=sysSt.bt=null;sysSt.roots=null;sysSt.flist=null;if(sysSt.info&&sysSt.info.os)sysSt.view='home';await sysLoad();sysPanel(p);p.insertAdjacentHTML('beforeend','<i data-syshere hidden></i>');[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));(p.querySelector('[data-sys-view],[data-fs-root]')||p.querySelector('[data-close]')).focus();hints();return}
+ if(kind==='link'){await linkPanel(p);p.insertAdjacentHTML('beforeend','<i data-linkhere hidden></i>');[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
+ if(kind==='join'){p.innerHTML=`<h2>Join a game <button class="btn sm" data-close>Close</button></h2><p>Enter the room code from the other screen, or scan its QR code with your phone's camera.</p>${joinForm(joinCode)}`;[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');setTimeout(()=>$('#jcode').focus(),50);hints();return}
+ if(kind==='gallery'){await galPanel(p);p.insertAdjacentHTML('beforeend','<i data-galhere hidden></i>');[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
+ if(kind==='limits'){limitsPanel(p);p.insertAdjacentHTML('beforeend','<i data-limhere hidden></i>');[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
+ if(kind==='ctrup'){cuPanel(p);p.insertAdjacentHTML('beforeend','<i data-cuhere hidden></i>');[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='runs'){await runsPanel(p);p.insertAdjacentHTML('beforeend','<i data-runshere hidden></i>');[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='rando3ds'){r3Panel(p);p.insertAdjacentHTML('beforeend','<i data-r3here hidden></i>');[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();return}
  if(kind==='sd'){sdSt.err=null;sdSt.sendable=sdSt.sendable||[];sdPanel(p);p.insertAdjacentHTML('beforeend','<i data-sdhere hidden></i>');[...p.children].forEach((c,i)=>c.style.setProperty('--i',i));p.classList.add('open');p.setAttribute('aria-hidden','false');p.querySelector('[data-close]').focus();hints();sdRefresh();return}
@@ -1880,7 +1945,7 @@ async function openPanel(kind){
   <p><b>Consoles</b>: ${SYS.filter(s=>!s.desk).map(s=>esc(s.full)).join(', ')} play right inside SuperHeat. ${DESK?'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 launch their desktop emulators: set them up under Desktop consoles. They open full screen with your controller ready; hold Select + Start to close the game and come back here. Select + R1 saves and Select + L1 loads in PS2, GameCube, Wii and 3DS games, and Select + R2 (hold) fast-forwards.':STORE?'':'PlayStation 2, GameCube, Wii, 3DS, Xbox and Xbox 360 need the <a href="'+RELEASES+'">SuperHeat desktop app</a>.'}</p>
   <p><b>Profiles</b>: up to four players share the library with separate saves. Pick the profile chip at the top right (or press View / Share on a controller) to switch.</p>
   <p><b>Shortcuts while playing</b> (hold Select, the View / Share button, then press):</p>
-  <ul class="keys"><li>Save progress<kbd>Select + R1</kbd></li><li>Load your last save<kbd>Select + L1</kbd></li><li>Saves screen, with pictures<kbd>Select + Y</kbd></li><li>Fast-forward (hold)<kbd>Select + R2</kbd></li><li>Rewind (hold)<kbd>Select + L2</kbd></li><li>Change screen filter<kbd>Select + X</kbd></li><li>Pause and open Home<kbd>Select + Start</kbd></li><li>Save / load on a keyboard<kbd>F5 / F9</kbd></li><li>Saves screen on a keyboard<kbd>F7</kbd></li><li>Rewind / filter on a keyboard<kbd>Backspace / F8</kbd></li></ul>
+  <ul class="keys"><li>Save progress<kbd>Select + R1</kbd></li><li>Load your last save<kbd>Select + L1</kbd></li><li>Saves screen, with pictures<kbd>Select + Y</kbd></li><li>Screenshot<kbd>Select + R3</kbd></li><li>Record a clip (start / stop)<kbd>Select + L3</kbd></li><li>Fast-forward (hold)<kbd>Select + R2</kbd></li><li>Rewind (hold)<kbd>Select + L2</kbd></li><li>Change screen filter<kbd>Select + X</kbd></li><li>Pause and open Home<kbd>Select + Start</kbd></li><li>Save / load on a keyboard<kbd>F5 / F9</kbd></li><li>Saves screen on a keyboard<kbd>F7</kbd></li><li>Rewind / filter on a keyboard<kbd>Backspace / F8</kbd></li></ul>
   <p><b>During a game</b>: press Esc, your controller's Xbox / PS button, or Select + Start together to pause and open Home. Choose Resume (or press B / ○) to jump back in, or Close game to save and shut it down completely.</p>
   <p>Saves made inside a game (like saving at an inn) are kept automatically. SuperHeat also auto-saves every two minutes. Everything stays in this browser on this device.</p>
   <p>SuperHeat runs <a href="https://github.com/EmulatorJS/EmulatorJS">EmulatorJS</a> and libretro cores (GPL-3.0). Play games you own.</p>`;
@@ -1895,7 +1960,7 @@ $('#runLog').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
  try{const text=await f.text();const info=parseRandoLog(text);if(!info.areas.length&&!info.starters.length){snd('error');toast("That file doesn't look like a randomizer log");return}
   const run=await newRun({name:f.name.replace(/\.(nds|gba|gbc|gb|3ds|cxi)?\.?log$/i,'').replace(/\.log$/i,'')+' run',log:text});runSt.open=run.id;snd('profile');toast(info.areas.length+' routes added');await runsRedraw()}
  catch(err){snd('error');toast('Could not read that file')}});
-$('#panel').addEventListener('click',e=>{syncAction(e);runsAction(e);r3Action(e);sdAction(e);sysAction(e);colsAction(e);patchAction(e);savesAction(e);yearAction(e);cheatsAction(e);to3dsAction(e);cxiAction(e);randoAction(e);deskAction(e);settingsAction(e);controlsAction(e);playersAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
+$('#panel').addEventListener('click',e=>{linkAction(e);joinFormAction(e);galAction(e);limitsAction(e);cuAction(e);syncAction(e);runsAction(e);r3Action(e);sdAction(e);sysAction(e);colsAction(e);patchAction(e);savesAction(e);yearAction(e);cheatsAction(e);to3dsAction(e);cxiAction(e);randoAction(e);deskAction(e);settingsAction(e);controlsAction(e);playersAction(e);if(e.target.closest('[data-close]'))closePanel();if(e.target.closest('[data-bios]'))$('#bios').click()});
 $('#fBios').onclick=()=>openPanel('bios');if(DESK&&window.superheat.sysInfo){$('#fSys').hidden=false;window.superheat.sysInfo().then(i=>{sysSt.info=i;if(i&&i.os){$('#fSys').setAttribute('aria-label','System');$('#fSys .tip').textContent='System'}}).catch(()=>{})}$('#fSys').onclick=()=>openPanel('sys');if(PIOS)$('#fDesk').hidden=true;if(STORE){$('#fDesk').hidden=true;$('#fBios').hidden=true}$('#fSet').onclick=()=>openPanel('settings');$('#fPlayers').onclick=()=>openPanel('players');$('#fDesk').onclick=()=>openPanel('desk');$('#fHelp').onclick=()=>openPanel('help');
 
 /* ---- saves ---- */
@@ -1963,8 +2028,270 @@ async function closeGame(){
 $('#ask').addEventListener('click',e=>{if(e.target.closest('[data-yes]'))(askFn||closeGame)();else if(e.target.closest('[data-no]')||e.target===$('#ask'))cancelClose()});
 $('#closeBtn').onclick=()=>askClose();
 
+/* ---- screenshots and clips: saved per game, shown in the game's gallery ---- */
+// Everything the emulator plays also goes to a tap, so clips (and online play) can carry the game's sound.
+(function tapAudio(){
+ if(!window.AudioNode||AudioNode.prototype.__shTap)return;
+ const conn=AudioNode.prototype.connect;AudioNode.prototype.__shTap=true;
+ AudioNode.prototype.connect=function(dest,...a){const r=conn.call(this,dest,...a);
+  try{if(window.AudioDestinationNode&&dest instanceof AudioDestinationNode&&!this.__shTapped){const c=dest.context;if(!c.__shTap&&c.createMediaStreamDestination){c.__shTap=c.createMediaStreamDestination();(window.__shTaps=window.__shTaps||[]).push(c.__shTap)}if(c.__shTap){conn.call(this,c.__shTap);this.__shTapped=true}}}catch(x){}
+  return r};
+})();
+function gameStream(fps=30){
+ const cv=window.EJS_emulator&&window.EJS_emulator.canvas;if(!cv||!cv.captureStream)return null;
+ const ms=cv.captureStream(fps);(window.__shTaps||[]).forEach(t=>t.stream.getAudioTracks().forEach(tr=>ms.addTrack(tr)));return ms;
+}
+const galKey=k=>'gal:'+k;
+async function galAdd(kind,blob,extra){
+ if(!current||!blob)return;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ await M.put('galitem:'+id,Object.assign({id,game:current,profile:pid,time:Date.now(),kind,blob},extra||{}));
+ const list=(await M.get(galKey(current)))||[];list.unshift(id);await M.put(galKey(current),list);
+}
+async function takeShot(){
+ if(!started)return;const em=window.EJS_emulator;let blob=null;
+ try{const r=await Promise.race([em.takeScreenshot(null,'image/png',1),new Promise(r=>setTimeout(()=>r(null),2500))]);blob=r&&r.blob}catch(e){}
+ if(!blob){snd('error');toast("Couldn't take a screenshot");return}
+ await galAdd('image',blob);snd('select');toast('Screenshot saved to the game\'s gallery');
+ const f=document.createElement('div');f.className='shotflash';document.body.appendChild(f);setTimeout(()=>f.remove(),400);
+}
+let rec=null;
+function toggleRec(){
+ if(rec){rec.stop();return}
+ if(!started||!window.MediaRecorder){toast('Recording isn\'t available here');return}
+ const ms=gameStream(30);if(!ms){toast('Recording isn\'t available here');return}
+ const type=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+ let mr;try{mr=new MediaRecorder(ms,type?{mimeType:type,videoBitsPerSecond:6e6}:{})}catch(e){toast('Recording isn\'t available here');return}
+ const parts=[],t0=Date.now();
+ mr.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+ mr.onstop=async()=>{clearTimeout(rec&&rec.limit);rec=null;$('#recBtn').classList.remove('rec');$('#recBtn').textContent='Record';ms.getVideoTracks().forEach(t=>t.stop());
+  const blob=new Blob(parts,{type:mr.mimeType||'video/webm'});if(blob.size<1000){toast('Clip was too short');return}
+  await galAdd('video',blob,{dur:Math.round((Date.now()-t0)/1000)});snd('select');toast('Clip saved to the game\'s gallery')};
+ mr.start(1000);rec={mr,limit:setTimeout(()=>{if(rec)rec.mr.stop()},180000)};rec.stop=()=>mr.stop();
+ $('#recBtn').classList.add('rec');$('#recBtn').textContent='● Stop';snd('select');toast('Recording (up to 3 minutes). Press again to stop');
+}
+$('#shotBtn').onclick=()=>takeShot();$('#recBtn').onclick=()=>toggleRec();
+let galGame=null,galView=null;
+async function galPanel(p){
+ const ids=(await M.get(galKey(galGame.key)))||[],items=[];
+ for(const id of ids){const it=await M.get('galitem:'+id);if(it)items.push(it)}
+ galPanel.urls&&galPanel.urls.forEach(u=>URL.revokeObjectURL(u));galPanel.urls=[];
+ const url=b=>{const u=URL.createObjectURL(b);galPanel.urls.push(u);return u};
+ const v=galView&&items.find(x=>x.id===galView);
+ if(v){const u=url(v.blob);
+  p.innerHTML=`<h2>${v.kind==='video'?'Clip':'Screenshot'} <button class="btn sm" data-close>Close</button></h2>
+  <div class="galbig">${v.kind==='video'?`<video src="${u}" controls autoplay playsinline></video>`:`<img src="${u}" alt="Screenshot from ${esc(title(galGame.name))}">`}</div>
+  <p class="small">${new Date(v.time).toLocaleString()}${v.dur?' · '+v.dur+' s':''} · ${esc((profiles.find(x=>x.id===v.profile)||{}).name||'')}</p>
+  <div class="acts"><button class="btn" data-galback>Back to gallery</button><a class="btn go" href="${u}" download="${esc(title(galGame.name).replace(/[^\w -]+/g,'').trim()||'SuperHeat')} ${new Date(v.time).toISOString().slice(0,19).replace(/[T:]/g,'-')}.${v.kind==='video'?(/mp4/.test(v.blob.type)?'mp4':'webm'):'png'}">Download</a><button class="btn warn" data-galdel="${v.id}">Delete</button></div>`;return}
+ p.innerHTML=`<h2>Gallery <button class="btn sm" data-close>Close</button></h2>
+ <p>Screenshots and clips from <b>${esc(title(galGame.name))}</b>. While playing: <b>Select + R3</b> or <b>F10</b> takes a screenshot, <b>Select + L3</b> or <b>F6</b> starts and stops a clip.</p>
+ ${items.length?`<div class="galgrid">${items.map(it=>`<button class="galt" data-galopen="${it.id}" aria-label="${it.kind==='video'?'Clip':'Screenshot'} from ${new Date(it.time).toLocaleString()}">${it.kind==='video'?`<video src="${url(it.blob)}" muted preload="metadata"></video><span class="gplay">▶ ${it.dur||''}s</span>`:`<img src="${url(it.blob)}" alt="">`}</button>`).join('')}</div>`:'<p class="small">Nothing yet. Start the game and take a screenshot or record a clip.</p>'}`;
+}
+async function galAction(e){
+ const p=$('#panel');if(!p.querySelector('[data-galhere]'))return;const t=e.target;
+ const o=t.closest('[data-galopen]');if(o){galView=o.dataset.galopen;await galRedraw();return}
+ if(t.closest('[data-galback]')){galView=null;await galRedraw();return}
+ const d=t.closest('[data-galdel]');if(d){const id=d.dataset.galdel;await M.delete('galitem:'+id);const l=((await M.get(galKey(galGame.key)))||[]).filter(x=>x!==id);await M.put(galKey(galGame.key),l);galView=null;snd('select');toast('Deleted');await galRedraw();return}
+}
+async function galRedraw(){const p=$('#panel');p.classList.add('still');await galPanel(p);p.insertAdjacentHTML('beforeend','<i data-galhere hidden></i>');hints()}
+async function openGallery(g){galGame=g;galView=null;openPanel('gallery')}
+
+/* ---- play together: a friend plays over the internet (they see the game and send their controls),
+   or a phone becomes a controller. Peer-to-peer WebRTC; the PeerJS service only introduces the two devices. ---- */
+let joinCode='';
+const WEB_URL=/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/index\.html$/,''):'https://jamezno99.github.io/SuperHeat/';
+const loadLib=src=>new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load '+src));document.head.appendChild(s)});
+const LINK_PREFIX='superheat-play-';
+const codeGen=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';const r=crypto.getRandomValues(new Uint8Array(6));r.forEach(x=>c+=a[x%a.length]);return c};
+let link={peer:null,code:'',guests:new Map(),err:null};
+async function hostStart(){
+ if(link.peer&&!link.peer.destroyed)return;
+ await loadLib('lib/peerjs.min.js');
+ link.code=codeGen();link.err=null;
+ const peer=new Peer(LINK_PREFIX+link.code,{debug:0});link.peer=peer;
+ peer.on('error',err=>{link.err=err.type==='unavailable-id'?'That room code is taken. Close this and try again':err.type==='network'||err.type==='server-error'||err.type==='socket-error'?'Can\'t reach the internet service that connects players. Check your connection':String(err.message||err.type);linkRedraw()});
+ peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+ peer.on('connection',conn=>{
+  conn.on('data',msg=>hostMsg(conn,msg));
+  conn.on('close',()=>hostDrop(conn.peer));conn.on('error',()=>hostDrop(conn.peer));
+ });
+ peer.on('open',()=>linkRedraw());
+}
+function hostMsg(conn,m){
+ if(!m||typeof m!=='object')return;
+ if(m.t==='in'){const gst=link.guests.get(conn.peer);if(gst&&Number.isInteger(m.i)&&m.i>=0&&m.i<30)sim2(gst.player,m.i,Math.max(0,Math.min(32767,+m.v||0)));return}
+ if(m.t==='hi'){
+  if(link.guests.size>=3){conn.send({t:'full'});setTimeout(()=>conn.close(),300);return}
+  const want=Math.max(0,Math.min(3,(m.player|0))),taken=new Set([...link.guests.values()].map(x=>x.player));
+  let player=want;if(taken.has(player)){player=[1,2,3,0].find(n=>!taken.has(n))}
+  const gst={conn,player,name:String(m.name||'Guest').slice(0,20),video:!!m.video,call:null};link.guests.set(conn.peer,gst);
+  const g=games.find(x=>x.key===current);conn.send({t:'ok',player,game:g?title(g.name):'',sys:g?g.sys:''});
+  if(gst.video){const ms=gameStream(60);if(ms)gst.call=link.peer.call(conn.peer,ms)}
+  snd('profile');toast(gst.name+' joined as player '+(player+1));linkRedraw();
+ }
+}
+function sim2(pl,i,v){try{window.EJS_emulator.gameManager.simulateInput(pl,i,v)}catch(e){}}
+function hostDrop(id){const g=link.guests.get(id);if(!g)return;link.guests.delete(id);for(let i=0;i<30;i++)sim2(g.player,i,0);try{g.call&&g.call.close()}catch(e){}toast(g.name+' left');linkRedraw()}
+function hostStop(){link.guests.forEach((g,id)=>{try{g.conn.close()}catch(e){}hostDrop(id)});try{link.peer&&link.peer.destroy()}catch(e){}link.peer=null;link.code=''}
+async function linkPanel(p){
+ const g=games.find(x=>x.key===current);
+ if(!started||!g){p.innerHTML=`<h2>Play together <button class="btn sm" data-close>Close</button></h2><p>Start a game first, then press <b>Invite</b> at the top of the game.</p>`;return}
+ if(g.path||(sysOf(g.sys).desk&&g.path)){p.innerHTML=`<h2>Play together <button class="btn sm" data-close>Close</button></h2><p>Play together works with the consoles built into SuperHeat.</p>`;return}
+ const url=link.code?WEB_URL+'?join='+link.code:'';let qr='';
+ if(url){try{await loadLib('lib/qrcode.js');const q=qrcode(0,'M');q.addData(url);q.make();qr=q.createSvgTag({cellSize:5,margin:3,scalable:true})}catch(e){}}
+ p.innerHTML=`<h2>Play together <button class="btn sm" data-close>Close</button></h2>
+ <p>Up to three others can join <b>${esc(title(g.name))}</b>: a friend anywhere, who sees the game and plays with their own controller, or your phone as a controller right here.</p>
+ ${link.err?`<div class="cxbar"><b>Couldn't open a room</b><br><span class="small">${esc(link.err)}</span></div>`:!link.peer||!link.peer.open?'<p class="small">Opening a room…</p>':`
+ <div class="linkbox"><div class="lqr">${qr}</div><div><p class="small" style="margin:0">Room code</p><div class="lcode">${link.code}</div>
+ <p class="small">Scan with a phone, or open <b>${esc(WEB_URL.replace(/^https?:\/\//,''))}</b> and choose <b>Join a game</b> in Settings.</p>
+ <div class="acts"><button class="btn sm" data-lcopy>Copy invite link</button></div></div></div>`}
+ <h3 class="sh">Players</h3>
+ <p class="small">You: player 1${link.guests.size?'':' · Nobody else yet'}</p>
+ ${[...link.guests].map(([id,x])=>`<div class="chrow"><span style="flex:1"><b>${esc(x.name)}</b> <span class="small">· player ${x.player+1} · ${x.video?'sees the game':'controller'}</span></span><button class="btn sm warn" data-lkick="${esc(id)}">Remove</button></div>`).join('')}
+ <p class="small">Friends far away see the game a moment later than you, so it suits slower games, party games and taking turns best. A guest who picks player 1 controls your player.</p>
+ ${link.peer?'<div class="acts"><button class="btn warn" data-lstop>Close the room</button></div>':''}`;
+}
+async function linkRedraw(){const p=$('#panel');if(!p.classList.contains('open')||!p.querySelector('[data-linkhere]'))return;p.classList.add('still');await linkPanel(p);p.insertAdjacentHTML('beforeend','<i data-linkhere hidden></i>');hints()}
+async function linkAction(e){
+ const p=$('#panel');if(!p.querySelector('[data-linkhere]'))return;const t=e.target;
+ if(t.closest('[data-lcopy]')){try{await navigator.clipboard.writeText(WEB_URL+'?join='+link.code);toast('Invite link copied')}catch(err){toast('Code: '+link.code)}return}
+ const k=t.closest('[data-lkick]');if(k){const g=link.guests.get(k.dataset.lkick);if(g){try{g.conn.send({t:'bye'});g.conn.close()}catch(e){}hostDrop(k.dataset.lkick)}return}
+ if(t.closest('[data-lstop]')){hostStop();toast('Room closed');linkRedraw();return}
+}
+$('#linkBtn').onclick=async()=>{openHome();setTimeout(async()=>{panelBack=true;openPanel('link');try{await hostStart()}catch(err){link.err=String(err.message||err)}linkRedraw()},300)};
+
+/* the joining side: a full-screen view with the game (if shared) and controls */
+const PAD_STD={0:0,1:8,2:1,3:9,4:10,5:11,6:12,7:13,8:2,9:3,10:14,11:15,12:4,13:5,14:6,15:7};
+const KEY_IN={ArrowUp:4,ArrowDown:5,ArrowLeft:6,ArrowRight:7,z:0,x:8,a:1,s:9,q:10,w:11,Enter:3,Shift:2};
+let joinSt=null;
+async function joinStart(code,opts){
+ code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6){toast('Room codes have 6 letters and numbers');return}
+ const v=document.getElementById('joinv');v.hidden=false;document.body.classList.add('joining');
+ v.innerHTML=`<div class="jbar"><b>SuperHeat</b><span class="jst">Connecting to ${code}…</span><button class="btn sm" data-jleave>Leave</button></div><div class="jstage"><video playsinline autoplay></video><div class="jmsg">Connecting…</div></div>
+ <div class="jpad"><div class="jdp"><i data-ji="4">▲</i><i data-ji="6">◀</i><i data-ji="7">▶</i><i data-ji="5">▼</i></div>
+ <div class="jmid"><i data-ji="10">L</i><i data-ji="2">SELECT</i><i data-ji="3">START</i><i data-ji="11">R</i></div>
+ <div class="jab"><i data-ji="9">X</i><i data-ji="1">Y</i><i data-ji="8">A</i><i data-ji="0">B</i></div></div>`;
+ v.classList.toggle('padonly',!opts.video);
+ try{await loadLib('lib/peerjs.min.js')}catch(err){v.querySelector('.jmsg').textContent='Could not load the connection library. Check your internet.';return}
+ const peer=new Peer({debug:0});joinSt={peer,conn:null,held:new Map(),code};
+ const msg=t=>{const m=v.querySelector('.jmsg');if(m){m.textContent=t;m.hidden=!t}};
+ peer.on('error',err=>msg(err.type==='peer-unavailable'?'No game with code '+code+'. Check the code, and that the game is still open.':'Connection problem: '+(err.type||err.message)));
+ peer.on('call',call=>{call.answer();call.on('stream',st=>{const vid=v.querySelector('video');vid.srcObject=st;vid.play().catch(()=>{msg('Tap to start the sound')});msg('')})});
+ peer.on('open',()=>{
+  const conn=peer.connect(LINK_PREFIX+code,{reliable:false});joinSt.conn=conn;
+  conn.on('open',()=>conn.send({t:'hi',name:opts.name||'Guest',player:opts.player,video:!!opts.video}));
+  conn.on('data',m=>{if(!m)return;if(m.t==='ok'){v.querySelector('.jst').textContent=`Player ${m.player+1}${m.game?' · '+m.game:''}`;msg(opts.video?'Waiting for the picture…':'Connected. Use this phone as your controller.');if(navigator.vibrate)navigator.vibrate(30)}
+   if(m.t==='full')msg('That game is full (4 players).');if(m.t==='bye')msg('The host removed you from the game.')});
+  conn.on('close',()=>msg('The game ended or the host closed the room.'));
+ });
+ const send=(i,val)=>{const c=joinSt&&joinSt.conn;if(c&&c.open){if(joinSt.held.get(i)===val)return;joinSt.held.set(i,val);c.send({t:'in',i,v:val})}};
+ // touch buttons (several fingers at once)
+ const touches=new Map();
+ const at=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest('[data-ji]')};
+ const refresh=()=>{const on=new Set();touches.forEach(el=>el&&on.add(+el.dataset.ji));v.querySelectorAll('[data-ji]').forEach(el=>{const i=+el.dataset.ji,o=on.has(i);el.classList.toggle('on',o);send(i,o?1:0)})};
+ v.addEventListener('pointerdown',e=>{const el=at(e.clientX,e.clientY);if(!el)return;e.preventDefault();try{v.setPointerCapture(e.pointerId)}catch(x){}touches.set(e.pointerId,el);if(navigator.vibrate)navigator.vibrate(6);refresh()});
+ v.addEventListener('pointermove',e=>{if(!touches.has(e.pointerId))return;touches.set(e.pointerId,at(e.clientX,e.clientY));refresh()});
+ const up=e=>{if(touches.delete(e.pointerId))refresh()};v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);
+ // keyboard
+ const kd=(e,on)=>{const i=KEY_IN[e.key.length===1?e.key.toLowerCase():e.key];if(i===undefined||!joinSt)return;e.preventDefault();send(i,on?1:0)};
+ joinSt.kd=e=>{e.stopImmediatePropagation();if(e.key==='Escape'){joinLeave();return}kd(e,true)};joinSt.ku=e=>{e.stopImmediatePropagation();kd(e,false)};window.addEventListener('keydown',joinSt.kd,true);window.addEventListener('keyup',joinSt.ku,true);
+ // controller
+ (function poll(){if(!joinSt)return;const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];const p=pads[0];
+  if(p){v.classList.add('haspad');p.buttons.forEach((b,i)=>{if(PAD_STD[i]!==undefined)send(PAD_STD[i],b.pressed?1:0)});
+   const ax=(n,pos,neg)=>{const a=p.axes[n]||0;send(pos,a>.15?Math.round(a*32767):0);send(neg,a<-.15?Math.round(-a*32767):0)};
+   ax(0,16,17);ax(1,18,19);ax(2,20,21);ax(3,22,23)}
+  requestAnimationFrame(poll)})();
+ v.querySelector('[data-jleave]').onclick=()=>joinLeave();
+ v.querySelector('.jstage').onclick=()=>{const vid=v.querySelector('video');vid.muted=false;vid.play().catch(()=>{})};
+}
+function joinLeave(){if(!joinSt)return;try{joinSt.conn&&joinSt.conn.close();joinSt.peer.destroy()}catch(e){}window.removeEventListener('keydown',joinSt.kd,true);window.removeEventListener('keyup',joinSt.ku,true);joinSt=null;
+ const v=document.getElementById('joinv');v.hidden=true;v.innerHTML='';document.body.classList.remove('joining');try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function joinForm(code){
+ const touch=window.matchMedia('(pointer:coarse)').matches;
+ return `<input id="jcode" value="${esc(code||'')}" placeholder="Room code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;font:inherit;font-size:22px;letter-spacing:.2em;text-transform:uppercase;padding:10px 12px;border-radius:10px;border:1px solid #ffffff33;background:#00000033;color:#fff;margin-bottom:10px">
+ <div class="acts"><button class="btn sm${touch?'':' go'}" data-jmode="1" aria-pressed="${!touch}">See the game and play</button><button class="btn sm${touch?' go':''}" data-jmode="0" aria-pressed="${touch}">Just be a controller</button></div>
+ <div class="acts">${[0,1,2,3].map(n=>`<button class="btn sm${n===1?' go':''}" data-jpl="${n}" aria-pressed="${n===1}">Player ${n+1}</button>`).join('')}</div>
+ <div class="acts"><button class="btn go" data-jgo>Join</button></div>
+ <p class="small">"Just be a controller" is for a phone next to the screen the game is on. Pick <b>Player 1</b> to control the host's own player.</p>`;
+}
+async function joinFormAction(e){
+ const p=$('#panel');const t=e.target;if(!p.querySelector('#jcode'))return;
+ const m=t.closest('[data-jmode]');if(m){p.querySelectorAll('[data-jmode]').forEach(b=>{const on=b===m;b.classList.toggle('go',on);b.setAttribute('aria-pressed',on)});return}
+ const pl=t.closest('[data-jpl]');if(pl){p.querySelectorAll('[data-jpl]').forEach(b=>{const on=b===pl;b.classList.toggle('go',on);b.setAttribute('aria-pressed',on)});return}
+ if(t.closest('[data-jgo]')){const code=$('#jcode').value,video=p.querySelector('[data-jmode][aria-pressed="true"]').dataset.jmode==='1',player=+p.querySelector('[data-jpl][aria-pressed="true"]').dataset.jpl;
+  if(started){toast('Close your own game first');return}
+  closePanelNow();joinStart(code,{video,player,name:prof()?prof().name:'Guest'})}
+}
+function closePanelNow(){const p=$('#panel');p.classList.remove('open');p.setAttribute('aria-hidden','true')}
+
+/* ---- play-time limits per player (set by the admin) ---- */
+let limits=null;const LIM_DAILY=[0,30,60,90,120,180,240],LIM_BED=['','20:00','21:00','22:00','23:00'],LIM_WAKE='07:00';
+async function loadLimits(){limits=(await M.get('limits'))||{};return limits}
+const limOf=id=>(limits&&limits[id])||{daily:0,bed:''};
+const minsOf=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+let limBedOk=0;
+function inBedtime(l,d=new Date()){if(!l.bed||limBedOk>Date.now())return false;const n=d.getHours()*60+d.getMinutes(),b=minsOf(l.bed),w=minsOf(LIM_WAKE);return b>w?(n>=b||n<w):(n>=b&&n<w)}
+async function usedToday(id){const log=(await M.get('playlog:'+id))||{},d=log[dayKey()]||{};let s=Object.values(d).reduce((a,b)=>a+b,0);
+ if(id===pid){s+=playLive||0;if(deskRun)s+=Math.round((Date.now()-deskRun.t0)/1000)}return s}
+async function extraToday(id){const x=(await M.get('limext:'+id))||{};return x.day===dayKey()?x.sec:0}
+// {over, why:'daily'|'bed', left:seconds|null}
+async function limitState(id=pid){
+ if(!limits)await loadLimits();const l=limOf(id);
+ if(inBedtime(l))return{over:true,why:'bed',left:0};
+ if(!l.daily)return{over:false,left:null};
+ const left=l.daily*60+await extraToday(id)-await usedToday(id);
+ return{over:left<=0,why:'daily',left};
+}
+const limWhy=st=>st.why==='bed'?`It's bedtime: games are off until ${LIM_WAKE.replace(/^0/,'')} for ${prof().name}.`:`${prof().name} has used today's ${hrs(limOf(pid).daily*60)} of play.`;
+// Before a game starts: true if allowed. The admin can give 30 more minutes with the PIN.
+async function limitGate(){
+ const st=await limitState();if(!st.over)return true;
+ snd('error');
+ if(admin.on&&pid!==1){
+  if(!(await checkPin('Time\'s up for today',limWhy(st)+' Enter the admin PIN to allow 30 more minutes.')))return false;
+  const x=(await M.get('limext:'+pid))||{};const day=dayKey();await M.put('limext:'+pid,{day,sec:(x.day===day?x.sec:0)+1800});
+  if(st.why==='bed'){limBedOk=Date.now()+1800e3;await M.put('limbed:'+pid,{until:limBedOk})}
+  toast('30 more minutes allowed');return true}
+ toast(limWhy(st));return false;
+}
+// a PIN-approved bedtime exception lasts 30 minutes
+M.get('limbed:'+(Number(sessionStorage.getItem('sh-profile'))||1)).then(x=>{if(x)limBedOk=x.until}).catch(()=>{});
+let limWarned=false;
+setInterval(async()=>{
+ if(!(started||deskRun)||!pid)return;
+ if(!limits)await loadLimits();const l=limOf(pid);if(!l.daily&&!l.bed)return;
+ const x=await M.get('limbed:'+pid).catch(()=>null);limBedOk=x?x.until:0;
+ const st=await limitState();
+ if(!st.over&&st.left!=null&&st.left<=300&&!limWarned){limWarned=true;snd('error');toast(Math.max(1,Math.ceil(st.left/60))+' minutes of play left today. Save soon!')}
+ if(st.over){
+  toast(limWhy(st)+' Saving and closing the game.');
+  if(deskRun){window.superheat.kill(deskRun.id)}
+  else if(started){setTimeout(()=>closeGame(),2500)}
+ }
+},30000);
+function limitsPanel(p){
+ const used=limitsPanel.used||{};
+ p.innerHTML=`<h2>Play-time limits <button class="btn sm" data-close>Close</button></h2>
+ <p>Set a daily play time and a bedtime for each player. When time's up, SuperHeat saves and closes the game. ${admin.on?`With the admin PIN you can allow 30 more minutes.`:`<b>Turn on admin mode</b> (Settings → Admin) so players can't change their own limits.`}</p>
+ ${profiles.map(pr=>{const l=limOf(pr.id);return `<h3 class="sh">${esc(pr.name)}${admin.on&&pr.id===1?' <span class="small">(admin)</span>':''}</h3>
+  <p class="small">Played today: ${used[pr.id]?hrs(used[pr.id]):'nothing yet'}</p>
+  <button class="tgl" data-limd="${pr.id}" style="cursor:pointer"><span><b>Daily play time</b><small>Counts every game, built-in and desktop consoles</small></span><span class="fv">${l.daily?hrs(l.daily*60):'No limit'}</span></button>
+  <button class="tgl" data-limb="${pr.id}" style="cursor:pointer"><span><b>Bedtime</b><small>No games from this time until ${LIM_WAKE.replace(/^0/,'')} in the morning</small></span><span class="fv">${l.bed?new Date('2000-01-01T'+l.bed).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'None'}</span></button>`}).join('')}`;
+}
+async function openLimits(){await loadLimits();limitsPanel.used={};for(const pr of profiles)limitsPanel.used[pr.id]=await usedToday(pr.id);openPanel('limits')}
+async function limitsAction(e){
+ const p=$('#panel');if(!p.querySelector('[data-limhere]'))return;
+ const d=e.target.closest('[data-limd]'),b=e.target.closest('[data-limb]');if(!d&&!b)return;
+ if(!(await requireAdmin()))return;
+ const id=+(d||b).dataset[d?'limd':'limb'],l=Object.assign({daily:0,bed:''},limOf(id));
+ if(d)l.daily=LIM_DAILY[(LIM_DAILY.indexOf(l.daily)+1)%LIM_DAILY.length];
+ else l.bed=LIM_BED[(LIM_BED.indexOf(l.bed)+1)%LIM_BED.length];
+ limits[id]=l;await M.put('limits',limits);snd('select');limWarned=false;
+ p.classList.add('still');limitsPanel(p);p.insertAdjacentHTML('beforeend','<i data-limhere hidden></i>');const n=p.querySelector(d?`[data-limd="${id}"]`:`[data-limb="${id}"]`);n&&n.focus();hints();
+}
+
 /* ---- desktop consoles (SuperHeat desktop app only) ---- */
 async function launchDesk(g){
+ if(!(await limitGate()))return;
  const s=sysOf(g.sys),e=EMU[s.desk],exe=deskCfg.emu[s.desk];
  if(!DESK){toast(STORE?s.full+' games aren\'t supported in this app':s.full+' games need the SuperHeat desktop app');return}
  if(!exe){if(window.superheat.installEmulator){toast('Installing '+e.name+'…');if(await installEmu(s.desk))launchDesk(await G.get(g.key)||g)}else{toast('Set up '+e.name+' first');openPanel('desk')}return}
@@ -1972,7 +2299,7 @@ async function launchDesk(g){
  let args=e.args(g.path),prep=null;
  // SuperHeat sets the emulator up first: full screen, controller, Select + Start to close, picture quality.
  if(window.superheat.emuPrepare){const pad=!!(navigator.getGamepads&&[...navigator.getGamepads()].some(Boolean));
-  prep=await window.superheat.emuPrepare(s.desk,exe,g.path,{pad}).catch(()=>null);if(prep&&prep.args)args=prep.args}
+  prep=await window.superheat.emuPrepare(s.desk,exe,g.path,{pad,sys:g.sys,wide:!cfg.nowide,preset:g.preset||'sharp'}).catch(()=>null);if(prep&&prep.args)args=prep.args}
  try{const id=await window.superheat.launch(exe,args);deskRun={id,key:g.key,t0:Date.now()};snd('start');musicTick();
   g.lastBy=Object.assign({},g.lastBy,{[pid]:Date.now()});await G.put(g).catch(()=>{});
   toast(prep&&prep.firstRun==='pcsx2'?'First PS2 game: PCSX2 asks for your PS2 BIOS once. After that, games open straight in.':
@@ -2159,6 +2486,7 @@ $('#profs').addEventListener('click',e=>{const c=e.target.closest('[data-p]'),r=
 $('#meBtn').onclick=()=>showWho();
 
 /* ---- backdrop beside handheld games: the profile's theme instead of plain navy ---- */
+const PRESETS={smooth:'Smooth',sharp:'Sharp',max:'Max'},PRESET_HELP={smooth:'Smooth: original resolution, steadiest speed',sharp:'Sharp: a sharper picture picked for your graphics card',max:'Max: the sharpest picture. Needs a strong graphics card'};
 const BDROP_NAMES={moving:'Your theme, moving',still:'Your theme, still',plain:'Plain'};
 const bdropMode=()=>BDROP_NAMES[cfg.bdrop]?cfg.bdrop:'moving';
 window.addEventListener('resize',()=>{if(document.body.classList.contains('bdrop')&&bdropMode()==='still')setTimeout(()=>window.wavesOnce&&window.wavesOnce(),80)});
@@ -2337,6 +2665,7 @@ $('#homeBtn').onclick=()=>{refresh().then(()=>{sel=shown().findIndex(g=>g.key===
 async function startGame(key,slot){
  if(syncSt.promise&&!started){toast('Finishing save sync…');await Promise.race([syncSt.promise,new Promise(r=>setTimeout(r,15000))])}
  const gd=await G.get(key);if(gd&&gd.path){launchDesk(gd);return}
+ if(!(await limitGate())){try{sessionStorage.removeItem('sh-next')}catch(e){}if(!started)showHome(true);return}
  if(started){
   if(key===current){showHome(false);if(slot)loadSlot(slot);return}
   flush();await saveNow(true);
@@ -2440,7 +2769,7 @@ document.addEventListener('keydown',e=>{
  if(bootUp()){e.preventDefault();bootDone&&bootDone();return}
  if(e.target.closest&&e.target.closest('input'))return;
  if(padKind!=='kb'){padKind='kb';hints()}
- if(!homeUp()){if(e.key==='Escape'&&started){e.preventDefault();openHome()}else if(started&&e.key==='F5'){e.preventDefault();saveNow(false)}else if(started&&e.key==='F9'){e.preventDefault();quickLoad()}else if(started&&e.key==='F7'){e.preventDefault();openSaves()}else if(started&&e.key==='F8'){e.preventDefault();const g=games.find(x=>x.key===current);if(g&&FILTER_SYS.includes(g.sys))cycleFilter(g.sys,true)}else if(started&&e.key==='Backspace'&&!e.repeat){e.preventDefault();rewindHold(true)}return}
+ if(!homeUp()){if(e.key==='Escape'&&started){e.preventDefault();openHome()}else if(started&&e.key==='F5'){e.preventDefault();saveNow(false)}else if(started&&e.key==='F9'){e.preventDefault();quickLoad()}else if(started&&e.key==='F7'){e.preventDefault();openSaves()}else if(started&&e.key==='F10'){e.preventDefault();takeShot()}else if(started&&e.key==='F6'){e.preventDefault();toggleRec()}else if(started&&e.key==='F8'){e.preventDefault();const g=games.find(x=>x.key===current);if(g&&FILTER_SYS.includes(g.sys))cycleFilter(g.sys,true)}else if(started&&e.key==='Backspace'&&!e.repeat){e.preventDefault();rewindHold(true)}return}
  const k=e.key;
  if(k==='ArrowRight'||k==='ArrowLeft'||k==='ArrowUp'||k==='ArrowDown'){e.preventDefault();nav(k.slice(5).toLowerCase());return}
  if(k==='Enter'||k===' '){e.preventDefault();press();return}
@@ -2488,6 +2817,8 @@ function gameHotkeys(id,b,e){
  if(sel&&e.rb){saveNow(false);return}
  if(sel&&e.lb){quickLoad();return}
  if(sel&&e.y){openSaves();return}
+ if(sel&&e.r3){takeShot();return}
+ if(sel&&e.l3){toggleRec();return}
  const ff=sel&&b(7);
  if(ff!==!!ffBy[id]){ffBy[id]=ff;setFF(ff);if(ff)toast('Fast-forward')}
  const rw=sel&&b(6);
@@ -2506,11 +2837,12 @@ window.addEventListener('gamepaddisconnected',()=>{const any=navigator.getGamepa
   const dirs={left:b(14)||ax<-.55,right:b(15)||ax>.55,up:b(12)||ay<-.55,down:b(13)||ay>.55};
   if(bootUp()){if(p.buttons.some((x,i)=>x.pressed&&!held[id+':'+i]))bootDone&&bootDone();p.buttons.forEach((x,i)=>held[id+':'+i]=x.pressed);continue}
   if(ctlCap){p.buttons.forEach((x,i)=>held[id+':'+i]=x.pressed);continue}
+  if(document.body.classList.contains('joining')){p.buttons.forEach((x,i)=>held[id+':'+i]=x.pressed);continue}
   // A desktop emulator is running: SuperHeat ignores the controller except Select + Start (held) to close it.
   if(deskRun){p.buttons.forEach((x,i)=>held[id+':'+i]=x.pressed);
    if(b(8)&&b(9)){if(!deskRun.hold)deskRun.hold=now;else if(now-deskRun.hold>700&&!deskRun.closing){deskRun.closing=1;window.superheat.kill(deskRun.id)}}else deskRun.hold=0;
    continue}
-  const e={a:edge(0),b:edge(1),x:edge(2),y:edge(3),lb:edge(4),rb:edge(5),sel:edge(8),st:edge(9),home:edge(16)};
+  const e={a:edge(0),b:edge(1),x:edge(2),y:edge(3),lb:edge(4),rb:edge(5),sel:edge(8),st:edge(9),home:edge(16),l3:edge(10),r3:edge(11)};
   if(!homeUp()){
    if(started&&(e.home||(b(8)&&b(9)&&(e.sel||e.st))))openHome();
    else if(started&&!$('#player').hidden)gameHotkeys(id,b,e);
@@ -2889,6 +3221,7 @@ function settingsPanel(p){
  p.innerHTML=`<h2>Settings <button class="btn sm" data-close>Close</button></h2>
  <h3 class="sh">Playing</h3>
  ${tg('rewind',cfg.rewind!==false,'Rewind','Hold Select + L2, Backspace, or REWIND on a phone to go back a few seconds. Works for NES, SNES, Game Boy, GBA, Genesis, Atari and Lynx games, and uses some extra memory')}
+ ${DESK&&!PIOS&&!STORE?tg('nowide',!cfg.nowide,'Widescreen PS2 and GameCube games','Uses the widescreen fixes in PCSX2 and Dolphin, so games fill a wide screen instead of showing black bars. A few games may look stretched'):''}
  <button class="tgl" data-bdrop style="cursor:pointer"><span><b>Around handheld games</b><small>What fills the space beside DS, Game Boy, GBA and Lynx games</small></span><span class="fv">${esc(BDROP_NAMES[bdropMode()])}</span></button>
  <p class="small" style="margin-top:12px">Screen filter for each console (Select + X or F8 changes it while you play):</p>
  ${FILTER_SYS.filter(id=>games.some(g=>g.sys===id)).map(id=>`<button class="tgl" data-filt="${id}" style="cursor:pointer"><span><b>${esc(sysOf(id).full)}</b><small>${esc((FILTERS.find(f=>f[0]===filterOf(id))||FILTERS[0])[2])}</small></span><span class="fv">${esc(filterName(id))}</span></button>`).join('')||'<p class="small">Add some games first.</p>'}
@@ -2912,6 +3245,8 @@ function settingsPanel(p){
  ${DESK||STORE?'':`<h3 class="sh">Install</h3>${installUI()}`}
  <h3 class="sh">Controls</h3>
  <div class="acts"><button class="btn sm go" data-open-ctl>Change ${esc(prof().name)}'s controls</button></div>
+ <h3 class="sh">Play-time limits</h3>
+ <p class="small">Daily play time and bedtimes for each player.</p><div class="acts"><button class="btn" data-limits>Play-time limits</button></div>
  <h3 class="sh">Admin</h3>
  ${tg('admin',admin.on,'Admin mode',admin.on?`${esc(adminName())} is the admin · ${unlocked()?'unlocked for '+Math.max(1,Math.ceil((unlockUntil-Date.now())/60e3))+' more min':'locked'}`:`Makes ${esc(adminName())} the admin: only they can add or remove games, after entering a PIN`)}
  ${admin.on?`<div class="acts">${unlocked()?'<button class="btn sm" data-adm="lock">Lock now</button>':'<button class="btn sm" data-adm="unlock">Unlock for 30 minutes</button>'}<button class="btn sm" data-adm="pin">Change PIN</button></div>`:''}
@@ -2922,6 +3257,8 @@ function settingsPanel(p){
   :`<div class="acts"><button class="btn" data-upd-check ${upd.checking?'disabled':''}>${upd.checking?'Checking…':'Check for updates'}</button></div>`}
  ${upd.error?`<p class="small" style="color:#ffb4a2">${esc(upd.error)}</p>`:''}`:''}
  ${STORE?'':`<h3 class="sh">Save sync</h3><div data-synchere>${syncHtml()}</div>`}
+ <h3 class="sh">Play together</h3>
+ <p class="small">To host: start a game and press <b>Invite</b> at the top. To join a friend's game, or use this ${window.matchMedia('(pointer:coarse)').matches?'phone':'device'} as a controller for another screen:</p><div class="acts"><button class="btn" data-joinopen>Join a game</button></div>
  <h3 class="sh">Challenge runs</h3>
  <p class="small">Track a Nuzlocke or any challenge run: catches per route, who fainted and your badges. A randomizer log fills in the routes for you.</p><div class="acts"><button class="btn" data-runs>Run tracker</button></div>
  ${STORE?'':`<h3 class="sh">Modded 3DS</h3>
@@ -2964,6 +3301,8 @@ async function settingsAction(e){
  if(e.target.closest('[data-year]')){openPanel('year')}
  if(e.target.closest('[data-colmanage]')){colGame=null;openPanel('cols')}
  if(e.target.closest('[data-cxi]')){openPanel('cxi')}
+ if(e.target.closest('[data-joinopen]')){joinCode='';openPanel('join')}
+ if(e.target.closest('[data-limits]')){openLimits()}
  if(e.target.closest('[data-runs]')){runSt.open=null;openPanel('runs')}
  if(e.target.closest('[data-sdcard]')){openPanel('sd')}
  if(e.target.closest('[data-imp]'))importAll();
@@ -3181,6 +3520,7 @@ const tick=()=>$('#clock').textContent=new Date().toLocaleTimeString([],{hour:'n
  const ps=await M.get('profiles');if(Array.isArray(ps)&&ps.length===4)profiles=ps;
  let sp=null;try{sp=+sessionStorage.getItem('sh-profile')||null}catch(e){}
  await loadSync().catch(()=>null);
+ try{const jc=new URLSearchParams(location.search).get('join');if(jc){joinCode=jc;setTimeout(()=>openPanel('join'),900)}}catch(e){}
  await refresh();
  if(syncCfg&&syncCfg.auto!==false)setTimeout(()=>syncAuto('start'),1500);
  let booted=null;try{booted=sessionStorage.getItem('sh-booted')}catch(e){}

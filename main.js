@@ -548,6 +548,9 @@ ipcMain.handle('ctr-log', async (_e, tid) => {
 });
 ipcMain.handle('ctr-mod-state', (_e, exe, tid) => (str(exe) && str(tid) ? ctr.azaharModState(exe, tid) : null));
 ipcMain.handle('ctr-mod-toggle', (_e, exe, tid, on) => { if (!str(exe) || !str(tid)) throw new Error('Bad request'); return ctr.azaharModToggle(exe, tid, !!on); });
+ipcMain.handle('ctr-titles', (_e, exe, tid) => { if (!str(exe) || !str(tid)) throw new Error('Bad request'); return ctr.azaharTitles(exe, tid); });
+ipcMain.handle('ctr-title-remove', (_e, exe, tid, kind) => { if (!str(exe) || !str(tid)) throw new Error('Bad request'); return ctr.azaharRemoveTitle(exe, tid, kind); });
+ipcMain.handle('ctr-title-add', (_e, exe, tid, cia) => { if (![exe, tid, cia].every(str)) throw new Error('Bad request'); return ctr.azaharAddTitle(exe, tid, cia, CXI); });
 ipcMain.handle('sd-list', () => ctr.sdList());
 ipcMain.handle('sd-patching', (_e, root, on) => { if (!str(root)) throw new Error('Bad request'); return ctr.sdSetPatching(root, !!on); });
 ipcMain.handle('sd-title-toggle', (_e, root, tid, on) => { if (!str(root) || !str(tid)) throw new Error('Bad request'); return ctr.sdToggleTitle(root, tid, !!on); });
